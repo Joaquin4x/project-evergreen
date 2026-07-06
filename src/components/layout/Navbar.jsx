@@ -8,20 +8,20 @@ function Navbar() {
       <Container>
         <nav className="h-20 flex items-center justify-between">
           <a href="#" className="text-[#F3EFE6] font-bold text-xl tracking-wide">
-            Evergreen 
+            Project  Evergreen 
           </a>
 
-          <div className="hidden md:flex items-center gap-8 text-sm text-[#B8B3A7]">
-            <a href="#productos" className="hover:text-[#C7A15A] transition">
+          <div className="hidden md:flex items-center gap-8 text-[#B8B3A7] text-base font-medium ">
+            <a href="#productos" className="relative text-[#B8B3A7] hover:text-[#C7A15A] transition after:absolute after:left-0 after:-bottom-1 after:h-[1px] after:w-0 after:bg-[#C7A15A] after:transition-all hover:after:w-full">
               Productos
             </a>
-            <a href="#nosotros" className="hover:text-[#C7A15A] transition">
+            <a href="#nosotros" className="relative text-[#B8B3A7] hover:text-[#C7A15A] transition after:absolute after:left-0 after:-bottom-1 after:h-[1px] after:w-0 after:bg-[#C7A15A] after:transition-all hover:after:w-full"> 
               Nosotros
             </a>
-            <a href="#instagram" className="hover:text-[#C7A15A] transition">
+            <a href="#instagram" className="relative text-[#B8B3A7] hover:text-[#C7A15A] transition after:absolute after:left-0 after:-bottom-1 after:h-[1px] after:w-0 after:bg-[#C7A15A] after:transition-all hover:after:w-full">
               Instagram
             </a>
-            <a href="#contacto" className="hover:text-[#C7A15A] transition">
+            <a href="#contacto" className="relative text-[#B8B3A7] hover:text-[#C7A15A] transition after:absolute after:left-0 after:-bottom-1 after:h-[1px] after:w-0 after:bg-[#C7A15A] after:transition-all hover:after:w-full">
               Contacto
             </a>
           </div>
