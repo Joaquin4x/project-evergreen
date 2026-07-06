@@ -6,9 +6,9 @@ function Button({
   className = "",
 }) {
   const variants = {
-    primary: "bg-[#C7A15A] text-[#101511] hover:opacity-90 height: 56px",
+    primary: "bg-[#C7A15A] text-[#101511] hover:scale-105 shadow-lg shadow-[#C7A15A]/20 height: 56px",
     secondary:
-      "border border-[#C7A15A] text-[#C7A15A] hover:bg-[#C7A15A] hover:text-[#101511] height: 56px",
+      "border border-[#C7A15A] text-[#C7A15A] hover:bg-[#C7A15A]/10 hover:text-[#101511] height: 56px",
     whatsapp: "bg-[#25D366] text-white hover:opacity-90",
   };
 
