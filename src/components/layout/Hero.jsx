@@ -4,15 +4,16 @@ import heroImage from "../../assets/IMAGE.avif";
 
 function Hero() {
   return (
-<section className="min-h-screen pt-24 bg-gradient-to-b from-[#101511] to-[#0B0F0C] text-[#F3EFE6] flex items-center">      <Container>
+    <section className="py-20 lg:py-28 pt-24 bg-gradient-to-b from-[#101511] to-[#0B0F0C] text-[#F3EFE6] flex items-center">
+      <Container>
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <span className="text-[#C7A15A] uppercase tracking-[0.3em] text-sm">
               Natural Chill
             </span>
 
-            <h1 className="mt-6 text-6xl md:text-7xl font-bold leading-tight font-['Playfair_Display'] " >
-               La naturaleza, en su estado más honesto. 
+            <h1 className="mt-6 text-6xl md:text-7xl font-bold leading-tight font-['Playfair_Display'] ">
+              La naturaleza, en su estado más honesto.
             </h1>
 
             <p className="mt-6 text-lg text-[#B8B3A7] max-w-xl">
@@ -30,7 +31,7 @@ function Hero() {
             <img
               src={heroImage}
               alt="Frutos secos premium"
-              className="rounded-3xl shadow-2xl w-full h-[500px] object-cover"
+              className="rounded-3xl shadow-2xl w-full h-[520px] object-cover"
             />
           </div>
         </div>
