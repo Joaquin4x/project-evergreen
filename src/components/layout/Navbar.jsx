@@ -4,7 +4,7 @@ import Button from "../ui/Button";
 
 function Navbar() {
   return (
-    <header className="fixed top-0 left-0 z-50 w-full bg-[#101511]/80 backdrop-blur-md border-b border-[#C7A15A]/10">
+    <header className=" sticky top-0 left-0 z-50 w-full bg-[#101511]/80 backdrop-blur-md border-b border-[#C7A15A]/10">
       <Container>
         <nav className="h-20 flex items-center justify-between">
           <a href="#" className="text-[#F3EFE6] font-bold text-xl tracking-wide">

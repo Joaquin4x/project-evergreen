@@ -2,7 +2,7 @@ import { Leaf, Truck, MessageCircle } from "lucide-react";
 import Container from "../layout/Container";
 import Section from "../ui/Section";
 import Button from "../ui/Button";
-import essenceImage from "../../assets/hero-image.jpg";
+import essenceImage from "../../assets/Conocenos.avif";
 
 const benefits = [
   {
@@ -46,7 +46,7 @@ function Benefits() {
             <h2 className="mt-4 text-4xl font-bold md:text-5xl">
               ¿Por qué hacemos esto?
             </h2>
-
+          <br />
             <p className="mt-6 text-lg leading-relaxed text-[#B8B3A7]">
               Natural Chill nació de algo simple: comer real no tiene por qué
               ser complicado. Creemos que una buena alimentación empieza por
