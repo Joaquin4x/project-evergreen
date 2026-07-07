@@ -8,7 +8,7 @@ function Navbar() {
       <Container>
         <nav className="h-20 flex items-center justify-between">
           <a href="#" className="text-[#F3EFE6] font-bold text-xl tracking-wide">
-            Project  Evergreen 
+            Natural Chill 
           </a>
 
           <div className="hidden md:flex items-center gap-8 text-[#B8B3A7] text-base font-medium ">
