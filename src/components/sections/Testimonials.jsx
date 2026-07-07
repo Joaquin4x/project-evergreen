@@ -79,7 +79,12 @@ function Testimonials() {
         </div>
 
         <div className="mt-12 flex justify-center">
-          <Button variant="secondary" className="flex items-center gap-2 px-8" link="https://maps.app.goo.gl/XAbpg1BBFvmsjjqr6" target="_blank">
+          <Button
+            variant="secondary"
+            className="px-8"
+            href="https://maps.app.goo.gl/XAbpg1BBFvmsjjqr6"
+            target="_blank"
+          >
             Ver opiniones en Google
             <ExternalLink size={18} />
           </Button>

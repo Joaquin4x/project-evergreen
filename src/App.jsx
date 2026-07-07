@@ -1,13 +1,14 @@
 import './App.css'
 import Home from './pages/Home'
 import Navbar from './components/layout/Navbar'
+import AppRoutes from './routes/AppRoutes'
 import Footer from './components/layout/Footer'
 function App() {
 
   return (
     <>
       <Navbar/>
-      <Home />
+      <AppRoutes/>
       <Footer/>
     </>
   )

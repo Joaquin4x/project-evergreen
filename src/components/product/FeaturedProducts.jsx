@@ -27,11 +27,7 @@ function FeaturedProducts() {
           {featuredProducts.map((product) => (
             <ProductCard
               key={product.id}
-              image={product.image}
-              title={product.title}
-              weight={product.weight}
-              price={product.price}
-              bestseller={product.bestseller}
+              product={product}
             />
           ))}
         </div>
