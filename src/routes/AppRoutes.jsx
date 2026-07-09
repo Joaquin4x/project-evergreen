@@ -5,6 +5,7 @@ import Catalog from "../pages/Catalog";
 import ProductDetail from "../pages/ProductDetail";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
+import Checkout from "../pages/Checkout";
 
 function AppRoutes() {
   return (
@@ -14,6 +15,7 @@ function AppRoutes() {
       <Route path="/producto/:id" element={<ProductDetail />} />
       <Route path="/nosotros" element={<About />} />
       <Route path="/contacto" element={<Contact />} />
+      <Route path="/checkout" element={<Checkout />} />
     </Routes>
   );
 }

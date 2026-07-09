@@ -1,5 +1,6 @@
 import { X, Trash2 } from "lucide-react";
 import { useCart } from "../../pages/CartContext";
+import { Link } from "react-router-dom";
 
 function CartDrawer() {
   const {
@@ -117,9 +118,13 @@ function CartDrawer() {
               <span className="text-2xl font-bold">${totalPrice}</span>
             </div>
 
-            <button className="w-full rounded-lg bg-[#C7A15A] px-6 py-4 font-bold text-[#101511] transition hover:opacity-90">
+            <Link
+              to="/checkout"
+              onClick={closeCart}
+              className="block w-full rounded-lg bg-[#C7A15A] px-6 py-4 text-center font-bold text-[#101511] transition hover:opacity-90"
+            >
               Finalizar compra
-            </button>
+            </Link>
           </div>
         </div>
       </aside>
