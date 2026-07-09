@@ -4,6 +4,7 @@ import { CreditCard, Landmark, Truck, Store } from "lucide-react";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
 import { useCart } from "../pages/CartContext";
+import { useNavigate } from "react-router-dom";
 
 const shippingOptions = [
   {
@@ -37,8 +38,28 @@ const shippingOptions = [
 ];
 
 function Checkout() {
-  const { cartItems, totalPrice } = useCart();
+  const navigate = useNavigate();
+  const { cartItems, totalPrice, clearCart } = useCart();
 
+  if (cartItems.length === 0) {
+    return (
+      <main className="min-h-screen bg-[#101511] pt-28 pb-20 text-[#F3EFE6]">
+        <Container>
+          <div className="mx-auto max-w-xl text-center">
+            <h1 className="text-4xl font-bold">Tu carrito está vacío</h1>
+
+            <p className="mt-4 text-[#B8B3A7]">
+              Agregá productos al carrito antes de finalizar la compra.
+            </p>
+
+            <Button href="/catalogo" className="mt-8">
+              Ver catálogo
+            </Button>
+          </div>
+        </Container>
+      </main>
+    );
+  }
   const [customer, setCustomer] = useState({
     name: "",
     phone: "",
@@ -46,16 +67,18 @@ function Checkout() {
     city: "",
     email: "",
   });
-
   const [shipping, setShipping] = useState(shippingOptions[0]);
   const [paymentMethod, setPaymentMethod] = useState("manual");
 
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email);
+  const isPhoneValid = customer.phone.trim().length >= 8;
+
   const isCustomerComplete =
     customer.name.trim() &&
-    customer.phone.trim() &&
+    isPhoneValid &&
     customer.address.trim() &&
     customer.city.trim() &&
-    customer.email.trim();
+    isEmailValid;
 
   function handleCustomerChange(event) {
     const { name, value } = event.target;
@@ -85,11 +108,30 @@ function Checkout() {
         : "Transferencia bancaria"
     }\nTotal: $${finalTotal}`,
   );
+  function handleManualCheckout() {
+  window.open(`https://wa.me/59895826290?text=${whatsappMessage}`, "_blank");
 
+  navigate("/pedido-confirmado", {
+    state: {
+      paymentMethod,
+      shipping: {
+        id: shipping.id,
+        title: shipping.title,
+        price: shipping.price,
+        time: shipping.time,
+      },
+      total: finalTotal,
+    },
+  });
+
+  setTimeout(() => {
+    clearCart();
+  }, 300);
+}
   return (
     <main className="min-h-screen bg-[#101511] pt-28 pb-20 text-[#F3EFE6]">
       <Container>
-        <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-center md:gap-10 lg:gap-20">
           <div>
             <span className="text-xs uppercase tracking-[0.35em] text-[#C7A15A]">
               Checkout
@@ -149,11 +191,23 @@ function Checkout() {
                   placeholder="Email"
                 />
               </div>
+              {customer.email && !isEmailValid && (
+                <p className="text-sm text-red-400">
+                  <br />
+                  Ingresá un email válido.
+                </p>
+              )}
+              {customer.phone && !isPhoneValid && (
+                <p className="text-sm text-red-400">
+                  <br />
+                  Ingresá un teléfono válido (al menos 8 caracteres).
+                </p>
+              )}
             </div>
 
             <div className="rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-8">
               <h2 className="text-2xl font-bold">Método de envío</h2>
-                <br />
+              <br />
               {!isCustomerComplete && (
                 <p className="mt-4 rounded-xl border border-[#C7A15A]/10 bg-[#101511] p-4 text-sm text-[#B8B3A7]">
                   Completá tus datos para habilitar el método de envío y pago.
@@ -235,7 +289,8 @@ function Checkout() {
               {paymentMethod === "mercadopago" && (
                 <div className="mt-6 rounded-xl bg-[#101511] p-5 text-[#B8B3A7]">
                   <p className="font-bold text-[#F3EFE6]">
-                   Después de realizar el pedido, se te redireccionará a MercadoPago para completar el pago.
+                    Después de realizar el pedido, se te redireccionará a
+                    MercadoPago para completar el pago.
                   </p>
                 </div>
               )}
@@ -256,7 +311,6 @@ function Checkout() {
                 </div>
               )}
             </div>
-              
           </section>
 
           <aside className="self-start rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-8 lg:sticky lg:top-28">
@@ -314,18 +368,14 @@ function Checkout() {
                 Realizar pedido y pagar con Mercado Pago
               </Button>
             ) : (
-              <Button
+              <button
+                type="button"
                 disabled={!isCustomerComplete}
-                className="mt-8 w-full py-4"
-                href={
-                  isCustomerComplete
-                    ? `https://wa.me/59895826290?text=${whatsappMessage}`
-                    : undefined
-                }
-                target="_blank"
+                onClick={handleManualCheckout}
+                className="mt-8 w-full rounded-lg bg-[#C7A15A] px-6 py-4 font-bold text-[#101511] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Realizar pedido
-              </Button>
+              </button>
             )}
           </aside>
         </div>

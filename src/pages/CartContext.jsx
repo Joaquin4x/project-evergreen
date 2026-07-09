@@ -16,6 +16,9 @@ export function CartProvider({ children }) {
   }, [cartItems]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  function clearCart() {
+    setCartItems([]);
+  }
   function openCart() {
     setIsCartOpen(true);
   }
@@ -103,6 +106,7 @@ export function CartProvider({ children }) {
         isCartOpen,
         openCart,
         closeCart,
+        clearCart,
         increaseQuantity,
         decreaseQuantity,
         removeFromCart,

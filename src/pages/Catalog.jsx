@@ -19,13 +19,14 @@ function Catalog() {
           <span className="text-xs uppercase tracking-[0.35em] text-[#C7A15A]">
             Productos
           </span>
-
+        <div>
           <h1 className="mt-4 text-5xl font-bold">Nuestro catálogo</h1>
           <br />
-          <p className="mt-4 max-w-2xl text-[#B8B3A7] text-center">
+          <p className="mt-4 max-w-2xl text-[#B8B3A7] text-center justify-center">
             Descubrí todos nuestros productos seleccionados para una alimentación
             natural y de calidad.
           </p>
+          </div>
         </div>
 
         <div className="mb-12 flex gap-4 overflow-x-auto pb-2">

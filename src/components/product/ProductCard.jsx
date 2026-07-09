@@ -10,35 +10,36 @@ function ProductCard({ product }) {
     <Link to={`/producto/${id}`} className="block">
       <article
         className="
-          group
-          h-full
-          overflow-hidden
-          rounded-2xl
-          bg-[#182018]
-          shadow-lg
-          shadow-black/30
-          transition-all
-          duration-300
-          hover:-translate-y-2
-          hover:shadow-2xl
-          hover:shadow-[#C7A15A]/10
+  group
+    flex
+    h-[470px]
+    flex-col
+    overflow-hidden
+    rounded-2xl
+    bg-[#182018]
+    shadow-lg
+    shadow-black/30
+    transition-all
+    duration-300
+    hover:-translate-y-2
+    hover:shadow-2xl
+    hover:shadow-[#C7A15A]/10
         "
       >
-        <div className="overflow-hidden">
+        <div className="h-48 overflow-hidden">
           <img
             src={image}
             alt={title}
             className="
-              h-48
-              w-full
-              object-cover
-              transition-transform
-              duration-500
-              group-hover:scale-105
-            "
+      h-full
+      w-full
+      object-cover
+      transition-transform
+      duration-500
+      group-hover:scale-105
+    "
           />
         </div>
-
         <div className="p-5">
           {bestseller && <Badge>Más vendido</Badge>}
 
