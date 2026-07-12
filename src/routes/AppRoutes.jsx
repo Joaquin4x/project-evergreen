@@ -7,7 +7,8 @@ import About from "../pages/About";
 import Contact from "../pages/Contact";
 import OrderStatus from "../pages/OrderStatus";
 import Checkout from "../pages/Checkout";
-
+import AdminLayout from "../components/admin/AdminLayout";
+import AdminDashboard from "../pages/admin/AdminDashboard";
 function AppRoutes() {
   return (
     <Routes>
@@ -18,6 +19,10 @@ function AppRoutes() {
       <Route path="/contacto" element={<Contact />} />
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/pedido-confirmado" element={<OrderStatus />} />
+      
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboard />} />
+      </Route>
     </Routes>
   );
 }
