@@ -4,7 +4,11 @@ import { BrowserRouter } from "react-router-dom";
 import { CartProvider } from "./pages/CartContext.jsx";
 import "./index.css";
 import App from "./App.jsx";
+import { registerSW } from "virtual:pwa-register";
 
+registerSW({
+  immediate: true,
+});
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>

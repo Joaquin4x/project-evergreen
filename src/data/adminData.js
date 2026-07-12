@@ -89,7 +89,7 @@ export const stockProducts = [
     size: "500g",
     quantity: 2,
   },  {
-    id: 1002,
+    id: 1003,
     customer: "Lucas Fernández",
     date: "12/07/2026",
     total: 450,
@@ -100,7 +100,7 @@ export const stockProducts = [
     size: "250g",
     quantity: 3,
   },  {
-    id: 1002,
+    id: 1004,
     customer: "Matias Gonzales",
     date: "12/07/2026",
     total: 630,
