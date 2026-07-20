@@ -1,0 +1,11 @@
+# Project Evergreen
+
+## Reglas
+
+- Componentes pequeños.
+- Una sola responsabilidad por componente.
+- Commits pequeños y descriptivos.
+- No duplicar código.
+- Mobile First.
+- Accesibilidad básica.
+- Diseño consistente con el Design System.

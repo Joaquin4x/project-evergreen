@@ -1,0 +1,15 @@
+Frontend
+↓
+React
+
+↓
+
+REST API
+
+↓
+
+Spring Boot
+
+↓
+
+MySQL
