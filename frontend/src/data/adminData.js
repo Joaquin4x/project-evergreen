@@ -1,5 +1,5 @@
 import Foto1 from "../assets/About.avif";
-import Pistachos from "../assets/Pistachos.avif"
+import Pistachos from "../assets/PISTACHOS.avif"
 import Foto3 from "../assets/IMAGE.avif"
 export const dashboardStats = [
   {
