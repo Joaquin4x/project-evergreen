@@ -4,23 +4,19 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.naturalchill.backend.dto.CategoryDTO;
 import com.naturalchill.backend.entity.Category;
 import com.naturalchill.backend.repository.CategoryRepository;
 
-@Service
-public class CategoryService {
+public interface CategoryService {
 
-    private final CategoryRepository categoryRepository;
+    List<CategoryDTO> findAll();
 
-    public CategoryService(CategoryRepository categoryRepository) {
-        this.categoryRepository = categoryRepository;
-    }
+    CategoryDTO findById(Long id);
 
-    public List<Category> findAll() {
-        return categoryRepository.findAll();
-    }
+    CategoryDTO save(CategoryDTO dto);
 
-    public Category save(Category category) {
-        return categoryRepository.save(category);
-    }
+    CategoryDTO update(Long id, CategoryDTO dto);
+
+    void delete(Long id);
 }

@@ -37,9 +37,18 @@ public class Product {
     @Column(nullable = false)
     private Integer minimumStock;
 
+    @Column(name = "product_type", nullable = false)
+    @Builder.Default
+    private String productType = "NORMAL";
+
+    @Column(name = "stock_unit", nullable = false)
+    @Builder.Default
+    private String stockUnit = "UNITS";
+
     @Builder.Default
     @Column(nullable = false)
     private Boolean active = false;
+
     @NotNull(message = "El precio es obligatorio")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
@@ -52,6 +61,14 @@ public class Product {
     public void prePersist() {
         if (active == null) {
             active = true;
+        }
+
+        if (productType == null) {
+            productType = "NORMAL";
+        }
+
+        if (stockUnit == null) {
+            stockUnit = "UNITS";
         }
     }
 }

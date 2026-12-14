@@ -2,6 +2,8 @@ package com.naturalchill.backend.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -41,6 +43,21 @@ public class GlobalExceptionHandler {
         @ExceptionHandler(InvalidProductException.class)
         public ResponseEntity<ApiError> handleInvalidProduct(
                         InvalidProductException ex) {
+                ApiError error = new ApiError(
+                                LocalDateTime.now(),
+                                HttpStatus.BAD_REQUEST.value(),
+                                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                                ex.getMessage());
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(error);
+        }
+
+        @ExceptionHandler(IllegalArgumentException.class)
+        public ResponseEntity<ApiError> handleIllegalArgumentException(
+                        IllegalArgumentException ex) {
+
                 ApiError error = new ApiError(
                                 LocalDateTime.now(),
                                 HttpStatus.BAD_REQUEST.value(),
@@ -93,6 +110,34 @@ public class GlobalExceptionHandler {
 
                 return ResponseEntity
                                 .status(HttpStatus.CONFLICT)
+                                .body(error);
+        }
+
+        @ExceptionHandler(AuthenticationException.class)
+        public ResponseEntity<ApiError> handleAuthentication(
+                        AuthenticationException ex) {
+                ApiError error = new ApiError(
+                                LocalDateTime.now(),
+                                HttpStatus.UNAUTHORIZED.value(),
+                                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                                "Email o contraseña incorrectos");
+
+                return ResponseEntity
+                                .status(HttpStatus.UNAUTHORIZED)
+                                .body(error);
+        }
+
+        @ExceptionHandler(AccessDeniedException.class)
+        public ResponseEntity<ApiError> handleAccessDenied(
+                        AccessDeniedException ex) {
+                ApiError error = new ApiError(
+                                LocalDateTime.now(),
+                                HttpStatus.FORBIDDEN.value(),
+                                HttpStatus.FORBIDDEN.getReasonPhrase(),
+                                "No tenés permisos para esta acción");
+
+                return ResponseEntity
+                                .status(HttpStatus.FORBIDDEN)
                                 .body(error);
         }
 }
