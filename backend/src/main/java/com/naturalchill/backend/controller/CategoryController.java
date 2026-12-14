@@ -2,35 +2,48 @@ package com.naturalchill.backend.controller;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.naturalchill.backend.entity.Category;
+import com.naturalchill.backend.dto.CategoryDTO;
 import com.naturalchill.backend.service.CategoryService;
 
+import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/categories")
 @CrossOrigin(origins = "http://localhost:5173")
 public class CategoryController {
 
-    private final CategoryService categoryService;
+    private final CategoryService service;
 
-    public CategoryController(CategoryService categoryService) {
-        this.categoryService = categoryService;
+    public CategoryController(CategoryService service) {
+        this.service = service;
     }
 
     @GetMapping
-    public ResponseEntity<List<Category>> findAll() {
-        return ResponseEntity.ok(categoryService.findAll());
+    public List<CategoryDTO> getAll() {
+        return service.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public CategoryDTO getById(@PathVariable Long id) {
+        return service.findById(id);
     }
 
     @PostMapping
-    public ResponseEntity<Category> create(@RequestBody Category category) {
-        Category savedCategory = categoryService.save(category);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(savedCategory);
+    public CategoryDTO create(@RequestBody @Valid CategoryDTO dto) {
+        return service.save(dto);
     }
+
+    @PutMapping("/{id}")
+    public CategoryDTO update(@PathVariable Long id,
+                              @RequestBody @Valid CategoryDTO dto) {
+
+        return service.update(id, dto);
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
+
 }

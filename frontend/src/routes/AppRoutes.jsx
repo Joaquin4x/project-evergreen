@@ -1,0 +1,43 @@
+import { Routes, Route } from "react-router-dom";
+
+import Home from "../pages/Home";
+import Catalog from "../pages/Catalog";
+import ProductDetail from "../pages/ProductDetail";
+import About from "../pages/About";
+import Contact from "../pages/Contact";
+import OrderStatus from "../pages/OrderStatus";
+import Checkout from "../pages/Checkout";
+import AdminLayout from "../components/admin/AdminLayout";
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import CategoriesAdmin from "../pages/admin/CategoriesAdmin";
+import AdminLogin from "../pages/admin/AdminLogin";
+import RequireAdmin from "../components/admin/RequireAdmin";
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/catalogo" element={<Catalog />} />
+      <Route path="/producto/:id" element={<ProductDetail />} />
+      <Route path="/nosotros" element={<About />} />
+      <Route path="/contacto" element={<Contact />} />
+      <Route path="/checkout" element={<Checkout />} />
+      <Route path="/pedido-confirmado" element={<OrderStatus />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
+
+      <Route
+        path="/admin"
+        element={
+          <RequireAdmin>
+            <AdminLayout />
+          </RequireAdmin>
+        }
+      >
+        <Route index element={<AdminDashboard />} />
+        <Route path="categories" element={<CategoriesAdmin />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export default AppRoutes;
