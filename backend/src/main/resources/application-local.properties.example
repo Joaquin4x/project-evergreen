@@ -1,0 +1,12 @@
+# Copiá este archivo como application-local.properties (no se versiona)
+# o definí estas variables de entorno en el servidor.
+DB_USERNAME=naturalchill_app
+DB_PASSWORD=cambiar
+JWT_SECRET=generar-con-openssl-rand-base64-48
+
+# Primer administrador (solo se usa si no existe ningún ADMIN)
+ADMIN_EMAIL=admin@ejemplo.com
+ADMIN_PASSWORD=cambiar
+
+# Logs de desarrollo (opcional)
+spring.jpa.show-sql=true
