@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
-import aboutImage from "../assets/about.avif";
+import aboutImage from "../assets/About.avif";
 
 const values = [
   {
