@@ -1,5 +1,8 @@
 package com.naturalchill.backend.service;
 
+import com.naturalchill.backend.notification.OrderCreatedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+
 import com.naturalchill.backend.dto.CreateOrderRequest;
 import com.naturalchill.backend.dto.MixComponentRequest;
 import com.naturalchill.backend.dto.OrderItemRequest;
@@ -41,15 +44,18 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
 
     public OrderService(
             OrderRepository orderRepository,
             ProductRepository productRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            ApplicationEventPublisher events) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
+        this.events = events;
     }
 
     // =====================================================
@@ -196,7 +202,10 @@ public class OrderService {
         order.setTotal(subtotal.add(order.getShippingCost()));
         order.recordStatus(OrderStatus.CONFIRMED, "Pedido confirmado: precios y stock validados.");
 
-        return toDto(orderRepository.save(order), true);
+        Order saved = orderRepository.save(order);
+        // El aviso al admin sale recién cuando la transacción se confirma.
+        events.publishEvent(new OrderCreatedEvent(saved.getId()));
+        return toDto(saved, true);
     }
 
     // =====================================================
