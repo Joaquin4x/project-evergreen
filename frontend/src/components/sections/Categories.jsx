@@ -2,32 +2,46 @@ import { ArrowUpRight } from "lucide-react";
 import Container from "../layout/Container";
 import Section from "../ui/Section";
 
-import semilla from "../../assets/CatSem.avif";
-import mix from "../../assets/Mixes.avif";
-import pistacho from "../../assets/PISTACHOS.avif";
 import { motion } from "framer-motion";
-const categories = [
-  {
-    id: 1,
-    title: "Semillas",
-    subtitle: "Para tu desayuno y bienestar.",
-    image: semilla,
-  },
-  {
-    id: 2,
-    title: "Mixes",
-    subtitle: "El snack que se adapta a vos.",
-    image: mix,
-  },
-  {
-    id: 3,
-    title: "Pistachos",
-    subtitle: "Lo mejor del catálogo.",
-    image: pistacho,
-  },
-];
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { getCategories } from "../../services/categoryService";
+import { getActiveProducts } from "../../services/productService";
+import { categoriesWithProducts, catalogUrl } from "../../utils/categories";
+import { getImageUrl } from "../../utils/imageUrl";
+
+// Frases para las categorías conocidas; el resto muestra cuántos productos tiene.
+const SUBTITLES = {
+  "frutos-secos": "Naturales, tostados y salados.",
+  mixes: "El snack que se adapta a vos.",
+  granola: "Para tu desayuno y bienestar.",
+  semillas: "Para tu desayuno y bienestar.",
+};
+
+const MAX_CATEGORIES = 3;
 
 function Categories() {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getCategories(), getActiveProducts()])
+      .then(([categoryData, products]) => {
+        if (!cancelled) {
+          setCategories(categoriesWithProducts(categoryData, products).slice(0, MAX_CATEGORIES));
+        }
+      })
+      .catch((error) => console.error("Error al cargar categorías:", error));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Sin categorías con productos (o si la API no responde) la sección no se muestra.
+  if (categories.length === 0) return null;
+
+  const columns = { 1: "md:grid-cols-1", 2: "md:grid-cols-2", 3: "md:grid-cols-3" }[categories.length];
+
   return (
     <Section className="bg-[#0B0F0C] text-[#F3EFE6]">
       <Container>
@@ -45,35 +59,37 @@ function Categories() {
             <h2 className="mt-3 text-5xl font-bold md:text-6xl">Categorías</h2>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className={`grid gap-6 ${columns}`}>
             {categories.map((category) => (
-              <article
+              <Link
                 key={category.id}
-                className="group relative h-[520px] overflow-hidden rounded-2xl"
+                to={catalogUrl(category.name)}
+                className="group relative block h-[420px] overflow-hidden rounded-2xl bg-[#182018] md:h-[520px]"
               >
-                <img
-                  src={category.image}
-                  alt={category.title}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
+                {getImageUrl(category.imageUrl) && (
+                  <img
+                    src={getImageUrl(category.imageUrl)}
+                    alt=""
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                )}
 
                 <div className="absolute inset-0 bg-black/45 transition duration-300 group-hover:bg-black/30" />
 
-                <div className="absolute inset-x-0 bottom-0 p-8">
-                  <h3 className="text-3xl font-bold uppercase">
-                    {category.title}
-                  </h3>
+                <div className="absolute inset-x-0 bottom-0 p-8 text-left">
+                  <h3 className="text-3xl font-bold uppercase">{category.name}</h3>
 
                   <p className="mt-3 max-w-xs text-sm uppercase leading-relaxed">
-                    {category.subtitle}
+                    {SUBTITLES[category.slug] ??
+                      `${category.count} ${category.count === 1 ? "producto" : "productos"}`}
                   </p>
 
-                  <button className="mt-8 inline-flex items-center gap-3 rounded-full border border-[#F3EFE6]/60 bg-[#56613A]/80 px-5 py-2 font-semibold text-[#F3EFE6] transition hover:bg-[#C7A15A] hover:text-[#101511]">
-                    Tienda
+                  <span className="mt-8 inline-flex items-center gap-3 rounded-full border border-[#F3EFE6]/60 bg-[#56613A]/80 px-5 py-2 font-semibold text-[#F3EFE6] transition group-hover:bg-[#C7A15A] group-hover:text-[#101511]">
+                    Ver productos
                     <ArrowUpRight size={18} />
-                  </button>
+                  </span>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         </motion.div>

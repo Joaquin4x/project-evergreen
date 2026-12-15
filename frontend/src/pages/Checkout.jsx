@@ -6,6 +6,7 @@ import Button from "../components/ui/Button";
 import { useCart } from "../pages/CartContext";
 import { useNavigate } from "react-router-dom";
 import {
+  SHIPPING_COSTS,
   apiErrorMessage,
   cartToOrderItems,
   createOrder,
@@ -37,7 +38,7 @@ const shippingOptions = [
     method: "MONTEVIDEO",
     title: "Envío Estándar Montevideo",
     time: "48 horas",
-    price: 170,
+    price: SHIPPING_COSTS.MONTEVIDEO,
     icon: Truck,
   },
   {
@@ -45,7 +46,7 @@ const shippingOptions = [
     method: "CANELONES",
     title: "Envío Estándar Canelones",
     time: "48 horas",
-    price: 220,
+    price: SHIPPING_COSTS.CANELONES,
     icon: Truck,
   },
   {
@@ -53,7 +54,7 @@ const shippingOptions = [
     method: "INTERIOR",
     title: "Envío al Interior",
     time: "De 2 a 4 días hábiles",
-    price: 235,
+    price: SHIPPING_COSTS.INTERIOR,
     icon: Truck,
   },
   {
@@ -61,7 +62,7 @@ const shippingOptions = [
     method: "PICKUP",
     title: "Pick Up",
     time: "Retiro coordinado",
-    price: 0,
+    price: SHIPPING_COSTS.PICKUP,
     icon: Store,
   },
 ];

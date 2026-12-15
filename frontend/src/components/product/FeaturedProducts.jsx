@@ -1,8 +1,27 @@
 import Container from "../layout/Container";
 import Section from "../ui/Section";
 import ProductCard from "./ProductCard";
-import { featuredProducts } from "../../data/products";
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { getActiveProducts } from "../../services/productService";
+
+const FEATURED_COUNT = 4;
+
+/**
+ * Hasta 4 productos con stock y foto: primero los mixes armados (los más
+ * vistosos), después el resto. No hay un campo "destacado" en la base todavía.
+ */
+function pickFeatured(products) {
+  return products
+    .filter((product) => product.stock > 0 && product.imageUrl)
+    .sort(
+      (a, b) =>
+        Number(b.productType === "MIX") - Number(a.productType === "MIX") ||
+        a.name.localeCompare(b.name, "es"),
+    )
+    .slice(0, FEATURED_COUNT);
+}
 
 const containerVariants = {
   hidden: {},
@@ -29,6 +48,22 @@ const itemVariants = {
 };
 
 function FeaturedProducts() {
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getActiveProducts()
+      .then((products) => {
+        if (!cancelled) setFeaturedProducts(pickFeatured(products));
+      })
+      .catch((error) => console.error("Error al cargar destacados:", error));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (featuredProducts.length === 0) return null;
+
   return (
     <Section id="productos" className="bg-[#0B0F0C] text-[#F3EFE6]">
       <Container>
@@ -66,6 +101,15 @@ function FeaturedProducts() {
             </motion.div>
           ))}
         </motion.div>
+
+        <div className="mt-12 text-center">
+          <Link
+            to="/catalogo"
+            className="inline-flex items-center rounded-full border border-[#C7A15A] px-6 py-3 font-semibold text-[#C7A15A] transition hover:bg-[#C7A15A] hover:text-[#101511]"
+          >
+            Ver todo el catálogo →
+          </Link>
+        </div>
       </Container>
     </Section>
   );

@@ -1,7 +1,41 @@
 import { FaInstagram, FaFacebookF, FaWhatsapp } from "react-icons/fa6";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Container from "./Container";
+import { getCategories } from "../../services/categoryService";
+import { SHIPPING_COSTS } from "../../services/orderService";
+import { getActiveProducts } from "../../services/productService";
+import { categoriesWithProducts, catalogUrl } from "../../utils/categories";
+
+const INFO_LINKS = [
+  { label: "Nosotros", to: "/nosotros" },
+  { label: "Contacto", to: "/contacto" },
+  { label: "Seguí tu pedido", to: "/pedido" },
+];
 
 function Footer() {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getCategories(), getActiveProducts()])
+      .then(([categoryData, products]) => {
+        if (!cancelled) setCategories(categoriesWithProducts(categoryData, products));
+      })
+      .catch(() => {
+        // Sin API, la columna Tienda queda con los enlaces fijos.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const shopLinks = [
+    { label: "Todo el catálogo", to: "/catalogo" },
+    ...categories.map((category) => ({ label: category.name, to: catalogUrl(category.name) })),
+    { label: "Armá tu mix", to: "/armar-mix" },
+  ];
+
   return (
     <footer className="bg-[#1B241C] text-[#B8B3A7] border-t border-[#C7A15A]/10">
       <Container>
@@ -47,30 +81,23 @@ function Footer() {
             </div>
           </div>
 
-          <FooterColumn
-            title="Tienda"
-            links={[
-              "Frutos Secos",
-              "Semillas",
-              "Granola",
-              "Mixes",
-              "Pistachos",
-            ]}
-          />
+          <FooterColumn title="Tienda" links={shopLinks} />
 
-          <FooterColumn
-            title="Información"
-            links={["Nosotros", "Blog", "Contacto", "Envíos y Devoluciones"]}
-          />
+          <FooterColumn title="Información" links={INFO_LINKS} />
 
-          <FooterColumn
-            title="Legal"
-            links={["Privacidad", "Términos y Políticas"]}
-          />
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#9EAD82]">Envíos</h4>
+            <ul className="mt-6 space-y-3">
+              <li>Montevideo · ${SHIPPING_COSTS.MONTEVIDEO}</li>
+              <li>Canelones · ${SHIPPING_COSTS.CANELONES}</li>
+              <li>Interior · ${SHIPPING_COSTS.INTERIOR}</li>
+              <li>Retiro en local · gratis</li>
+            </ul>
+          </div>
         </div>
 
         <div className="border-t border-[#C7A15A]/10 py-6 text-sm text-[#9EAD82]">
-          © 2026 Natural Chill. Todos los derechos reservados.
+          © {new Date().getFullYear()} Natural Chill. Todos los derechos reservados.
         </div>
       </Container>
     </footer>
@@ -86,10 +113,10 @@ function FooterColumn({ title, links }) {
 
       <ul className="mt-6 space-y-3">
         {links.map((link) => (
-          <li key={link}>
-            <a href="#" className="hover:text-[#C7A15A] transition">
-              {link}
-            </a>
+          <li key={link.to}>
+            <Link to={link.to} className="hover:text-[#C7A15A] transition">
+              {link.label}
+            </Link>
           </li>
         ))}
       </ul>
