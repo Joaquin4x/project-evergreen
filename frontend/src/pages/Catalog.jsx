@@ -74,7 +74,7 @@ function Catalog() {
         </div>
 
         {categories.length > 1 && (
-          <div className="mb-12 flex gap-4 overflow-x-auto pb-2" role="group" aria-label="Filtrar por categoría">
+          <div className="-mx-4 mb-12 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filtrar por categoría">
             <button
               type="button"
               aria-pressed={!activeCategory}

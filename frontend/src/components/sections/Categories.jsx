@@ -66,12 +66,12 @@ function Categories() {
                   />
                 )}
 
-                <div className="absolute inset-0 bg-black/45 transition duration-300 group-hover:bg-black/30" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10 transition-opacity duration-300 group-hover:opacity-85" />
 
                 <div className="absolute inset-x-0 bottom-0 p-8 text-left">
-                  <h3 className="text-3xl font-bold uppercase">{category.name}</h3>
+                  <h3 className="text-3xl font-bold uppercase [text-shadow:0_2px_12px_rgba(0,0,0,0.6)]">{category.name}</h3>
 
-                  <p className="mt-3 max-w-xs text-sm uppercase leading-relaxed">
+                  <p className="mt-3 max-w-xs text-sm font-medium uppercase leading-relaxed tracking-wide text-[#F3EFE6]/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]">
                     {category.description ||
                       `${category.count} ${category.count === 1 ? "producto" : "productos"}`}
                   </p>
