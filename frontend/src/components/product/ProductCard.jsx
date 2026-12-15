@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Button from "../ui/Button";
+import { saleUnitLabel } from "../../utils/productUnits";
 
 const images = import.meta.glob(
   "../../assets/*",
@@ -38,7 +39,6 @@ function ProductCard({ product }) {
     name,
     imageUrl,
     price,
-    stock,
   } = product;
 
   const displayPrice = price ?? product.sizes?.[0]?.price;
@@ -97,6 +97,11 @@ function ProductCard({ product }) {
 
             <span className="text-2xl font-bold">
               ${displayPrice}
+              {saleUnitLabel(product) && (
+                <span className="ml-1 text-sm font-normal text-[#B8B3A7]">
+                  / {saleUnitLabel(product)}
+                </span>
+              )}
             </span>
 
             <Button className="px-5 py-3 text-sm">

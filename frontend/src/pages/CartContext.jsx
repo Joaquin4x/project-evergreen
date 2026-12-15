@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { availableUnits, saleUnitLabel } from "../utils/productUnits";
 
 const CartContext = createContext(null);
 
@@ -43,6 +44,9 @@ export function CartProvider({ children }) {
 
   function addToCart(product, size = null, quantity = 1) {
     const cartItemId = String(product.id);
+    // Unidades vendibles: para productos a granel, stock en gramos / 100.
+    const stock = availableUnits(product);
+    const unitLabel = saleUnitLabel(product);
 
     setCartItems((currentItems) => {
       const existingItem = currentItems.find(
@@ -53,7 +57,7 @@ export function CartProvider({ children }) {
       if (existingItem) {
         const newQuantity = Math.min(
           existingItem.quantity + quantity,
-          product.stock
+          stock
         );
 
         return currentItems.map((item) =>
@@ -61,7 +65,7 @@ export function CartProvider({ children }) {
             ? {
                 ...item,
                 quantity: newQuantity,
-                stock: product.stock,
+                stock,
               }
             : item
         );
@@ -74,12 +78,12 @@ export function CartProvider({ children }) {
           cartItemId,
 
           id: product.id,
-          name: product.name,
+          name: unitLabel ? `${product.name} (${unitLabel})` : product.name,
           imageUrl: product.imageUrl,
           price: product.price,
-          stock: product.stock,
+          stock,
 
-          quantity,
+          quantity: Math.min(quantity, stock),
         },
       ];
     });
