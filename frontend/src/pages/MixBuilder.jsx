@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Container from "../components/layout/Container";
-import { useCart } from "./CartContext";
+import { useCart } from "./useCart";
 import { getProducts } from "../services/productService";
 import { getImageUrl } from "../utils/imageUrl";
 import IngredientIcon from "../components/mix/NutIcon";
@@ -35,12 +35,13 @@ function money(value) {
   })}`;
 }
 
-/** Ingredientes válidos: activos, a granel (stock en gramos), con stock y que no sean un mix. */
+/** Ingredientes válidos: activos, a granel, marcados para "Armá tu mix", que no sean un mix y con stock. */
 function isIngredient(product) {
   return (
     product.active &&
     product.stockUnit === "GRAMS" &&
     product.productType !== "MIX" &&
+    product.mixIngredient &&
     product.stock >= STEP_GRAMS
   );
 }

@@ -1,5 +1,10 @@
 package com.naturalchill.backend.mapper;
 
+import com.naturalchill.backend.dto.ProductPackDTO;
+import com.naturalchill.backend.entity.ProductPack;
+import java.util.Comparator;
+import java.util.List;
+
 import com.naturalchill.backend.dto.ProductRequestDTO;
 import com.naturalchill.backend.dto.ProductResponseDTO;
 import com.naturalchill.backend.entity.Category;
@@ -13,18 +18,22 @@ public class ProductMapper {
             ProductRequestDTO request,
             Category category
     ) {
-        return Product.builder()
+        Product product = Product.builder()
                 .name(request.getName())
                 .description(request.getDescription())
                 .imageUrl(request.getImageUrl())
                 .stock(request.getStock())
                 .minimumStock(request.getMinimumStock())
                 .price(request.getPrice())
+                .mixIngredient(Boolean.TRUE.equals(request.getMixIngredient()))
+                .saltChoice(Boolean.TRUE.equals(request.getSaltChoice()))
                 .stockUnit(request.getStockUnit() != null ? request.getStockUnit() : "UNITS")
                 .productType(request.getProductType() != null ? request.getProductType() : "NORMAL")
                 .active(true)
                 .category(category)
                 .build();
+        replacePacks(product, request.getPacks());
+        return product;
     }
 
     public ProductResponseDTO toResponseDTO(Product product) {
@@ -38,6 +47,11 @@ public class ProductMapper {
                 .active(product.getActive())
                 .featured(Boolean.TRUE.equals(product.getFeatured()))
                 .price(product.getPrice())
+                .packs(product.getPacks().stream()
+                        .map(pack -> new ProductPackDTO(pack.getGrams(), pack.getPrice()))
+                        .toList())
+                .mixIngredient(Boolean.TRUE.equals(product.getMixIngredient()))
+                .saltChoice(Boolean.TRUE.equals(product.getSaltChoice()))
                 .categoryId(product.getCategory().getId())
                 .categoryName(product.getCategory().getName())
                 .productType(product.getProductType())
@@ -56,6 +70,12 @@ public class ProductMapper {
         product.setStock(request.getStock());
         product.setMinimumStock(request.getMinimumStock());
         product.setPrice(request.getPrice());
+        if (request.getMixIngredient() != null) {
+            product.setMixIngredient(request.getMixIngredient());
+        }
+        if (request.getSaltChoice() != null) {
+            product.setSaltChoice(request.getSaltChoice());
+        }
         product.setCategory(category);
 
         // Si no vienen, se conservan los valores actuales.
@@ -65,5 +85,32 @@ public class ProductMapper {
         if (request.getProductType() != null) {
             product.setProductType(request.getProductType());
         }
+        replacePacks(product, request.getPacks());
+    }
+
+    /**
+     * Deja en el producto exactamente los paquetes pedidos. Actualiza el precio de los
+     * pesos que ya existían en lugar de borrarlos y crearlos de nuevo.
+     */
+    private void replacePacks(Product product, List<ProductPackDTO> requested) {
+        List<ProductPackDTO> wanted = requested == null ? List.of() : requested;
+
+        product.getPacks().removeIf(pack -> wanted.stream()
+                .noneMatch(w -> w.getGrams().equals(pack.getGrams())));
+
+        for (ProductPackDTO w : wanted) {
+            product.getPacks().stream()
+                    .filter(pack -> pack.getGrams().equals(w.getGrams()))
+                    .findFirst()
+                    .ifPresentOrElse(
+                            pack -> pack.setPrice(w.getPrice()),
+                            () -> product.getPacks().add(ProductPack.builder()
+                                    .product(product)
+                                    .grams(w.getGrams())
+                                    .price(w.getPrice())
+                                    .build()));
+        }
+
+        product.getPacks().sort(Comparator.comparing(ProductPack::getGrams));
     }
 }

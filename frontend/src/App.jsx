@@ -1,11 +1,10 @@
 import './App.css'
 import { useLocation} from 'react-router-dom'
-import Home from './pages/Home'
 import Navbar from './components/layout/Navbar'
 import AppRoutes from './routes/AppRoutes'
 import Footer from './components/layout/Footer'
 import CartDrawer from './components/cart/CartDrawer'
-import CategoriesAdmin from './pages/admin/CategoriesAdmin'
+import ScrollToTop from './components/layout/ScrollToTop'
 function App() {
 
   const location = useLocation();
@@ -13,6 +12,7 @@ function App() {
 
   return (
     <>
+      <ScrollToTop />
       {!isAdminRoute && <Navbar />}
       
       <AppRoutes />

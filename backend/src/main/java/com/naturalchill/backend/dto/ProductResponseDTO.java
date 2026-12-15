@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -29,6 +30,15 @@ public class ProductResponseDTO {
     private Boolean featured;
 
     private BigDecimal price;
+
+    /** Paquetes a la venta, del más liviano al más pesado (vacío si no se vende por paquete). */
+    private List<ProductPackDTO> packs;
+
+    /** El cliente elige con sal o sin sal. */
+    private Boolean saltChoice;
+
+    /** Se puede usar en "Armá tu mix". */
+    private Boolean mixIngredient;
 
     private Long categoryId;
 

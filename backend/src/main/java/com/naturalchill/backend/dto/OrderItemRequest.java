@@ -23,6 +23,12 @@ public class OrderItemRequest {
     @Size(max = 20, message = "Una mezcla admite como máximo 20 ingredientes")
     private List<@Valid @NotNull MixComponentRequest> components;
 
+    /** Tamaño del paquete en gramos (250, 500 o 1000), para productos que se venden en paquetes. */
+    private Integer grams;
+
+    /** Con sal (true) o sin sal (false), para productos que ofrecen esa opción. */
+    private Boolean salted;
+
     @NotNull(message = "La cantidad es obligatoria")
     @Min(value = 1, message = "La cantidad debe ser al menos 1")
     @Max(value = 1000, message = "Cantidad demasiado grande")

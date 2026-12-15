@@ -18,7 +18,6 @@ function Contact() {
               <h1 className="mt-4 text-5xl font-bold md:text-6xl">
                 Contacto
               </h1>
-              <br />
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#B8B3A7]">
                 Estamos para ayudarte. Escribinos por WhatsApp para una respuesta
                 inmediata o completá el formulario y te respondemos a la brevedad.
@@ -64,7 +63,7 @@ function Contact() {
                   pedidos, envíos o lo que necesités.
                 </p>
 
-                <p className="mt-6 text-[#9EAD82]">+598 095 826 290</p>
+                <p className="mt-6 text-[#9EAD82]">+598 95 826 290</p>
 
                 <Button
                   href="https://wa.me/59895826290"

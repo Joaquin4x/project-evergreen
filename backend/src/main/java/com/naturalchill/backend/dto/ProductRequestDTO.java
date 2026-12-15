@@ -1,5 +1,6 @@
 package com.naturalchill.backend.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -10,6 +11,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -35,6 +37,16 @@ public class ProductRequestDTO {
     @NotNull(message = "El precio es obligatorio")
     @DecimalMin(value = "0.01", message = "El precio debe ser mayor a 0")
     private BigDecimal price;
+
+    /** Paquetes (solo productos a granel). Vacío o ausente = se vende de a 100 g. */
+    @Size(max = 8, message = "Un producto puede tener como máximo 8 paquetes")
+    private List<@Valid @NotNull ProductPackDTO> packs;
+
+    /** El cliente elige con sal o sin sal. Opcional: si no viene, se conserva (o false al crear). */
+    private Boolean saltChoice;
+
+    /** Se puede usar en "Armá tu mix". Opcional: si no viene, se conserva (o false al crear). */
+    private Boolean mixIngredient;
 
     @NotNull(message = "El producto debe tener una categoría")
     private Long categoryId;

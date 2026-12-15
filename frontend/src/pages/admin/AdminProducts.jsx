@@ -15,7 +15,7 @@ import {
   updateProductStock,
 } from "../../services/productService";
 import { getImageUrl } from "../../utils/imageUrl";
-import { GRAMS_PER_UNIT } from "../../utils/productUnits";
+import { GRAMS_PER_UNIT, packOptions } from "../../utils/productUnits";
 
 const STATUS_FILTERS = [
   { value: "all", label: "Todos" },
@@ -136,7 +136,9 @@ function StockAdjuster({ product, saving, serverError, onSave, onCancel }) {
       {valid && diff !== 0 && (
         <p className={`text-sm ${diff > 0 ? "text-emerald-300" : "text-amber-300"}`}>
           {diff > 0 ? "Entran" : "Salen"} {Math.abs(diff).toLocaleString("es-UY")} {grams ? "g" : "unidades"}.
-          {grams && ` Quedan ${Math.floor(parsed / GRAMS_PER_UNIT)} × ${GRAMS_PER_UNIT} g a la venta.`}
+          {grams &&
+            packOptions(product).length === 0 &&
+            ` Quedan ${Math.floor(parsed / GRAMS_PER_UNIT)} × ${GRAMS_PER_UNIT} g a la venta.`}
         </p>
       )}
 
@@ -558,10 +560,21 @@ function AdminProducts() {
                       </div>
 
                       {/* Precio */}
-                      <p className="text-sm md:text-base">
-                        <span className="font-semibold">{money(product.price)}</span>
-                        <span className="text-[#8F8A7F]"> / {isGrams(product) ? "100 g" : "u."}</span>
-                      </p>
+                      {packOptions(product).length > 0 ? (
+                        <p className="text-sm">
+                          {packOptions(product).map((pack) => (
+                            <span key={pack.grams} className="block">
+                              <span className="font-semibold">{money(pack.price)}</span>
+                              <span className="text-[#8F8A7F]"> / {pack.label}</span>
+                            </span>
+                          ))}
+                        </p>
+                      ) : (
+                        <p className="text-sm md:text-base">
+                          <span className="font-semibold">{money(product.price)}</span>
+                          <span className="text-[#8F8A7F]"> / {isGrams(product) ? "100 g" : "u."}</span>
+                        </p>
+                      )}
 
                       {/* Stock */}
                       <button

@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function Button({
   children,
   variant = "primary",
@@ -6,6 +8,8 @@ function Button({
   className = "",
   href,
   target,
+  disabled = false,
+  as,
 }) {
   const variants = {
     primary: "bg-[#C7A15A] text-[#101511] hover:opacity-90",
@@ -30,6 +34,15 @@ function Button({
     ${className}
   `;
 
+  // Dirección interna ("/catalogo"): navega sin recargar la página.
+  if (href && href.startsWith("/")) {
+    return (
+      <Link to={href} className={classes}>
+        {children}
+      </Link>
+    );
+  }
+
   if (href) {
     return (
       <a
@@ -43,11 +56,17 @@ function Button({
     );
   }
 
+  // Solo apariencia, dentro de algo que ya es un enlace (por ejemplo, una tarjeta).
+  if (as === "span") {
+    return <span className={classes}>{children}</span>;
+  }
+
   return (
     <button
       type={type}
       onClick={onClick}
-      className={classes}
+      disabled={disabled}
+      className={`${classes} disabled:cursor-not-allowed disabled:opacity-50`}
     >
       {children}
     </button>

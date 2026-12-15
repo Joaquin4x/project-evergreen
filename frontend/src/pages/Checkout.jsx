@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CreditCard, Landmark, Truck, Store } from "lucide-react";
+import { CreditCard, Landmark, Nut, Truck, Store } from "lucide-react";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
-import { useCart } from "../pages/CartContext";
+import { useCart } from "./useCart";
 import { useNavigate } from "react-router-dom";
 import {
   SHIPPING_COSTS,
@@ -240,6 +240,8 @@ function Checkout() {
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 <input
                   name="name"
+                  autoComplete="name"
+                  aria-label="Nombre completo"
                   value={customer.name}
                   onChange={handleCustomerChange}
                   className={inputClass}
@@ -247,6 +249,10 @@ function Checkout() {
                 />
                 <input
                   name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  aria-label="Teléfono"
                   value={customer.phone}
                   onChange={handleCustomerChange}
                   className={inputClass}
@@ -254,6 +260,8 @@ function Checkout() {
                 />
                 <input
                   name="address"
+                  autoComplete="street-address"
+                  aria-label="Dirección"
                   value={customer.address}
                   onChange={handleCustomerChange}
                   className={`${inputClass} md:col-span-2`}
@@ -261,6 +269,8 @@ function Checkout() {
                 />
                 <input
                   name="city"
+                  autoComplete="address-level2"
+                  aria-label="Ciudad"
                   value={customer.city}
                   onChange={handleCustomerChange}
                   className={inputClass}
@@ -268,6 +278,9 @@ function Checkout() {
                 />
                 <input
                   name="email"
+                  type="email"
+                  autoComplete="email"
+                  aria-label="Email"
                   value={customer.email}
                   onChange={handleCustomerChange}
                   className={inputClass}
@@ -275,14 +288,12 @@ function Checkout() {
                 />
               </div>
               {customer.email && !isEmailValid && (
-                <p className="text-sm text-red-400">
-                  <br />
+                <p className="mt-3 text-sm text-red-400">
                   Ingresá un email válido.
                 </p>
               )}
               {customer.phone && !isPhoneValid && (
-                <p className="text-sm text-red-400">
-                  <br />
+                <p className="mt-3 text-sm text-red-400">
                   Ingresá un teléfono válido (al menos 8 caracteres).
                 </p>
               )}
@@ -290,7 +301,6 @@ function Checkout() {
 
             <div className="rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-8">
               <h2 className="text-2xl font-bold">Método de envío</h2>
-              <br />
               {!isContactComplete && (
                 <p className="mt-4 rounded-xl border border-[#C7A15A]/10 bg-[#101511] p-4 text-sm text-[#B8B3A7]">
                   Completá nombre, teléfono y email para habilitar el método de envío y pago.
@@ -390,7 +400,7 @@ function Checkout() {
                   <p> N° de Cuenta Pesos 5156915 CAJA DE AHORRO</p>
                   <p>
                     Una vez realizada la transferencia, enviar comprobante a
-                    nuestro Whatsapp 095826290.
+                    nuestro WhatsApp 095 826 290.
                   </p>
                   <p>
                     Incluí el código de tu pedido en el mensaje. Posteriormente
@@ -419,8 +429,8 @@ function Checkout() {
                         className="h-16 w-16 rounded-xl object-cover"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#222B22] text-xs text-gray-500">
-                        Sin imagen
+                      <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#222B22] text-[#C7A15A]">
+                        <Nut size={24} aria-hidden="true" />
                       </div>
                     )}
 

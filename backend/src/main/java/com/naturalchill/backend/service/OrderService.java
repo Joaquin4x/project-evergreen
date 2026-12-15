@@ -108,14 +108,49 @@ public class OrderService {
             if (itemRequest.getProductId() != null) {
                 Product product = products.get(itemRequest.getProductId());
                 ensureActive(product);
-                required.merge(product.getId(), stockPerUnit(product) * quantity, Integer::sum);
+
+                Integer packGrams = null;
+                BigDecimal unitPrice = product.getPrice();
+                String name = product.getName();
+                int stockPerUnit = stockPerUnit(product);
+
+                if (product.soldInPacks()) {
+                    Integer grams = itemRequest.getGrams();
+                    BigDecimal packPrice = grams == null ? null : product.packPrice(grams);
+                    if (packPrice == null) {
+                        throw new IllegalArgumentException(
+                                "Elegí un tamaño disponible de " + product.getName() + ".");
+                    }
+                    packGrams = grams;
+                    unitPrice = packPrice;
+                    stockPerUnit = grams;
+                }
+
+                // Detalle que se guarda en el nombre de la línea: tamaño y sal.
+                List<String> details = new ArrayList<>();
+                if (packGrams != null) {
+                    details.add(Product.packLabel(packGrams));
+                }
+                if (Boolean.TRUE.equals(product.getSaltChoice())) {
+                    if (itemRequest.getSalted() == null) {
+                        throw new IllegalArgumentException(
+                                "Elegí si querés " + product.getName() + " con sal o sin sal.");
+                    }
+                    details.add(itemRequest.getSalted() ? "con sal" : "sin sal");
+                }
+                if (!details.isEmpty()) {
+                    name = product.getName() + " (" + String.join(", ", details) + ")";
+                }
+
+                required.merge(product.getId(), stockPerUnit * quantity, Integer::sum);
 
                 order.addItem(OrderItem.builder()
                         .product(product)
-                        .name(product.getName())
+                        .name(name)
                         .quantity(quantity)
-                        .unitPrice(product.getPrice())
-                        .subtotal(product.getPrice().multiply(BigDecimal.valueOf(quantity)))
+                        .packGrams(packGrams)
+                        .unitPrice(unitPrice)
+                        .subtotal(unitPrice.multiply(BigDecimal.valueOf(quantity)))
                         .build());
             } else {
                 CustomMix mix = buildCustomMix(itemRequest.getComponents(), products, user);
@@ -280,8 +315,8 @@ public class OrderService {
             Product product = products.get(request.getProductId());
             ensureActive(product);
 
-            // Solo productos a granel (stock en gramos) pueden ser ingredientes.
-            if ("MIX".equals(product.getProductType()) || !"GRAMS".equals(product.getStockUnit())) {
+            // Solo productos a granel marcados como ingrediente de "Armá tu mix".
+            if (!product.isMixIngredient()) {
                 throw new IllegalArgumentException(
                         product.getName() + " no puede usarse como ingrediente de una mezcla.");
             }
@@ -315,9 +350,12 @@ public class OrderService {
 
         for (OrderItem item : order.getItems()) {
             if (item.getProduct() != null) {
+                int perUnit = item.getPackGrams() != null
+                        ? item.getPackGrams()
+                        : stockPerUnit(item.getProduct());
                 toRestore.merge(
                         item.getProduct().getId(),
-                        stockPerUnit(item.getProduct()) * item.getQuantity(),
+                        perUnit * item.getQuantity(),
                         Integer::sum);
             } else if (item.getCustomMix() != null) {
                 for (CustomMixComponent component : item.getCustomMix().getComponents()) {

@@ -40,6 +40,10 @@ public class OrderItem {
     @Column(nullable = false)
     private Integer quantity;
 
+    /** Peso del paquete vendido (250, 500 o 1000 g); null si no se vendió por paquete. */
+    @Column(name = "pack_grams")
+    private Integer packGrams;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
 

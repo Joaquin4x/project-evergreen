@@ -45,7 +45,12 @@ export function cartToOrderItems(cartItems) {
           quantity: item.quantity,
           components: item.components.map(({ productId, grams }) => ({ productId, grams })),
         }
-      : { productId: item.id, quantity: item.quantity },
+      : {
+          productId: item.id,
+          quantity: item.quantity,
+          ...(item.grams ? { grams: item.grams } : {}),
+          ...(item.salted === true || item.salted === false ? { salted: item.salted } : {}),
+        },
   );
 }
 

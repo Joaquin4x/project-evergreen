@@ -7,7 +7,7 @@ function Hero() {
   return (
     <section className="py-20 lg:py-28 pt-24 bg-gradient-to-b from-[#101511] to-[#0B0F0C] text-[#F3EFE6] flex items-center">
       <Container>
-        <motion.h1
+        <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
@@ -18,18 +18,24 @@ function Hero() {
                 Natural Chill
               </span>
 
-              <h1 className="mt-6 text-6xl md:text-7xl font-bold leading-tight font-['Playfair_Display'] ">
+              <h1 className="mt-6 text-5xl sm:text-6xl md:text-7xl font-bold leading-tight font-['Playfair_Display'] ">
                 La naturaleza, en su estado más honesto.
               </h1>
 
-              <p className="mt-6 text-lg text-[#B8B3A7] max-w-xl">
+              <p className="mx-auto mt-6 max-w-xl text-lg text-[#B8B3A7]">
                 Descubrí una selección de frutos secos, semillas, granolas y
                 mixes pensados para acompañar tu bienestar cada día.
               </p>
 
-              <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <Button>🌿 Explorar catálogo</Button>
-                <Button variant="secondary">WhatsApp →</Button>
+              <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+                <Button href="/catalogo">🌿 Explorar catálogo</Button>
+                <Button
+                  variant="secondary"
+                  href="https://wa.me/59895826290"
+                  target="_blank"
+                >
+                  WhatsApp →
+                </Button>
               </div>
             </div>
 
@@ -41,7 +47,7 @@ function Hero() {
               />
             </div>
           </div>
-        </motion.h1>
+        </motion.div>
       </Container>
     </section>
   );

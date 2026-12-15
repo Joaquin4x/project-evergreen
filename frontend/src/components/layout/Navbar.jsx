@@ -5,11 +5,12 @@ import { ShoppingBag } from "lucide-react";
 import Container from "./Container";
 import Button from "../ui/Button";
 import MobileMenu from "./MobileMenu";
-import { useCart } from "../../pages/CartContext";
+import { useCart } from "../../pages/useCart";
 
 function Navbar() {
   const { totalItems, openCart } = useCart();
-  const [animateCart, setAnimateCart] = useState(false);
+  const cartButtonRef = useRef(null);
+  const previousTotalRef = useRef(totalItems);
   const { pathname } = useLocation();
   const menuButtonRef = useRef(null);
   // El menú móvil se guarda con la ruta en la que se abrió: al navegar se cierra solo.
@@ -26,16 +27,15 @@ function Navbar() {
     openCart();
   };
 
+  // Al agregar algo al carrito, el ícono late una vez.
   useEffect(() => {
-    if (totalItems === 0) return;
-
-    setAnimateCart(true);
-
-    const timer = setTimeout(() => {
-      setAnimateCart(false);
-    }, 300);
-
-    return () => clearTimeout(timer);
+    const added = totalItems > previousTotalRef.current;
+    previousTotalRef.current = totalItems;
+    if (!added) return;
+    cartButtonRef.current?.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }],
+      { duration: 300, easing: "ease-out" },
+    );
   }, [totalItems]);
 
   const linkClass =
@@ -81,6 +81,7 @@ function Navbar() {
 
           <div className="flex items-center gap-4">
             <button
+              ref={cartButtonRef}
               onClick={openCart}
               type="button"
               aria-label="Abrir carrito"
@@ -90,7 +91,6 @@ function Navbar() {
                 transition-all
                 duration-300
                 hover:text-[#C7A15A]
-                ${animateCart ? "scale-125" : "scale-100"}
               `}
             >
               <ShoppingBag size={22} />

@@ -74,7 +74,6 @@ function FeaturedProducts() {
           <h2 className="mt-4 text-4xl font-bold text-[#F3EFE6] md:text-5xl">
             Elegidos por nuestros clientes
           </h2>
-          <br />
           <p className="mt-5 text-lg leading-relaxed text-[#B8B3A7]">
             Una selección de productos destacados por su calidad, sabor y
             confianza.
