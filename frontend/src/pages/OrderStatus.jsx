@@ -130,8 +130,10 @@ function OrderStatus() {
   const location = useLocation();
   const justCreated = Boolean(location.state?.justCreated);
 
-  const initialOrder =
-    location.state?.order?.code === code ? location.state.order : null;
+  // Pedido recién creado que llega desde el checkout. Sin código (/pedido) no hay
+  // nada que precargar: comparar undefined === undefined daría true.
+  const stateOrder = location.state?.order;
+  const initialOrder = code && stateOrder?.code === code ? stateOrder : null;
 
   // Resultado de la última búsqueda: { code, order, error }.
   const [result, setResult] = useState(() =>
