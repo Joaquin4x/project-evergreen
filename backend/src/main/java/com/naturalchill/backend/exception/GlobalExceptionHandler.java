@@ -2,6 +2,9 @@ package com.naturalchill.backend.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -52,6 +55,39 @@ public class GlobalExceptionHandler {
                 return ResponseEntity
                                 .status(HttpStatus.BAD_REQUEST)
                                 .body(error);
+        }
+
+        @ExceptionHandler(OrderNotFoundException.class)
+        public ResponseEntity<ApiError> handleOrderNotFound(
+                        OrderNotFoundException ex) {
+                return build(HttpStatus.NOT_FOUND, ex.getMessage());
+        }
+
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<ApiError> handleValidation(
+                        MethodArgumentNotValidException ex) {
+                String message = ex.getBindingResult().getAllErrors().stream()
+                                .map(error -> error.getDefaultMessage())
+                                .filter(m -> m != null && !m.isBlank())
+                                .findFirst()
+                                .orElse("Datos inválidos");
+                return build(HttpStatus.BAD_REQUEST, message);
+        }
+
+        @ExceptionHandler({ HttpMessageNotReadableException.class,
+                        MethodArgumentTypeMismatchException.class })
+        public ResponseEntity<ApiError> handleUnreadable(Exception ex) {
+                return build(HttpStatus.BAD_REQUEST, "La solicitud tiene datos con formato inválido");
+        }
+
+        private ResponseEntity<ApiError> build(HttpStatus status, String message) {
+                return ResponseEntity
+                                .status(status)
+                                .body(new ApiError(
+                                                LocalDateTime.now(),
+                                                status.value(),
+                                                status.getReasonPhrase(),
+                                                message));
         }
 
         @ExceptionHandler(IllegalArgumentException.class)

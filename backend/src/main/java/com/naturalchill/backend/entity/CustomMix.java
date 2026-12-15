@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "custom_mixes")
@@ -31,6 +33,15 @@ public class CustomMix {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @OneToMany(mappedBy = "customMix", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<CustomMixComponent> components = new ArrayList<>();
+
+    public void addComponent(CustomMixComponent component) {
+        component.setCustomMix(this);
+        components.add(component);
+    }
 
     @PrePersist
     public void prePersist() {
