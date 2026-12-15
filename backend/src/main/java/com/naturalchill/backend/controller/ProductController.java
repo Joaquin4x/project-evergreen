@@ -64,6 +64,18 @@ public class ProductController {
         return productService.activate(id);
     }
 
+    @PatchMapping("/{id}/featured")
+    public ProductResponseDTO setFeatured(
+            @PathVariable Long id,
+            @RequestBody FeaturedUpdateRequest request) {
+        return productService.setFeatured(id, request.featured());
+    }
+
+    @GetMapping("/featured")
+    public List<ProductResponseDTO> findFeatured() {
+        return productService.findFeatured();
+    }
+
     @GetMapping("/active")
     public List<ProductResponseDTO> findAllActive() {
         return productService.findAllActive();
@@ -87,5 +99,8 @@ public class ProductController {
     }
 
     public record StockUpdateRequest(Integer stock) {
+    }
+
+    public record FeaturedUpdateRequest(Boolean featured) {
     }
 }

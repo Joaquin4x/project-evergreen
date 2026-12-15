@@ -4,24 +4,10 @@ import ProductCard from "./ProductCard";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getActiveProducts } from "../../services/productService";
+import { getFeaturedProducts } from "../../services/productService";
 
-const FEATURED_COUNT = 4;
-
-/**
- * Hasta 4 productos con stock y foto: primero los mixes armados (los más
- * vistosos), después el resto. No hay un campo "destacado" en la base todavía.
- */
-function pickFeatured(products) {
-  return products
-    .filter((product) => product.stock > 0 && product.imageUrl)
-    .sort(
-      (a, b) =>
-        Number(b.productType === "MIX") - Number(a.productType === "MIX") ||
-        a.name.localeCompare(b.name, "es"),
-    )
-    .slice(0, FEATURED_COUNT);
-}
+/** Los destacados se eligen en el panel (Productos → estrella); acá solo se ocultan los sin stock. */
+const inStock = (product) => product.stock > 0;
 
 const containerVariants = {
   hidden: {},
@@ -52,9 +38,9 @@ function FeaturedProducts() {
 
   useEffect(() => {
     let cancelled = false;
-    getActiveProducts()
+    getFeaturedProducts()
       .then((products) => {
-        if (!cancelled) setFeaturedProducts(pickFeatured(products));
+        if (!cancelled) setFeaturedProducts(products.filter(inStock));
       })
       .catch((error) => console.error("Error al cargar destacados:", error));
     return () => {
@@ -63,6 +49,13 @@ function FeaturedProducts() {
   }, []);
 
   if (featuredProducts.length === 0) return null;
+
+  // Con menos de 4 destacados la fila se achica y queda centrada.
+  const columns = {
+    1: "mx-auto max-w-xs",
+    2: "mx-auto max-w-2xl sm:grid-cols-2",
+    3: "mx-auto max-w-5xl sm:grid-cols-2 lg:grid-cols-3",
+  }[featuredProducts.length] ?? "sm:grid-cols-2 lg:grid-cols-4";
 
   return (
     <Section id="productos" className="bg-[#0B0F0C] text-[#F3EFE6]">
@@ -93,7 +86,7 @@ function FeaturedProducts() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.2 }}
-          className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
+          className={`grid gap-8 ${columns}`}
         >
           {featuredProducts.map((product) => (
             <motion.div key={product.id} variants={itemVariants}>

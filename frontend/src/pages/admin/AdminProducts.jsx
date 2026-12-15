@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ImageOff, Package, Pencil, Plus, RefreshCw, Search } from "lucide-react";
+import { AlertTriangle, ImageOff, Package, Pencil, Plus, RefreshCw, Search, Star } from "lucide-react";
 import AdminModal from "../../components/admin/AdminModal";
 import ProductForm from "../../components/admin/ProductForm";
 import { getCategories } from "../../services/categoryService";
@@ -9,6 +9,8 @@ import {
   createProduct,
   deactivateProduct,
   getAllProductsAdmin,
+  MAX_FEATURED,
+  setProductFeatured,
   updateProduct,
   updateProductStock,
 } from "../../services/productService";
@@ -19,6 +21,7 @@ const STATUS_FILTERS = [
   { value: "all", label: "Todos" },
   { value: "active", label: "Activos" },
   { value: "low", label: "Stock bajo" },
+  { value: "featured", label: "Destacados" },
   { value: "inactive", label: "Inactivos" },
 ];
 
@@ -186,6 +189,35 @@ function ActiveToggle({ product, busy, onToggle }) {
   );
 }
 
+function FeaturedToggle({ product, busy, full, onToggle }) {
+  const featured = product.featured;
+  const blocked = !featured && (!product.active || full);
+  const title = featured
+    ? "Destacado en la home. Clic para quitarlo"
+    : !product.active
+      ? "Activá el producto para poder destacarlo"
+      : full
+        ? `Ya hay ${MAX_FEATURED} destacados. Quitá uno para destacar este`
+        : "Destacar en la home";
+  return (
+    <button
+      type="button"
+      aria-pressed={featured}
+      aria-label={`${featured ? "Quitar de destacados" : "Destacar"} ${product.name}`}
+      title={title}
+      disabled={busy || blocked}
+      onClick={onToggle}
+      className={`rounded-lg border p-2 transition disabled:cursor-not-allowed disabled:opacity-35 ${
+        featured
+          ? "border-[#C7A15A]/60 bg-[#C7A15A]/15 text-[#C7A15A]"
+          : "border-[#C7A15A]/20 text-[#8F8A7F] enabled:hover:border-[#C7A15A] enabled:hover:text-[#C7A15A]"
+      }`}
+    >
+      <Star size={16} fill={featured ? "currentColor" : "none"} />
+    </button>
+  );
+}
+
 function Thumb({ product }) {
   const url = getImageUrl(product.imageUrl);
   return (
@@ -248,6 +280,7 @@ function AdminProducts() {
       active: products.filter((p) => p.active).length,
       low: products.filter((p) => p.active && isLowStock(p)).length,
       inactive: products.filter((p) => !p.active).length,
+      featured: products.filter((p) => p.featured).length,
     }),
     [products],
   );
@@ -261,6 +294,7 @@ function AdminProducts() {
         if (statusFilter === "active") return p.active;
         if (statusFilter === "inactive") return !p.active;
         if (statusFilter === "low") return p.active && isLowStock(p);
+        if (statusFilter === "featured") return p.featured;
         return true;
       })
       .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, "es"));
@@ -319,7 +353,8 @@ function AdminProducts() {
     try {
       if (product.active) {
         await deactivateProduct(product.id);
-        replaceProduct({ ...product, active: false });
+        // El backend también lo saca de destacados.
+        replaceProduct({ ...product, active: false, featured: false });
       } else {
         replaceProduct(await activateProduct(product.id));
       }
@@ -330,6 +365,25 @@ function AdminProducts() {
     }
   }
 
+  async function toggleFeatured(product) {
+    setTogglingId(product.id);
+    try {
+      const updated = await setProductFeatured(product.id, !product.featured);
+      replaceProduct(updated);
+      setNotice({
+        text: updated.featured
+          ? `${product.name} ahora aparece en la home.`
+          : `${product.name} ya no aparece en la home.`,
+        error: false,
+      });
+    } catch (err) {
+      setNotice({ text: apiErrorMessage(err, "No pudimos cambiar el destacado."), error: true });
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
+  const featuredFull = stats.featured >= MAX_FEATURED;
   const filtersActive = query || categoryFilter || statusFilter !== "all";
 
   return (
@@ -363,11 +417,17 @@ function AdminProducts() {
         </div>
 
         {/* Resumen (también filtra) */}
-        <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
           <StatCard label="Total" value={stats.total} onClick={() => setStatusFilter("all")} active={statusFilter === "all"} />
           <StatCard label="Activos" value={stats.active} tone="green" onClick={() => setStatusFilter("active")} active={statusFilter === "active"} />
           <StatCard label="Stock bajo" value={stats.low} tone="amber" onClick={() => setStatusFilter("low")} active={statusFilter === "low"} />
           <StatCard label="Inactivos" value={stats.inactive} tone="gray" onClick={() => setStatusFilter("inactive")} active={statusFilter === "inactive"} />
+          <StatCard
+            label="Destacados en la home"
+            value={`${stats.featured} de ${MAX_FEATURED}`}
+            onClick={() => setStatusFilter("featured")}
+            active={statusFilter === "featured"}
+          />
         </div>
 
         {/* Filtros */}
@@ -484,6 +544,12 @@ function AdminProducts() {
                             <span className="rounded-full bg-white/5 px-2 py-0.5 text-[#B8B3A7]">
                               {isGrams(product) ? "A granel" : "Por unidad"}
                             </span>
+                            {product.featured && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#C7A15A]/15 px-2 py-0.5 text-[#C7A15A]">
+                                <Star size={11} fill="currentColor" aria-hidden="true" />
+                                Destacado
+                              </span>
+                            )}
                             {product.productType === "MIX" && (
                               <span className="rounded-full bg-[#C7A15A]/15 px-2 py-0.5 text-[#C7A15A]">Mix</span>
                             )}
@@ -522,14 +588,22 @@ function AdminProducts() {
                       </div>
 
                       {/* Acciones */}
-                      <button
-                        type="button"
-                        onClick={() => openModal({ type: "form", product })}
-                        className="flex items-center gap-2 justify-self-end rounded-lg border border-[#C7A15A]/20 px-3 py-2 text-sm font-semibold text-[#C7A15A] transition hover:border-[#C7A15A] hover:bg-[#C7A15A]/10"
-                      >
-                        <Pencil size={15} />
-                        Editar
-                      </button>
+                      <div className="flex items-center gap-2 justify-self-end">
+                        <FeaturedToggle
+                          product={product}
+                          busy={togglingId === product.id}
+                          full={featuredFull}
+                          onToggle={() => toggleFeatured(product)}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => openModal({ type: "form", product })}
+                          className="flex items-center gap-2 rounded-lg border border-[#C7A15A]/20 px-3 py-2 text-sm font-semibold text-[#C7A15A] transition hover:border-[#C7A15A] hover:bg-[#C7A15A]/10"
+                        >
+                          <Pencil size={15} />
+                          Editar
+                        </button>
+                      </div>
                     </li>
                   );
                 })}

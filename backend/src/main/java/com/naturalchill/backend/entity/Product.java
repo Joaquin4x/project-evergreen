@@ -49,6 +49,11 @@ public class Product {
     @Column(nullable = false)
     private Boolean active = false;
 
+    /** Se muestra en "Elegidos por nuestros clientes" de la home. */
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "bit default 0")
+    private Boolean featured = false;
+
     @NotNull(message = "El precio es obligatorio")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
@@ -65,6 +70,10 @@ public class Product {
 
         if (productType == null) {
             productType = "NORMAL";
+        }
+
+        if (featured == null) {
+            featured = false;
         }
 
         if (stockUnit == null) {

@@ -25,6 +25,9 @@ public class ProductResponseDTO {
 
     private Boolean active;
 
+    /** Destacado en la home. */
+    private Boolean featured;
+
     private BigDecimal price;
 
     private Long categoryId;

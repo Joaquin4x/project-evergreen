@@ -36,6 +36,7 @@ public class ProductMapper {
                 .stock(product.getStock())
                 .minimumStock(product.getMinimumStock())
                 .active(product.getActive())
+                .featured(Boolean.TRUE.equals(product.getFeatured()))
                 .price(product.getPrice())
                 .categoryId(product.getCategory().getId())
                 .categoryName(product.getCategory().getName())

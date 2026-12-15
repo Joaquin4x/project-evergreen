@@ -103,6 +103,8 @@ public class ProductService {
                 .orElseThrow(() -> new ProductNotFoundException(id));
 
         product.setActive(false);
+        // Un producto oculto no puede ocupar un lugar de destacado.
+        product.setFeatured(false);
 
         productRepository.save(product);
     }
@@ -116,6 +118,41 @@ public class ProductService {
         Product updatedProduct = productRepository.save(product);
 
         return productMapper.toResponseDTO(updatedProduct);
+    }
+
+    /** Cuántos productos se pueden destacar a la vez (una fila en la home). */
+    public static final int MAX_FEATURED = 4;
+
+    public ProductResponseDTO setFeatured(Long id, Boolean featured) {
+        if (featured == null) {
+            throw new InvalidProductException("Indicá si el producto es destacado");
+        }
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        if (featured && !Boolean.TRUE.equals(product.getFeatured())) {
+            if (!Boolean.TRUE.equals(product.getActive())) {
+                throw new InvalidProductException(
+                        "Activá el producto antes de destacarlo");
+            }
+            if (productRepository.countByFeaturedTrue() >= MAX_FEATURED) {
+                throw new InvalidProductException(
+                        "Ya hay " + MAX_FEATURED + " productos destacados. Quitá uno para destacar otro");
+            }
+        }
+
+        product.setFeatured(featured);
+
+        return productMapper.toResponseDTO(productRepository.save(product));
+    }
+
+    /** Destacados visibles en la tienda (activos). */
+    public List<ProductResponseDTO> findFeatured() {
+        return productRepository.findByFeaturedTrueAndActiveTrueOrderByNameAsc()
+                .stream()
+                .map(productMapper::toResponseDTO)
+                .toList();
     }
 
     public List<ProductResponseDTO> findAllActive() {
