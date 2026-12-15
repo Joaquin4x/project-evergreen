@@ -37,6 +37,8 @@ public class ProductMapper {
                 .price(product.getPrice())
                 .categoryId(product.getCategory().getId())
                 .categoryName(product.getCategory().getName())
+                .productType(product.getProductType())
+                .stockUnit(product.getStockUnit())
                 .build();
     }
 

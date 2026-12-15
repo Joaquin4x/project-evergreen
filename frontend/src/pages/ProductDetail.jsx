@@ -1,3 +1,4 @@
+import { availableUnits, saleUnitLabel } from "../utils/productUnits";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Minus, Plus } from "lucide-react";
@@ -106,6 +107,8 @@ function ProductDetail() {
   // -------------------------
 
   const image = getImageUrl(product.imageUrl);
+  const available = availableUnits(product);
+  const unitLabel = saleUnitLabel(product);
 
   const decrease = () => {
     if (quantity > 1) {
@@ -114,7 +117,7 @@ function ProductDetail() {
   };
 
   const increase = () => {
-    if (quantity < product.stock) {
+    if (quantity < available) {
       setQuantity(quantity + 1);
     }
   };
@@ -175,12 +178,17 @@ function ProductDetail() {
 
             <p className="mt-6 text-2xl font-bold">
               ${product.price}
+              {unitLabel && (
+                <span className="ml-2 text-base font-normal text-[#B8B3A7]">
+                  por {unitLabel}
+                </span>
+              )}
             </p>
 
             {/* STOCK */}
 
             <p className="mt-3 text-sm text-[#9EAD82]">
-              Stock disponible: {product.stock}
+              Stock disponible: {available}{unitLabel && ` × ${unitLabel}`}
             </p>
 
             {/* CANTIDAD */}
@@ -207,7 +215,7 @@ function ProductDetail() {
 
                 <button
                   onClick={increase}
-                  disabled={quantity >= product.stock}
+                  disabled={quantity >= available}
                   className="px-4 py-2 disabled:opacity-30"
                 >
                   <Plus size={16} />
@@ -224,9 +232,9 @@ function ProductDetail() {
               <Button
                 className="w-full py-4"
                 onClick={handleAddToCart}
-                disabled={product.stock <= 0}
+                disabled={available <= 0}
               >
-                {product.stock > 0
+                {available > 0
                   ? "Agregar al carrito"
                   : "Sin stock"}
               </Button>
@@ -255,7 +263,7 @@ function ProductDetail() {
                 </li>
 
                 <li>
-                  - Stock disponible: {product.stock}
+                  - Stock disponible: {available}{unitLabel && ` × ${unitLabel}`}
                 </li>
 
               </ul>

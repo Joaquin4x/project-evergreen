@@ -28,7 +28,13 @@ public class OrderService {
     /** Peso máximo de una mezcla personalizada, en gramos. */
     public static final int MAX_MIX_GRAMS = 500;
 
-    private static final BigDecimal GRAMS_PER_PRICE_UNIT = new BigDecimal("100");
+    /**
+     * Un producto a granel (stock en gramos) se vende en el catálogo por unidades
+     * de este peso, y su precio es el de esa unidad.
+     */
+    public static final int GRAMS_PER_UNIT = 100;
+
+    private static final BigDecimal GRAMS_PER_PRICE_UNIT = BigDecimal.valueOf(GRAMS_PER_UNIT);
     private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int CODE_LENGTH = 8;
 
@@ -102,7 +108,7 @@ public class OrderService {
             if (itemRequest.getProductId() != null) {
                 Product product = products.get(itemRequest.getProductId());
                 ensureActive(product);
-                required.merge(product.getId(), quantity, Integer::sum);
+                required.merge(product.getId(), stockPerUnit(product) * quantity, Integer::sum);
 
                 order.addItem(OrderItem.builder()
                         .product(product)
@@ -134,10 +140,11 @@ public class OrderService {
         required.forEach((productId, amount) -> {
             Product product = products.get(productId);
             if (product.getStock() < amount) {
+                String unit = "GRAMS".equals(product.getStockUnit()) ? " g" : "";
                 throw new IllegalArgumentException(
                         "No hay stock suficiente de " + product.getName()
-                                + ". Disponible: " + product.getStock()
-                                + ", pedido: " + amount + ".");
+                                + ". Disponible: " + product.getStock() + unit
+                                + ", pedido: " + amount + unit + ".");
             }
         });
 
@@ -273,9 +280,10 @@ public class OrderService {
             Product product = products.get(request.getProductId());
             ensureActive(product);
 
-            if ("MIX".equals(product.getProductType())) {
+            // Solo productos a granel (stock en gramos) pueden ser ingredientes.
+            if ("MIX".equals(product.getProductType()) || !"GRAMS".equals(product.getStockUnit())) {
                 throw new IllegalArgumentException(
-                        product.getName() + " es un mix y no puede usarse como ingrediente.");
+                        product.getName() + " no puede usarse como ingrediente de una mezcla.");
             }
 
             totalGrams += request.getGrams();
@@ -307,7 +315,10 @@ public class OrderService {
 
         for (OrderItem item : order.getItems()) {
             if (item.getProduct() != null) {
-                toRestore.merge(item.getProduct().getId(), item.getQuantity(), Integer::sum);
+                toRestore.merge(
+                        item.getProduct().getId(),
+                        stockPerUnit(item.getProduct()) * item.getQuantity(),
+                        Integer::sum);
             } else if (item.getCustomMix() != null) {
                 for (CustomMixComponent component : item.getCustomMix().getComponents()) {
                     toRestore.merge(
@@ -325,6 +336,11 @@ public class OrderService {
         for (Product product : productRepository.findAllByIdForUpdate(toRestore.keySet())) {
             product.setStock(product.getStock() + toRestore.get(product.getId()));
         }
+    }
+
+    /** Cuánto stock consume una unidad vendida: 100 g si es a granel, 1 si no. */
+    private static int stockPerUnit(Product product) {
+        return "GRAMS".equals(product.getStockUnit()) ? GRAMS_PER_UNIT : 1;
     }
 
     private Optional<User> currentUser() {

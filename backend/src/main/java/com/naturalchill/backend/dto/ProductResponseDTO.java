@@ -30,4 +30,8 @@ public class ProductResponseDTO {
     private Long categoryId;
 
     private String categoryName;
+    /** NORMAL o MIX. */
+    private String productType;
+    /** UNITS o GRAMS: en qué se cuenta el stock. Con GRAMS el precio es por cada 100 g. */
+    private String stockUnit;
 }

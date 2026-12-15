@@ -90,18 +90,7 @@ public class ProductService {
     }
 
     private ProductResponseDTO toResponseDTO(Product product) {
-        return ProductResponseDTO.builder()
-                .id(product.getId())
-                .name(product.getName())
-                .description(product.getDescription())
-                .imageUrl(product.getImageUrl())
-                .stock(product.getStock())
-                .minimumStock(product.getMinimumStock())
-                .active(product.getActive())
-                .price(product.getPrice())
-                .categoryId(product.getCategory().getId())
-                .categoryName(product.getCategory().getName())
-                .build();
+        return productMapper.toResponseDTO(product);
     }
 
     public ProductResponseDTO update(
