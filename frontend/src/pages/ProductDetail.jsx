@@ -83,7 +83,8 @@ function ProductDetail() {
   // ERROR / PRODUCTO NO EXISTE
   // -------------------------
 
-  if (error || !product) {
+  // Un producto oculto desde el panel tampoco se muestra por URL directa.
+  if (error || !product || !product.active) {
     return (
       <main className="min-h-screen bg-[#101511] pt-28 text-[#F3EFE6]">
         <Container>
