@@ -64,3 +64,9 @@ export const activateProduct = async (id) => {
   const response = await api.patch(`/products/${id}/activate`);
   return response.data;
 };
+
+/** Solo los productos visibles en la tienda. */
+export const getActiveProducts = async () => {
+  const response = await api.get("/products/active");
+  return response.data;
+};
