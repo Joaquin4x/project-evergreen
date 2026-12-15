@@ -2,6 +2,7 @@ import { Nut, X, Trash2 } from "lucide-react";
 import { useCart } from "../../pages/useCart";
 import { Link } from "react-router-dom";
 import useEscapeKey from "../../hooks/useEscapeKey";
+import { FREE_SHIPPING_FROM } from "../../services/orderService";
 
 const images = import.meta.glob(
   "../../assets/*",
@@ -211,6 +212,32 @@ function CartDrawer() {
           {/* TOTAL */}
 
           <div className="border-t border-[#C7A15A]/10 p-6">
+
+            <div className="mb-5">
+              <p className="text-sm text-[#B8B3A7]">
+                {totalPrice >= FREE_SHIPPING_FROM ? (
+                  <span className="font-semibold text-[#9EAD82]">¡Tenés envío gratis!</span>
+                ) : (
+                  <>
+                    Te faltan <span className="font-semibold text-[#F3EFE6]">${FREE_SHIPPING_FROM - totalPrice}</span>{" "}
+                    para el envío gratis.
+                  </>
+                )}
+              </p>
+              <div
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#C7A15A]/15"
+                role="progressbar"
+                aria-label="Progreso hacia el envío gratis"
+                aria-valuemin={0}
+                aria-valuemax={FREE_SHIPPING_FROM}
+                aria-valuenow={Math.min(totalPrice, FREE_SHIPPING_FROM)}
+              >
+                <div
+                  className="h-full rounded-full bg-[#C7A15A] transition-all"
+                  style={{ width: `${Math.min(100, (totalPrice / FREE_SHIPPING_FROM) * 100)}%` }}
+                />
+              </div>
+            </div>
 
             <div className="mb-5 flex items-center justify-between">
 

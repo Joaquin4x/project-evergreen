@@ -19,6 +19,14 @@ export const SHIPPING_COSTS = {
   PICKUP: 0,
 };
 
+/** Subtotal desde el que el envío es gratis (todo Uruguay); igual que ShippingMethod.FREE_SHIPPING_FROM. */
+export const FREE_SHIPPING_FROM = 2500;
+
+/** Costo de envío para ese método y subtotal de productos. */
+export function shippingCostFor(method, subtotal) {
+  return subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COSTS[method];
+}
+
 export const SHIPPING_LABELS = {
   MONTEVIDEO: "Envío Estándar Montevideo",
   CANELONES: "Envío Estándar Canelones",

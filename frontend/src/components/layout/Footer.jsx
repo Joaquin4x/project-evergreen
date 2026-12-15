@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Container from "./Container";
 import { getCategories } from "../../services/categoryService";
-import { SHIPPING_COSTS } from "../../services/orderService";
+import { SHIPPING_COSTS, FREE_SHIPPING_FROM } from "../../services/orderService";
 import { getActiveProducts } from "../../services/productService";
 import { categoriesWithProducts, catalogUrl } from "../../utils/categories";
 
@@ -92,6 +92,9 @@ function Footer() {
               <li>Canelones · ${SHIPPING_COSTS.CANELONES}</li>
               <li>Interior · ${SHIPPING_COSTS.INTERIOR}</li>
               <li>Retiro en local · gratis</li>
+              <li className="font-semibold text-[#C7A15A]">
+                Envío gratis desde ${FREE_SHIPPING_FROM.toLocaleString("es-UY")}
+              </li>
             </ul>
           </div>
         </div>
