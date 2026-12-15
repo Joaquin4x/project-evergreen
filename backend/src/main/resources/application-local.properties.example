@@ -21,5 +21,15 @@ WHATSAPP_ADMIN_NUMBERS=
 WHATSAPP_TEMPLATE=nuevo_pedido
 WHATSAPP_TEMPLATE_LANGUAGE=es
 
+# Email de confirmación al cliente (SMTP). Vacío = sin email. Ver docs/email-confirmacion-pedido.md.
+# Gmail: MAIL_HOST=smtp.gmail.com, MAIL_PORT=587, MAIL_USERNAME=la cuenta,
+# MAIL_PASSWORD=una contraseña de aplicación (no la contraseña de la cuenta).
+MAIL_HOST=
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM=Natural Chill <pedidos@ejemplo.com>
+MAIL_REPLY_TO=
+
 # Logs de desarrollo (opcional)
 spring.jpa.show-sql=true
