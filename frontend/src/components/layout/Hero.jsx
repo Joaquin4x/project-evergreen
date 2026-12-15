@@ -2,6 +2,7 @@ import Button from "../ui/Button";
 import Container from "./Container";
 import heroImage from "../../assets/IMAGE.avif";
 import { motion } from "framer-motion";
+import { CreditCard, Star, Truck } from "lucide-react";
 
 function Hero() {
   return (
@@ -37,6 +38,21 @@ function Hero() {
                   WhatsApp →
                 </Button>
               </div>
+
+              <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-[#B8B3A7]">
+                <li className="flex items-center gap-2">
+                  <Star size={16} className="fill-[#C7A15A] text-[#C7A15A]" aria-hidden="true" />
+                  <span><strong className="text-[#F3EFE6]">5.0</strong> en Google</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Truck size={16} className="text-[#C7A15A]" aria-hidden="true" />
+                  Envíos a todo Uruguay
+                </li>
+                <li className="flex items-center gap-2">
+                  <CreditCard size={16} className="text-[#C7A15A]" aria-hidden="true" />
+                  Mercado Pago o transferencia
+                </li>
+              </ul>
             </div>
 
             <div className="relative">

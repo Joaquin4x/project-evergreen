@@ -5,6 +5,7 @@ import { ArrowLeft, Minus, Plus } from "lucide-react";
 
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
+import RelatedProducts from "../components/product/RelatedProducts";
 import { useCart } from "./useCart";
 import { getProductById } from "../services/productService";
 
@@ -383,6 +384,7 @@ function ProductDetail() {
 
         </section>
 
+        <RelatedProducts product={product} />
       </Container>
     </main>
   );
