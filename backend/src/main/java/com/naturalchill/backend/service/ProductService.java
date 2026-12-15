@@ -55,16 +55,7 @@ public class ProductService {
                 .findById(request.getCategoryId())
                 .orElseThrow(() -> new CategoryNotFoundException(request.getCategoryId()));
 
-        Product product = Product.builder()
-                .name(request.getName())
-                .description(request.getDescription())
-                .imageUrl(request.getImageUrl())
-                .stock(request.getStock())
-                .minimumStock(request.getMinimumStock())
-                .price(request.getPrice())
-                .active(true)
-                .category(category)
-                .build();
+        Product product = productMapper.toEntity(request, category);
 
         Product savedProduct = productRepository.save(product);
 
@@ -72,9 +63,6 @@ public class ProductService {
     }
 
     public ProductResponseDTO updateStock(Long id, Integer stock) {
-        System.out.println("ID recibido: " + id);
-        System.out.println("Existe producto: " + productRepository.existsById(id));
-        System.out.println("Cantidad de productos: " + productRepository.count());
         if (stock == null || stock < 0) {
             throw new InvalidProductException("El stock no puede ser nulo o negativo");
         }
