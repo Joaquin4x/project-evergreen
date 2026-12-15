@@ -1,14 +1,31 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 
 import Container from "./Container";
 import Button from "../ui/Button";
+import MobileMenu from "./MobileMenu";
 import { useCart } from "../../pages/CartContext";
 
 function Navbar() {
   const { totalItems, openCart } = useCart();
   const [animateCart, setAnimateCart] = useState(false);
+  const { pathname } = useLocation();
+  const menuButtonRef = useRef(null);
+  // El menú móvil se guarda con la ruta en la que se abrió: al navegar se cierra solo.
+  const [menuOpenAt, setMenuOpenAt] = useState(null);
+  const menuOpen = menuOpenAt === pathname;
+
+  const closeMenu = useCallback(() => {
+    setMenuOpenAt(null);
+    menuButtonRef.current?.focus();
+  }, []);
+
+  const openCartFromMenu = () => {
+    setMenuOpenAt(null);
+    openCart();
+  };
+
   useEffect(() => {
     if (totalItems === 0) return;
 
@@ -101,17 +118,42 @@ function Navbar() {
               )}
             </button>
 
-            <Button
-              variant="secondary"
-              className="hidden px-4 py-2 sm:inline-flex"
-              href="https://wa.me/59895826290"
-              target="_blank"
+            {/* El wrapper oculta el botón en móvil: el inline-flex de Button pisaría un "hidden". */}
+            <div className="hidden sm:block">
+              <Button
+                variant="secondary"
+                className="px-4 py-2"
+                href="https://wa.me/59895826290"
+                target="_blank"
+              >
+                WhatsApp
+              </Button>
+            </div>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMenuOpenAt(menuOpen ? null : pathname)}
+              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              className="-mr-2 flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-lg text-[#F3EFE6] transition hover:text-[#C7A15A] md:hidden"
             >
-              WhatsApp
-            </Button>
+              <span className="h-0.5 w-6 rounded-full bg-current" />
+              <span className="h-0.5 w-6 rounded-full bg-current" />
+              <span className="h-0.5 w-4 self-end rounded-full bg-current mr-2" />
+            </button>
           </div>
         </nav>
       </Container>
+
+      <MobileMenu
+        open={menuOpen}
+        pathname={pathname}
+        totalItems={totalItems}
+        onClose={closeMenu}
+        onOpenCart={openCartFromMenu}
+      />
     </header>
   );
 }
