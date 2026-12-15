@@ -17,3 +17,12 @@ export function getImageUrl(imageUrl) {
 
   return imageKey ? images[imageKey] : null;
 }
+
+/** Imágenes de producto incluidas en el sitio, como se guardan en la BD ("/images/archivo"). */
+export function availableImages() {
+  return Object.keys(images)
+    .map((key) => key.split("/").pop())
+    .filter((name) => /\.(avif|jpe?g|png|webp)$/i.test(name))
+    .sort((a, b) => a.localeCompare(b, "es"))
+    .map((name) => ({ name, value: `/images/${name}`, url: images[`../assets/${name}`] }));
+}

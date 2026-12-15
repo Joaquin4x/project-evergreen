@@ -20,6 +20,8 @@ public class ProductMapper {
                 .stock(request.getStock())
                 .minimumStock(request.getMinimumStock())
                 .price(request.getPrice())
+                .stockUnit(request.getStockUnit() != null ? request.getStockUnit() : "UNITS")
+                .productType(request.getProductType() != null ? request.getProductType() : "NORMAL")
                 .active(true)
                 .category(category)
                 .build();
@@ -54,5 +56,13 @@ public class ProductMapper {
         product.setMinimumStock(request.getMinimumStock());
         product.setPrice(request.getPrice());
         product.setCategory(category);
+
+        // Si no vienen, se conservan los valores actuales.
+        if (request.getStockUnit() != null) {
+            product.setStockUnit(request.getStockUnit());
+        }
+        if (request.getProductType() != null) {
+            product.setProductType(request.getProductType());
+        }
     }
 }
