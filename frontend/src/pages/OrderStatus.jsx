@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { CheckCircle, Circle, XCircle } from "lucide-react";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { CheckCircle, Circle, CreditCard, XCircle } from "lucide-react";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
 import {
@@ -8,6 +8,8 @@ import {
   PAYMENT_LABELS,
   SHIPPING_LABELS,
   apiErrorMessage,
+  confirmMercadoPagoPayment,
+  createMercadoPagoCheckout,
   lifecycleSteps,
   trackOrder,
 } from "../services/orderService";
@@ -24,6 +26,69 @@ function formatDate(value) {
 
 function money(value) {
   return `$${Number(value).toLocaleString("es-UY")}`;
+}
+
+/**
+ * Aviso al volver de Mercado Pago. `status` es el que manda Mercado Pago en la URL
+ * (approved, pending, in_process, rejected, null si el cliente volvió sin pagar);
+ * lo que cuenta es `order.paid`, que el backend verificó con Mercado Pago.
+ */
+function paymentNotice(status, order) {
+  if (order.paid) {
+    return { tone: "ok", text: "¡Pago aprobado! Ya estamos preparando tu pedido." };
+  }
+  if (status === "approved") {
+    return {
+      tone: "info",
+      text: "Mercado Pago aprobó tu pago y lo estamos confirmando. En unos minutos se va a ver como pagado.",
+    };
+  }
+  if (status === "pending" || status === "in_process") {
+    return {
+      tone: "info",
+      text: "Tu pago está en proceso. Cuando Mercado Pago lo acredite, el pedido se marca como pagado.",
+    };
+  }
+  return { tone: "error", text: "El pago no se completó. Podés intentarlo de nuevo cuando quieras." };
+}
+
+const NOTICE_STYLES = {
+  ok: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
+  info: "border-[#C7A15A]/30 bg-[#C7A15A]/10 text-[#F3EFE6]",
+  error: "border-red-400/30 bg-red-400/10 text-red-200",
+};
+
+/** Abre el pago de Mercado Pago del pedido. */
+function MercadoPagoButton({ code, initialError }) {
+  const [state, setState] = useState({ loading: false, error: initialError ?? "" });
+
+  async function pay() {
+    setState({ loading: true, error: "" });
+    try {
+      window.location.assign(await createMercadoPagoCheckout(code));
+    } catch (err) {
+      setState({ loading: false, error: apiErrorMessage(err, "No pudimos abrir Mercado Pago.") });
+    }
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={pay}
+        disabled={state.loading}
+        className="mt-4 inline-flex w-full items-center justify-center gap-3 rounded-lg bg-[#009EE3] px-6 py-3 font-bold text-white transition hover:bg-[#008ACB] disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+      >
+        <CreditCard size={20} />
+        {state.loading ? "Abriendo Mercado Pago..." : "Pagar con Mercado Pago"}
+      </button>
+      {state.error && (
+        <p role="alert" className="mt-3 text-sm text-red-300">
+          {state.error}
+        </p>
+      )}
+    </div>
+  );
 }
 
 function OrderLookup() {
@@ -128,16 +193,23 @@ function Timeline({ order }) {
 function OrderStatus() {
   const { code } = useParams();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const justCreated = Boolean(location.state?.justCreated);
+  const paymentError = location.state?.paymentError;
+
+  // Al volver de Mercado Pago la URL trae ?payment_id=...&status=... (o collection_*).
+  const returnPaymentId = searchParams.get("payment_id") ?? searchParams.get("collection_id");
+  const returnStatus = searchParams.get("status") ?? searchParams.get("collection_status");
+  const returnedFromMercadoPago = returnStatus !== null || returnPaymentId !== null;
 
   // Pedido recién creado que llega desde el checkout. Sin código (/pedido) no hay
   // nada que precargar: comparar undefined === undefined daría true.
   const stateOrder = location.state?.order;
   const initialOrder = code && stateOrder?.code === code ? stateOrder : null;
 
-  // Resultado de la última búsqueda: { code, order, error }.
+  // Resultado de la última búsqueda: { code, order, error, paymentStatus }.
   const [result, setResult] = useState(() =>
-    initialOrder ? { code, order: initialOrder, error: "" } : null,
+    initialOrder && !returnedFromMercadoPago ? { code, order: initialOrder, error: "" } : null,
   );
 
   useEffect(() => {
@@ -145,9 +217,30 @@ function OrderStatus() {
 
     let cancelled = false;
 
-    trackOrder(code)
+    // Volviendo de Mercado Pago: el backend verifica el pago antes de devolver el pedido.
+    const request =
+      returnedFromMercadoPago && returnPaymentId && returnPaymentId !== "null"
+        ? // Si la verificación falla (p. ej. Mercado Pago no responde), se muestra el pedido igual.
+          confirmMercadoPagoPayment(code, returnPaymentId).catch(() => trackOrder(code))
+        : trackOrder(code).then((data) =>
+            // Pedido con Mercado Pago sin pagar: se pregunta a Mercado Pago si ya hay un pago
+            // aprobado (el cliente pudo pagar sin volver a la tienda).
+            data.paymentMethod === "MERCADO_PAGO" && !data.paid && data.status !== "CANCELLED"
+              ? confirmMercadoPagoPayment(code).catch(() => data)
+              : data,
+          );
+
+    request
       .then((data) => {
-        if (!cancelled) setResult({ code, order: data, error: "" });
+        if (cancelled) return;
+        setResult({
+          code,
+          order: data,
+          error: "",
+          paymentStatus: returnedFromMercadoPago ? returnStatus ?? "null" : undefined,
+        });
+        // Se limpia la URL para que recargar no repita la verificación.
+        if (returnedFromMercadoPago) setSearchParams({}, { replace: true });
       })
       .catch((err) => {
         if (!cancelled) {
@@ -162,7 +255,7 @@ function OrderStatus() {
     return () => {
       cancelled = true;
     };
-  }, [code, result?.code]);
+  }, [code, result?.code, returnedFromMercadoPago, returnPaymentId, returnStatus, setSearchParams]);
 
   const loading = Boolean(code) && result?.code !== code;
   const order = loading ? null : result?.order;
@@ -187,16 +280,23 @@ function OrderStatus() {
       </div>
     );
   } else {
+    const notice = result.paymentStatus !== undefined ? paymentNotice(result.paymentStatus, order) : null;
     const whatsappText = encodeURIComponent(
       `Hola! Mi pedido es ${order.code} (total ${money(order.total)}).` +
         (order.paymentMethod === "BANK_TRANSFER"
           ? " Les envío el comprobante de la transferencia."
-          : " Quisiera el link de pago de Mercado Pago."),
+          : " Tengo una consulta sobre el pago con Mercado Pago."),
     );
 
     content = (
       <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_0.9fr]">
         <section className="rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-8">
+          {notice && (
+            <p role="status" className={`mb-8 rounded-2xl border p-4 font-semibold ${NOTICE_STYLES[notice.tone]}`}>
+              {notice.text}
+            </p>
+          )}
+
           {justCreated && (
             <div className="mb-8">
               <CheckCircle className="text-[#C7A15A]" size={48} />
@@ -224,19 +324,38 @@ function OrderStatus() {
           {!order.paid && order.status !== "CANCELLED" && (
             <div className="mt-8 rounded-2xl bg-[#101511] p-5 text-sm text-[#B8B3A7]">
               <p className="font-semibold text-[#F3EFE6]">Pago pendiente</p>
-              <p className="mt-2">
-                {order.paymentMethod === "BANK_TRANSFER"
-                  ? "Transferí a Banco Itaú, caja de ahorro en pesos N° 5156915, y envianos el comprobante por WhatsApp con tu código de pedido."
-                  : "Te enviaremos el link de pago de Mercado Pago por WhatsApp."}
-              </p>
-              <Button
-                variant="whatsapp"
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`}
-                target="_blank"
-                className="mt-4"
-              >
-                Escribir por WhatsApp
-              </Button>
+              {order.paymentMethod === "BANK_TRANSFER" ? (
+                <>
+                  <p className="mt-2">
+                    Transferí a Banco Itaú, caja de ahorro en pesos N° 5156915, y envianos el
+                    comprobante por WhatsApp con tu código de pedido.
+                  </p>
+                  <Button
+                    variant="whatsapp"
+                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`}
+                    target="_blank"
+                    className="mt-4"
+                  >
+                    Escribir por WhatsApp
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2">
+                    Pagá con tarjeta, Abitab, Redpagos o saldo de Mercado Pago. Cuando se
+                    acredite, el pedido se marca como pagado.
+                  </p>
+                  <MercadoPagoButton code={order.code} initialError={paymentError} />
+                  <a
+                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 block text-sm text-[#C7A15A] underline-offset-4 hover:underline"
+                  >
+                    ¿Problemas con el pago? Escribinos por WhatsApp
+                  </a>
+                </>
+              )}
             </div>
           )}
         </section>

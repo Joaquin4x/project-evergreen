@@ -97,6 +97,9 @@ function OrderDetail({ order, onChanged }) {
           <span className={order.paid ? "text-emerald-300" : "text-amber-300"}>
             {order.paid ? "Pagado" : "Pago pendiente"}
           </span>
+          {order.paymentReference && (
+            <span className="text-[#8F8A7F]"> · Pago MP n.º {order.paymentReference}</span>
+          )}
         </p>
         {order.notes && <p className="pt-2 italic">“{order.notes}”</p>}
       </div>

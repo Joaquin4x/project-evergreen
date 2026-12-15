@@ -8,5 +8,9 @@ JWT_SECRET=generar-con-openssl-rand-base64-48
 ADMIN_EMAIL=admin@ejemplo.com
 ADMIN_PASSWORD=cambiar
 
+# Mercado Pago: Access Token de la cuenta (Tus integraciones → Credenciales).
+# Para probar usá el de prueba; en producción, el de producción.
+MERCADOPAGO_ACCESS_TOKEN=
+
 # Logs de desarrollo (opcional)
 spring.jpa.show-sql=true

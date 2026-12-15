@@ -80,3 +80,23 @@ export const updateOrderPayment = async (id, paid) => {
   const response = await api.patch(`/orders/${id}/payment`, { paid });
   return response.data;
 };
+
+// ----- Mercado Pago -----
+
+/** Link de pago de Mercado Pago para un pedido sin pagar. Devuelve la URL a la que ir. */
+export const createMercadoPagoCheckout = async (code) => {
+  const response = await api.post(`/orders/track/${encodeURIComponent(code)}/mercadopago`);
+  return response.data.url;
+};
+
+/**
+ * El backend verifica en Mercado Pago si el pedido se pagó y devuelve el pedido actualizado.
+ * `paymentId` viene en la URL al volver de Mercado Pago; sin él se buscan los pagos del pedido.
+ */
+export const confirmMercadoPagoPayment = async (code, paymentId = null) => {
+  const response = await api.post(
+    `/orders/track/${encodeURIComponent(code)}/mercadopago/confirm`,
+    { paymentId },
+  );
+  return response.data;
+};
