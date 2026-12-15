@@ -9,6 +9,7 @@ import {
   SHIPPING_COSTS,
   apiErrorMessage,
   cartToOrderItems,
+  createMercadoPagoCheckout,
   createOrder,
 } from "../services/orderService";
 const images = import.meta.glob("../assets/*", {
@@ -81,7 +82,31 @@ function Checkout() {
   const [shipping, setShipping] = useState(shippingOptions[0]);
   const [paymentMethod, setPaymentMethod] = useState("manual");
   const [submitting, setSubmitting] = useState(false);
+  // Código del pedido mientras se va a Mercado Pago.
+  const [redirecting, setRedirecting] = useState(null);
   const [submitError, setSubmitError] = useState("");
+
+  // El pedido ya se creó y el navegador está yendo a Mercado Pago.
+  if (redirecting) {
+    return (
+      <main className="min-h-screen bg-[#101511] pt-28 pb-20 text-[#F3EFE6]">
+        <Container>
+          <div className="mx-auto max-w-xl text-center" role="status">
+            <CreditCard className="mx-auto text-[#C7A15A]" size={48} />
+            <h1 className="mt-4 text-3xl font-bold">Te llevamos a Mercado Pago…</h1>
+            <p className="mt-4 text-[#B8B3A7]">
+              Tu pedido {redirecting} ya está registrado. Si no se abre en unos
+              segundos, podés pagar desde{" "}
+              <Link to={`/pedido/${redirecting}`} className="text-[#C7A15A] underline">
+                la página del pedido
+              </Link>
+              .
+            </p>
+          </div>
+        </Container>
+      </main>
+    );
+  }
 
   if (cartItems.length === 0) {
     return (
@@ -147,6 +172,28 @@ function Checkout() {
           paymentMethod === "mercadopago" ? "MERCADO_PAGO" : "BANK_TRANSFER",
         items: cartToOrderItems(cartItems),
       });
+
+      if (paymentMethod === "mercadopago") {
+        // El pedido ya existe: se vacía el carrito y se va a pagar a Mercado Pago.
+        // Si el link falla, el cliente puede reintentar desde la página del pedido.
+        try {
+          const url = await createMercadoPagoCheckout(order.code);
+          setRedirecting(order.code);
+          clearCart();
+          window.location.assign(url);
+        } catch (linkError) {
+          clearCart();
+          navigate(`/pedido/${order.code}`, {
+            replace: true,
+            state: {
+              order,
+              justCreated: true,
+              paymentError: apiErrorMessage(linkError, "No pudimos abrir Mercado Pago."),
+            },
+          });
+        }
+        return;
+      }
 
       navigate(`/pedido/${order.code}`, {
         replace: true,
@@ -325,8 +372,12 @@ function Checkout() {
               {paymentMethod === "mercadopago" && (
                 <div className="mt-6 rounded-xl bg-[#101511] p-5 text-[#B8B3A7]">
                   <p className="font-bold text-[#F3EFE6]">
-                    Después de confirmar el pedido te enviaremos por WhatsApp
-                    el link de pago de Mercado Pago.
+                    Al confirmar el pedido te llevamos a Mercado Pago para pagar.
+                  </p>
+                  <p className="mt-2">
+                    Podés pagar con tarjeta de crédito o débito, Abitab, Redpagos o
+                    tu saldo de Mercado Pago. Al terminar volvés a esta tienda y
+                    tu pedido queda marcado como pagado.
                   </p>
                 </div>
               )}

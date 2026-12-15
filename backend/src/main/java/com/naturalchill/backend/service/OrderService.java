@@ -412,6 +412,7 @@ public class OrderService {
                 order.getShippingCost(),
                 order.getPaymentMethod(),
                 order.getPaid(),
+                includeContact ? order.getPaymentReference() : null,
                 order.getSubtotal(),
                 order.getTotal(),
                 order.getCreatedAt(),

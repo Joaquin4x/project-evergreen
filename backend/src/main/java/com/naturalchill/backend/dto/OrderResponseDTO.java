@@ -27,6 +27,8 @@ public record OrderResponseDTO(
         BigDecimal shippingCost,
         PaymentMethod paymentMethod,
         Boolean paid,
+        /** Número del pago en Mercado Pago (solo para el admin). */
+        String paymentReference,
         BigDecimal subtotal,
         BigDecimal total,
         LocalDateTime createdAt,

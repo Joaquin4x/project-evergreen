@@ -84,6 +84,12 @@ public class SecurityConfig {
                                                 .permitAll()
                                                 .requestMatchers(HttpMethod.GET, "/api/orders/track/**")
                                                 .permitAll()
+                                                // Mercado Pago: link de pago y verificación por código, y avisos de MP
+                                                .requestMatchers(HttpMethod.POST,
+                                                                "/api/orders/track/*/mercadopago",
+                                                                "/api/orders/track/*/mercadopago/confirm",
+                                                                "/api/payments/mercadopago/webhook")
+                                                .permitAll()
 
                                                 // Datos internos del negocio: solo admin
                                                 .requestMatchers(HttpMethod.GET, "/api/products/low-stock")

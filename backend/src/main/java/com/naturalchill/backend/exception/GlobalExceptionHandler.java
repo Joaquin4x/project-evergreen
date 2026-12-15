@@ -57,6 +57,12 @@ public class GlobalExceptionHandler {
                                 .body(error);
         }
 
+        @ExceptionHandler(com.naturalchill.backend.payment.MercadoPagoUnavailableException.class)
+        public ResponseEntity<ApiError> handleMercadoPagoUnavailable(
+                        com.naturalchill.backend.payment.MercadoPagoUnavailableException ex) {
+                return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+        }
+
         @ExceptionHandler(OrderNotFoundException.class)
         public ResponseEntity<ApiError> handleOrderNotFound(
                         OrderNotFoundException ex) {

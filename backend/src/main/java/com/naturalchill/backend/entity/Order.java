@@ -70,6 +70,10 @@ public class Order {
     @Builder.Default
     private Boolean paid = false;
 
+    /** Número del pago en Mercado Pago, si se pagó por ahí. */
+    @Column(length = 50)
+    private String paymentReference;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
 
