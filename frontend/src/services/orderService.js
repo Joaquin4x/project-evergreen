@@ -11,6 +11,14 @@ export const ORDER_STATUS = {
   CANCELLED: { label: "Cancelado", description: "El pedido fue cancelado." },
 };
 
+/** Costo de envío por método; el backend (ShippingMethod) cobra estos mismos valores. */
+export const SHIPPING_COSTS = {
+  MONTEVIDEO: 170,
+  CANELONES: 220,
+  INTERIOR: 235,
+  PICKUP: 0,
+};
+
 export const SHIPPING_LABELS = {
   MONTEVIDEO: "Envío Estándar Montevideo",
   CANELONES: "Envío Estándar Canelones",
