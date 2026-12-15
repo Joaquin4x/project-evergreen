@@ -13,6 +13,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByActiveTrue();
 
+    List<Product> findByFeaturedTrueAndActiveTrueOrderByNameAsc();
+
+    long countByFeaturedTrue();
+
     List<Product> findByCategoryIdAndActiveTrue(Long categoryId);
 
     List<Product> findByNameContainingIgnoreCaseAndActiveTrue(String name);

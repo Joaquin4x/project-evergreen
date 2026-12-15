@@ -16,8 +16,9 @@ export function catalogUrl(categoryName) {
 }
 
 /**
- * Categorías que tienen al menos un producto activo, con su cantidad y la
- * imagen del primer producto que tenga foto. Ordenadas por cantidad de productos.
+ * Categorías que tienen al menos un producto activo, con su cantidad y su foto:
+ * la elegida en el panel o, si no tiene, la del primer producto con foto.
+ * Ordenadas por cantidad de productos.
  */
 export function categoriesWithProducts(categories, products) {
   return categories
@@ -27,7 +28,7 @@ export function categoriesWithProducts(categories, products) {
         ...category,
         slug: categorySlug(category.name),
         count: items.length,
-        imageUrl: items.find((product) => product.imageUrl)?.imageUrl ?? null,
+        imageUrl: category.imageUrl || items.find((product) => product.imageUrl)?.imageUrl || null,
       };
     })
     .filter((category) => category.count > 0)

@@ -10,16 +10,6 @@ import { getActiveProducts } from "../../services/productService";
 import { categoriesWithProducts, catalogUrl } from "../../utils/categories";
 import { getImageUrl } from "../../utils/imageUrl";
 
-// Frases para las categorías conocidas; el resto muestra cuántos productos tiene.
-const SUBTITLES = {
-  "frutos-secos": "Naturales, tostados y salados.",
-  mixes: "El snack que se adapta a vos.",
-  granola: "Para tu desayuno y bienestar.",
-  semillas: "Para tu desayuno y bienestar.",
-};
-
-const MAX_CATEGORIES = 3;
-
 function Categories() {
   const [categories, setCategories] = useState([]);
 
@@ -28,7 +18,9 @@ function Categories() {
     Promise.all([getCategories(), getActiveProducts()])
       .then(([categoryData, products]) => {
         if (!cancelled) {
-          setCategories(categoriesWithProducts(categoryData, products).slice(0, MAX_CATEGORIES));
+          // Las que se marcaron "Mostrar en la home" en el panel y tienen productos a la venta.
+          const onHome = categoryData.filter((category) => category.showOnHome);
+          setCategories(categoriesWithProducts(onHome, products));
         }
       })
       .catch((error) => console.error("Error al cargar categorías:", error));
@@ -37,7 +29,7 @@ function Categories() {
     };
   }, []);
 
-  // Sin categorías con productos (o si la API no responde) la sección no se muestra.
+  // Sin categorías elegidas (o si la API no responde) la sección no se muestra.
   if (categories.length === 0) return null;
 
   const columns = { 1: "md:grid-cols-1", 2: "md:grid-cols-2", 3: "md:grid-cols-3" }[categories.length];
@@ -80,7 +72,7 @@ function Categories() {
                   <h3 className="text-3xl font-bold uppercase">{category.name}</h3>
 
                   <p className="mt-3 max-w-xs text-sm uppercase leading-relaxed">
-                    {SUBTITLES[category.slug] ??
+                    {category.description ||
                       `${category.count} ${category.count === 1 ? "producto" : "productos"}`}
                   </p>
 

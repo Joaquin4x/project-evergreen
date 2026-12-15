@@ -70,3 +70,18 @@ export const getActiveProducts = async () => {
   const response = await api.get("/products/active");
   return response.data;
 };
+
+/** Productos destacados para la home (activos y marcados desde el panel). */
+export const getFeaturedProducts = async () => {
+  const response = await api.get("/products/featured");
+  return response.data;
+};
+
+/** Marca o desmarca un producto como destacado. El backend permite hasta 4. */
+export const setProductFeatured = async (id, featured) => {
+  const response = await api.patch(`/products/${id}/featured`, { featured });
+  return response.data;
+};
+
+/** Cuántos productos se pueden destacar (igual que ProductService.MAX_FEATURED). */
+export const MAX_FEATURED = 4;

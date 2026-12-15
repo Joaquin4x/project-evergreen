@@ -23,3 +23,6 @@ export const updateCategory = async (id, category) => {
 export const deleteCategory = async (id) => {
   await api.delete(`/categories/${id}`);
 };
+
+/** Cuántas categorías muestra la home (igual que CategoryServiceImpl.MAX_ON_HOME). */
+export const MAX_CATEGORIES_ON_HOME = 3;
