@@ -1,6 +1,7 @@
-import { X, Trash2 } from "lucide-react";
-import { useCart } from "../../pages/CartContext";
+import { Nut, X, Trash2 } from "lucide-react";
+import { useCart } from "../../pages/useCart";
 import { Link } from "react-router-dom";
+import useEscapeKey from "../../hooks/useEscapeKey";
 
 const images = import.meta.glob(
   "../../assets/*",
@@ -37,6 +38,8 @@ function CartDrawer() {
     decreaseQuantity,
     removeFromCart,
   } = useCart();
+
+  useEscapeKey(isCartOpen, closeCart);
 
   return (
     <>
@@ -110,8 +113,8 @@ function CartDrawer() {
                             className="h-20 w-20 rounded-xl object-cover"
                           />
                         ) : (
-                          <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-[#222B22] text-xs text-gray-500">
-                            Sin imagen
+                          <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-[#222B22] text-[#C7A15A]">
+                            <Nut size={28} aria-hidden="true" />
                           </div>
                         )}
 
@@ -136,7 +139,7 @@ function CartDrawer() {
                           )}
 
                           <p className="mt-2 font-semibold text-[#C7A15A]">
-                            ${(item.price * item.quantity).toFixed(2)}
+                            ${item.price * item.quantity}
                           </p>
 
                         </div>
@@ -216,7 +219,7 @@ function CartDrawer() {
               </span>
 
               <span className="text-2xl font-bold">
-                ${totalPrice.toFixed(2)}
+                ${totalPrice}
               </span>
 
             </div>

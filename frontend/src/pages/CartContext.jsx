@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { availableUnits, saleUnitLabel } from "../utils/productUnits";
-
-const CartContext = createContext(null);
+import { useEffect, useState } from "react";
+import { availableUnits, packLabel, saleUnitLabel } from "../utils/productUnits";
+import { CartContext } from "./useCart";
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => {
@@ -42,11 +41,22 @@ export function CartProvider({ children }) {
   // AGREGAR PRODUCTO
   // ==========================================
 
-  function addToCart(product, size = null, quantity = 1) {
-    const cartItemId = String(product.id);
-    // Unidades vendibles: para productos a granel, stock en gramos / 100.
-    const stock = availableUnits(product);
-    const unitLabel = saleUnitLabel(product);
+  // pack = { grams, price } si el producto se vende en paquetes (250 g, 500 g, 1 kg).
+  // salted = true / false si el producto se ofrece con sal o sin sal; null si no.
+  function addToCart(product, quantity = 1, pack = null, salted = null) {
+    const cartItemId = [
+      product.id,
+      pack ? pack.grams : null,
+      salted === null ? null : salted ? "con-sal" : "sin-sal",
+    ]
+      .filter((part) => part !== null)
+      .join("-");
+    // Unidades vendibles: paquetes de ese peso, bolsitas de 100 g o unidades.
+    const stock = availableUnits(product, pack?.grams);
+    const details = [
+      pack ? packLabel(pack.grams) : saleUnitLabel(product),
+      salted === null ? "" : salted ? "con sal" : "sin sal",
+    ].filter(Boolean);
 
     setCartItems((currentItems) => {
       const existingItem = currentItems.find(
@@ -78,9 +88,11 @@ export function CartProvider({ children }) {
           cartItemId,
 
           id: product.id,
-          name: unitLabel ? `${product.name} (${unitLabel})` : product.name,
+          name: details.length ? `${product.name} (${details.join(", ")})` : product.name,
           imageUrl: product.imageUrl,
-          price: product.price,
+          price: pack ? pack.price : product.price,
+          grams: pack?.grams ?? null,
+          salted,
           stock,
 
           quantity: Math.min(quantity, stock),
@@ -241,8 +253,4 @@ export function CartProvider({ children }) {
       {children}
     </CartContext.Provider>
   );
-}
-
-export function useCart() {
-  return useContext(CartContext);
 }

@@ -60,7 +60,6 @@ function Catalog() {
           </span>
           <div>
             <h1 className="mt-4 text-5xl font-bold">Nuestro catálogo</h1>
-            <br />
             <p className="mx-auto mt-4 max-w-2xl text-[#B8B3A7]">
               Descubrí todos nuestros productos seleccionados para una
               alimentación natural y de calidad.

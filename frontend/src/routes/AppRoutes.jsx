@@ -15,6 +15,8 @@ import AdminOrders from "../pages/admin/AdminOrders";
 import AdminProducts from "../pages/admin/AdminProducts";
 import AdminLogin from "../pages/admin/AdminLogin";
 import RequireAdmin from "../components/admin/RequireAdmin";
+import AdminNotFound from "../pages/admin/AdminNotFound";
+import NotFound from "../pages/NotFound";
 
 function AppRoutes() {
   return (
@@ -42,7 +44,10 @@ function AppRoutes() {
         <Route path="pedidos" element={<AdminOrders />} />
         <Route path="productos" element={<AdminProducts />} />
         <Route path="categories" element={<CategoriesAdmin />} />
+        <Route path="*" element={<AdminNotFound />} />
       </Route>
+
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

@@ -55,7 +55,9 @@ public class ProductService {
                 .findById(request.getCategoryId())
                 .orElseThrow(() -> new CategoryNotFoundException(request.getCategoryId()));
 
+        rejectDuplicatePacks(request);
         Product product = productMapper.toEntity(request, category);
+        validatePacks(product);
 
         Product savedProduct = productRepository.save(product);
 
@@ -77,6 +79,26 @@ public class ProductService {
         return toResponseDTO(updatedProduct);
     }
 
+    /** Paquetes: solo para productos con stock en gramos, y sin repetir el mismo peso. */
+    private void validatePacks(Product product) {
+        if (!product.getPacks().isEmpty() && !"GRAMS".equals(product.getStockUnit())) {
+            throw new InvalidProductException(
+                    "Los paquetes son solo para productos con stock en gramos");
+        }
+        long distinct = product.getPacks().stream().map(p -> p.getGrams()).distinct().count();
+        if (distinct != product.getPacks().size()) {
+            throw new InvalidProductException("Hay dos paquetes con el mismo peso");
+        }
+    }
+
+    private void rejectDuplicatePacks(ProductRequestDTO request) {
+        if (request.getPacks() == null) return;
+        long distinct = request.getPacks().stream().map(p -> p.getGrams()).distinct().count();
+        if (distinct != request.getPacks().size()) {
+            throw new InvalidProductException("Hay dos paquetes con el mismo peso");
+        }
+    }
+
     private ProductResponseDTO toResponseDTO(Product product) {
         return productMapper.toResponseDTO(product);
     }
@@ -91,7 +113,9 @@ public class ProductService {
                 .findById(request.getCategoryId())
                 .orElseThrow(() -> new CategoryNotFoundException(request.getCategoryId()));
 
+        rejectDuplicatePacks(request);
         productMapper.updateEntity(product, request, category);
+        validatePacks(product);
 
         Product updatedProduct = productRepository.save(product);
 
