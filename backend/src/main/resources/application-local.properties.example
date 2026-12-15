@@ -12,5 +12,14 @@ ADMIN_PASSWORD=cambiar
 # Para probar usá el de prueba; en producción, el de producción.
 MERCADOPAGO_ACCESS_TOKEN=
 
+# Aviso de pedido nuevo por WhatsApp (Meta Cloud API). Vacío = sin aviso.
+# Token permanente de un usuario del sistema, id del número emisor (WhatsApp → Configuración de la API),
+# números que reciben el aviso (con código de país, sin "+", separados por coma) y plantilla aprobada.
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_ADMIN_NUMBERS=
+WHATSAPP_TEMPLATE=nuevo_pedido
+WHATSAPP_TEMPLATE_LANGUAGE=es
+
 # Logs de desarrollo (opcional)
 spring.jpa.show-sql=true
