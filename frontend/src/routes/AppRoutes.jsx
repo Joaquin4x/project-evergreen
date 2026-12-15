@@ -7,6 +7,7 @@ import About from "../pages/About";
 import Contact from "../pages/Contact";
 import OrderStatus from "../pages/OrderStatus";
 import Checkout from "../pages/Checkout";
+import MixBuilder from "../pages/MixBuilder";
 import AdminLayout from "../components/admin/AdminLayout";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import CategoriesAdmin from "../pages/admin/CategoriesAdmin";
@@ -22,6 +23,7 @@ function AppRoutes() {
       <Route path="/producto/:id" element={<ProductDetail />} />
       <Route path="/nosotros" element={<About />} />
       <Route path="/contacto" element={<Contact />} />
+      <Route path="/armar-mix" element={<MixBuilder />} />
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/pedido" element={<OrderStatus />} />
       <Route path="/pedido/:code" element={<OrderStatus />} />

@@ -40,6 +40,10 @@ function Navbar() {
               Productos
             </Link>
 
+            <Link to="/armar-mix" className={`${linkClass} whitespace-nowrap`}>
+              Armá tu mix
+            </Link>
+
             <Link to="/nosotros" className={linkClass}>
               Nosotros
             </Link>

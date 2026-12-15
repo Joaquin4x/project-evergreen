@@ -38,6 +38,12 @@ function Catalog() {
               Descubrí todos nuestros productos seleccionados para una
               alimentación natural y de calidad.
             </p>
+            <Link
+              to="/armar-mix"
+              className="mt-6 inline-flex items-center rounded-full border border-[#C7A15A] px-5 py-2 text-sm font-semibold text-[#C7A15A] transition hover:bg-[#C7A15A] hover:text-[#101511]"
+            >
+              ¿Preferís elegir vos? Armá tu propio mix →
+            </Link>
           </div>
         </div>
 
