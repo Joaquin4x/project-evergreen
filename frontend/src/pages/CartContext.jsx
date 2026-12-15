@@ -88,6 +88,61 @@ export function CartProvider({ children }) {
   }
 
   // ==========================================
+  // AGREGAR MEZCLA PERSONALIZADA
+  // components: [{ productId, name, grams, price }]
+  // (price = precio del producto por cada 100 g)
+  // El backend recalcula precio y valida stock al confirmar.
+  // ==========================================
+
+  function addMixToCart(components, quantity = 1) {
+    const sorted = [...components].sort((a, b) => a.productId - b.productId);
+    const cartItemId = `mix-${sorted
+      .map((c) => `${c.productId}:${c.grams}`)
+      .join("-")}`;
+
+    const totalGrams = sorted.reduce((sum, c) => sum + c.grams, 0);
+    const price =
+      Math.round(
+        sorted.reduce((sum, c) => sum + (c.price * c.grams) / 100, 0) * 100,
+      ) / 100;
+
+    setCartItems((currentItems) => {
+      const existingItem = currentItems.find(
+        (item) => item.cartItemId === cartItemId,
+      );
+
+      if (existingItem) {
+        return currentItems.map((item) =>
+          item.cartItemId === cartItemId
+            ? { ...item, quantity: item.quantity + quantity }
+            : item,
+        );
+      }
+
+      return [
+        ...currentItems,
+        {
+          cartItemId,
+          type: "mix",
+          name: `Mezcla personalizada (${totalGrams} g)`,
+          imageUrl: null,
+          price,
+          // El stock de una mezcla depende de sus ingredientes: lo valida el backend.
+          stock: null,
+          components: sorted.map(({ productId, name, grams }) => ({
+            productId,
+            name,
+            grams,
+          })),
+          quantity,
+        },
+      ];
+    });
+
+    openCart();
+  }
+
+  // ==========================================
   // TOTAL DE PRODUCTOS
   // ==========================================
 
@@ -117,7 +172,7 @@ export function CartProvider({ children }) {
         }
 
         // No permitir superar stock
-        if (item.quantity >= item.stock) {
+        if (item.stock != null && item.quantity >= item.stock) {
           return item;
         }
 
@@ -163,6 +218,7 @@ export function CartProvider({ children }) {
       value={{
         cartItems,
         addToCart,
+        addMixToCart,
 
         totalItems,
         totalPrice,

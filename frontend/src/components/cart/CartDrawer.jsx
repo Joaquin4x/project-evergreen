@@ -127,6 +127,14 @@ function CartDrawer() {
                             ${item.price} c/u
                           </p>
 
+                          {item.components?.length > 0 && (
+                            <p className="mt-1 text-xs text-[#777F72]">
+                              {item.components
+                                .map((c) => `${c.name} ${c.grams} g`)
+                                .join(" · ")}
+                            </p>
+                          )}
+
                           <p className="mt-2 font-semibold text-[#C7A15A]">
                             ${(item.price * item.quantity).toFixed(2)}
                           </p>
@@ -158,7 +166,9 @@ function CartDrawer() {
                             onClick={() =>
                               increaseQuantity(item.cartItemId)
                             }
-                            disabled={item.quantity >= item.stock}
+                            disabled={
+                              item.stock != null && item.quantity >= item.stock
+                            }
                             className="px-3 py-1 text-[#B8B3A7] transition hover:text-[#C7A15A] disabled:cursor-not-allowed disabled:opacity-30"
                           >
                             +
@@ -180,9 +190,11 @@ function CartDrawer() {
 
                       {/* STOCK */}
 
-                      <p className="mt-3 text-xs text-[#777F72]">
-                        Stock disponible: {item.stock}
-                      </p>
+                      {item.stock != null && (
+                        <p className="mt-3 text-xs text-[#777F72]">
+                          Stock disponible: {item.stock}
+                        </p>
+                      )}
 
                     </div>
                   );

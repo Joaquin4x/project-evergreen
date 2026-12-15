@@ -10,6 +10,7 @@ import Checkout from "../pages/Checkout";
 import AdminLayout from "../components/admin/AdminLayout";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import CategoriesAdmin from "../pages/admin/CategoriesAdmin";
+import AdminOrders from "../pages/admin/AdminOrders";
 import AdminLogin from "../pages/admin/AdminLogin";
 import RequireAdmin from "../components/admin/RequireAdmin";
 
@@ -22,7 +23,8 @@ function AppRoutes() {
       <Route path="/nosotros" element={<About />} />
       <Route path="/contacto" element={<Contact />} />
       <Route path="/checkout" element={<Checkout />} />
-      <Route path="/pedido-confirmado" element={<OrderStatus />} />
+      <Route path="/pedido" element={<OrderStatus />} />
+      <Route path="/pedido/:code" element={<OrderStatus />} />
       <Route path="/admin/login" element={<AdminLogin />} />
 
       <Route
@@ -34,6 +36,7 @@ function AppRoutes() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="pedidos" element={<AdminOrders />} />
         <Route path="categories" element={<CategoriesAdmin />} />
       </Route>
     </Routes>

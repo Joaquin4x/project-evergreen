@@ -1,0 +1,63 @@
+package com.naturalchill.backend.controller;
+
+import com.naturalchill.backend.dto.CreateOrderRequest;
+import com.naturalchill.backend.dto.OrderResponseDTO;
+import com.naturalchill.backend.dto.UpdateOrderPaymentRequest;
+import com.naturalchill.backend.dto.UpdateOrderStatusRequest;
+import com.naturalchill.backend.entity.OrderStatus;
+import com.naturalchill.backend.service.OrderService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final OrderService orderService;
+
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    /** Checkout: público (el cliente puede comprar sin cuenta). */
+    @PostMapping
+    public ResponseEntity<OrderResponseDTO> create(@Valid @RequestBody CreateOrderRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
+    }
+
+    /** Seguimiento público por código. */
+    @GetMapping("/track/{code}")
+    public OrderResponseDTO track(@PathVariable String code) {
+        return orderService.track(code);
+    }
+
+    // ----- Admin (protegido en SecurityConfig) -----
+
+    @GetMapping
+    public List<OrderResponseDTO> findAll(@RequestParam(required = false) OrderStatus status) {
+        return orderService.findAll(status);
+    }
+
+    @GetMapping("/{id}")
+    public OrderResponseDTO findById(@PathVariable Long id) {
+        return orderService.findById(id);
+    }
+
+    @PatchMapping("/{id}/status")
+    public OrderResponseDTO changeStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateOrderStatusRequest request) {
+        return orderService.changeStatus(id, request.getStatus(), request.getNote());
+    }
+
+    @PatchMapping("/{id}/payment")
+    public OrderResponseDTO setPaid(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateOrderPaymentRequest request) {
+        return orderService.setPaid(id, request.getPaid());
+    }
+}

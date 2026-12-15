@@ -1,0 +1,48 @@
+package com.naturalchill.backend.dto;
+
+import com.naturalchill.backend.entity.PaymentMethod;
+import com.naturalchill.backend.entity.ShippingMethod;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+
+@Getter
+@Setter
+public class CreateOrderRequest {
+
+    @NotBlank(message = "El nombre es obligatorio")
+    @Size(max = 150, message = "El nombre es demasiado largo")
+    private String customerName;
+
+    @NotBlank(message = "El teléfono es obligatorio")
+    @Size(min = 8, max = 30, message = "Ingresá un teléfono válido")
+    private String customerPhone;
+
+    @NotBlank(message = "El email es obligatorio")
+    @Email(message = "Ingresá un email válido")
+    @Size(max = 150, message = "El email es demasiado largo")
+    private String customerEmail;
+
+    /** Obligatoria salvo retiro en local (se valida en el servicio). */
+    @Size(max = 250, message = "La dirección es demasiado larga")
+    private String shippingAddress;
+
+    @Size(max = 100, message = "La ciudad es demasiado larga")
+    private String shippingCity;
+
+    @Size(max = 500, message = "Las notas son demasiado largas")
+    private String notes;
+
+    @NotNull(message = "Elegí un método de envío")
+    private ShippingMethod shippingMethod;
+
+    @NotNull(message = "Elegí un método de pago")
+    private PaymentMethod paymentMethod;
+
+    @NotEmpty(message = "El pedido no tiene productos")
+    @Size(max = 50, message = "El pedido tiene demasiadas líneas")
+    private List<@Valid @NotNull OrderItemRequest> items;
+}
