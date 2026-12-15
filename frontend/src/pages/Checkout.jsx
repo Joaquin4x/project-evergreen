@@ -7,6 +7,8 @@ import { useCart } from "./useCart";
 import { useNavigate } from "react-router-dom";
 import {
   SHIPPING_COSTS,
+  FREE_SHIPPING_FROM,
+  shippingCostFor,
   apiErrorMessage,
   cartToOrderItems,
   createMercadoPagoCheckout,
@@ -148,7 +150,9 @@ function Checkout() {
     setCustomer((current) => ({ ...current, [name]: value }));
   }
 
-  const finalTotal = totalPrice + shipping.price;
+  const shippingPrice = shippingCostFor(shipping.method, totalPrice);
+  const freeShipping = totalPrice >= FREE_SHIPPING_FROM;
+  const finalTotal = totalPrice + shippingPrice;
 
   const inputClass =
     "rounded-lg border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 outline-none focus:border-[#C7A15A]";
@@ -337,7 +341,9 @@ function Checkout() {
                       </div>
 
                       <span className="font-bold">
-                        {option.price === 0 ? "Gratis" : `$${option.price}`}
+                        {shippingCostFor(option.method, totalPrice) === 0
+                          ? "Gratis"
+                          : `$${option.price}`}
                       </span>
                     </button>
                   );
@@ -465,9 +471,17 @@ function Checkout() {
               <div className="flex justify-between text-[#B8B3A7]">
                 <span>Envío</span>
                 <span>
-                  {shipping.price === 0 ? "Gratis" : `$${shipping.price}`}
+                  {shippingPrice === 0 ? "Gratis" : `$${shippingPrice}`}
                 </span>
               </div>
+
+              {!isPickup && (
+                <p className="text-sm text-[#9EAD82]">
+                  {freeShipping
+                    ? "Tu compra tiene envío gratis."
+                    : `Sumá $${FREE_SHIPPING_FROM - totalPrice} más y el envío es gratis.`}
+                </p>
+              )}
 
               <div className="flex justify-between text-2xl font-bold">
                 <span>Total</span>

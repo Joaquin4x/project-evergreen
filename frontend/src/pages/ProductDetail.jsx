@@ -357,7 +357,7 @@ function ProductDetail() {
               </h2>
 
               <ul className="mt-4 space-y-2 text-[#9EAD82]">
-                <li>Envíos a todo Uruguay: Montevideo $170, Canelones $220, Interior $235.</li>
+                <li>Envíos a todo Uruguay: Montevideo $170, Canelones $220, Interior $235. Gratis en compras desde $2.500.</li>
                 <li>Retiro coordinado sin costo.</li>
                 <li>Pagás con Mercado Pago o transferencia bancaria.</li>
               </ul>

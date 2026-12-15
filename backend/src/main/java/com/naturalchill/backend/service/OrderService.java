@@ -94,7 +94,6 @@ public class OrderService {
                 .shippingCity(trimToNull(request.getShippingCity()))
                 .notes(trimToNull(request.getNotes()))
                 .shippingMethod(request.getShippingMethod())
-                .shippingCost(request.getShippingMethod().getCost())
                 .paymentMethod(request.getPaymentMethod())
                 .paid(false)
                 .build();
@@ -193,6 +192,7 @@ public class OrderService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         order.setSubtotal(subtotal);
+        order.setShippingCost(request.getShippingMethod().costFor(subtotal));
         order.setTotal(subtotal.add(order.getShippingCost()));
         order.recordStatus(OrderStatus.CONFIRMED, "Pedido confirmado: precios y stock validados.");
 
