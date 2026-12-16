@@ -28,7 +28,7 @@ public class Category {
 
     /** Se muestra en la sección "Categorías" de la home. */
     @Builder.Default
-    @Column(nullable = false, columnDefinition = "bit default 0")
+    @Column(nullable = false)
     private Boolean showOnHome = false;
 
     @PrePersist

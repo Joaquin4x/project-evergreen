@@ -27,7 +27,7 @@ public class MixComponentService {
     }
 
     public List<MixComponent> getComponentsByMix(Long mixProductId) {
-        return mixComponentRepository.findByMixProductId(mixProductId);
+        return mixComponentRepository.findByMixProductIdOrderByIdAsc(mixProductId);
     }
 
     public int calculateTotalWeight(List<MixComponent> components) {
@@ -52,7 +52,7 @@ public class MixComponentService {
 
     public int calculateMixCapacity(Long mixProductId) {
 
-        List<MixComponent> components = mixComponentRepository.findByMixProductId(mixProductId);
+        List<MixComponent> components = mixComponentRepository.findByMixProductIdOrderByIdAsc(mixProductId);
 
         if (components.isEmpty()) {
             return 0;
@@ -94,7 +94,7 @@ public class MixComponentService {
                     "El producto indicado no es un mix.");
         }
 
-        List<MixComponent> components = mixComponentRepository.findByMixProductId(mixProductId);
+        List<MixComponent> components = mixComponentRepository.findByMixProductIdOrderByIdAsc(mixProductId);
 
         if (components.isEmpty()) {
             throw new IllegalArgumentException(

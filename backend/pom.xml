@@ -76,6 +76,12 @@
     <artifactId>mssql-jdbc</artifactId>
     <scope>runtime</scope>
 </dependency>
+		<!-- Producción (Railway) usa PostgreSQL; el driver se elige por DB_URL. -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>

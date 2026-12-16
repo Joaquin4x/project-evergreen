@@ -1,144 +1,126 @@
-# Puesta en producción
+# Puesta en producción (Railway + Vercel)
 
 | Parte | Dónde | Por qué |
 |---|---|---|
-| Tienda y panel (`frontend/`) | **Vercel** | Ya tiene `vercel.json`; gratis para un sitio como este. |
-| API (`backend/`) | **Azure App Service** (Linux, Java 21) | Misma nube y región que la base; con el plan B1 queda siempre encendida (los avisos de Mercado Pago llegan a cualquier hora). El `Dockerfile` sirve también para Railway, Render o Azure Container Apps. |
-| Base de datos | **Azure SQL Database** | Es SQL Server, igual que en local: no hay que adaptar nada. Tiene una oferta gratuita para bases chicas. |
+| Tienda y panel (`frontend/`) | **Vercel** | Gratis para un sitio como este; ya tiene `vercel.json`. |
+| API (`backend/`) | **Railway** (con `backend/Dockerfile`) | Siempre encendida: la tienda responde al instante y los avisos de Mercado Pago llegan a cualquier hora. Se vuelve a publicar sola con cada push. |
+| Base de datos | **PostgreSQL en Railway** | En el mismo proyecto que la API, conectada por la red interna. |
 
-Usá la misma región para la API y la base (por ejemplo *Brazil South* o *East US 2*).
+Costo: plan **Hobby** de Railway, unos **5 USD por mes** (incluye 5 USD de uso, que alcanzan para
+esta tienda). Vercel: gratis.
+
+En tu máquina la API sigue usando SQL Server; el driver se elige solo según `DB_URL`.
+La guía anterior para Azure está en `docs/puesta-en-produccion-azure.md`.
+
+> **Contraseñas y claves**: se cargan solo en las variables de Railway y Vercel. Nunca en el código,
+> en archivos del repo ni en el chat.
 
 ---
 
-## 1. Base de datos
+## 1. Railway: base y API
 
-### 1.1 Crear la base en Azure
+### 1.1 Proyecto y base
 
-1. En <https://portal.azure.com>: **Crear un recurso → Azure SQL → Base de datos SQL**.
-2. Si aparece **"Aplicar oferta"** (Free offer), activala.
-3. **Servidor → Crear nuevo**: nombre (por ejemplo `naturalchill-sql`), región, autenticación
-   **SQL**, un usuario administrador y una contraseña fuerte. Guardalos en un gestor de contraseñas.
-4. Nombre de la base: `natural_chill`.
-5. **Redes**: acceso por punto de conexión público, **Permitir que los servicios de Azure accedan**:
-   Sí, y **Agregar la IP del cliente actual**: Sí (para copiar la base desde tu PC).
+1. Entrá a <https://railway.com> con tu cuenta de GitHub y activá el plan **Hobby**.
+2. **New Project → Deploy from GitHub repo** → elegí `project-evergreen`.
+   Se crea un servicio para la API (el primer intento puede fallar: todavía no tiene configuración).
+3. En el mismo proyecto: **Create → Database → PostgreSQL**. El servicio se llama `Postgres`.
 
-### 1.2 Preparar la copia de tu base local
+### 1.2 Servicio de la API
 
-En tu PC, con **SQL Server Management Studio** (SSMS) conectado a `localhost` con autenticación de
-Windows:
+En el servicio del repo, **Settings**:
 
-1. Clic derecho en `natural_chill` → **Tareas → Copia de seguridad**: tipo **Completa**, marcá
-   **Copia de seguridad de solo copia**, destino `natural_chill_para_prod.bak`.
-2. Clic derecho en **Bases de datos → Restaurar base de datos**: dispositivo, ese `.bak`, y en
-   **Destino** escribí `natural_chill_prod` (en **Archivos**, marcá *Reubicar todos los archivos*).
-3. Abrí `database/preparar_copia_produccion.sql`, elegí la base **`natural_chill_prod`** arriba a la
-   izquierda y ejecutalo. Borra usuarios, pedidos y mezclas de prueba y pone el stock en 0. Si por
-   error lo corrés sobre `natural_chill`, se niega y no toca nada.
+- **Source → Root Directory**: `/backend` (ahí está el `Dockerfile`, que Railway usa solo).
+- **Source → Branch**: `main` (cuando el PR de pedidos esté mergeado; hasta entonces, `feature/pedidos`).
+- **Deploy → Healthcheck Path**: `/api/products/active`.
+- **Networking → Generate Domain** (puerto `8080`). Esa es la URL pública de la API, por ejemplo
+  `https://naturalchill-api.up.railway.app`.
 
-El resultado debe mostrar 0 usuarios, 0 pedidos, 7 categorías, 26 productos a la venta, 66 paquetes
-y stock 0.
+### 1.3 Variables de la API
 
-> Ya hay una copia preparada así en tu SQL Server local: `natural_chill_prod` (15/12/2026). Si no
-> cambiaste el catálogo desde entonces, podés saltar al paso 1.3.
+En **Variables → Raw Editor**. Las tres primeras toman los datos de la base sola, sin copiar contraseñas:
 
-### 1.3 Subirla a Azure
-
-En SSMS: clic derecho en `natural_chill_prod` → **Tareas → Implementar base de datos en Microsoft
-Azure SQL Database**. Conectate al servidor `naturalchill-sql.database.windows.net` con el usuario
-del paso 1.1, nombre de la base `natural_chill`, y elegí la edición que creaste.
-
-> Si en el paso 1.1 ya creaste una base `natural_chill` vacía, borrala antes o poné otro nombre:
-> el asistente crea la base.
-
-### 1.4 Usuario para la API
-
-No uses el administrador del servidor en la API. Conectado a la base `natural_chill` de Azure:
-
-```sql
-CREATE USER naturalchill_app WITH PASSWORD = '<contraseña larga y aleatoria>';
-ALTER ROLE db_datareader ADD MEMBER naturalchill_app;
-ALTER ROLE db_datawriter ADD MEMBER naturalchill_app;
-ALTER ROLE db_ddladmin  ADD MEMBER naturalchill_app;  -- para que Hibernate agregue columnas nuevas
 ```
-
----
-
-## 2. API (backend)
-
-### 2.1 Crear el App Service
-
-**Crear un recurso → Aplicación web**: publicar **Código**, pila **Java 21**, servidor **Java SE**,
-sistema **Linux**, misma región, plan **B1** (o superior). En **Configuración → General**:
-**Siempre activo**: Activado, **Solo HTTPS**: Activado.
-
-### 2.2 Variables de entorno
-
-En **Configuración → Variables de entorno**. Ninguna va en el código ni en el chat.
+DB_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
+DB_USERNAME=${{Postgres.PGUSER}}
+DB_PASSWORD=${{Postgres.PGPASSWORD}}
+JWT_SECRET=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+FRONTEND_URL=
+BACKEND_PUBLIC_URL=
+MERCADOPAGO_ACCESS_TOKEN=
+```
 
 | Variable | Valor |
 |---|---|
-| `DB_URL` | `jdbc:sqlserver://naturalchill-sql.database.windows.net:1433;database=natural_chill;encrypt=true;trustServerCertificate=false;loginTimeout=30` |
-| `DB_USERNAME` / `DB_PASSWORD` | El usuario `naturalchill_app` del paso 1.4 |
-| `JWT_SECRET` | Uno nuevo, distinto del local: `openssl rand -base64 48` |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Tu cuenta de admin real (se crea al primer arranque, porque la base copiada no tiene usuarios) |
-| `FRONTEND_URL` | La URL pública de la tienda, por ejemplo `https://www.naturalchill.com.uy` |
-| `CORS_ALLOWED_ORIGINS` | Opcional: otras URL de la tienda, separadas por coma (por ejemplo la versión sin `www` o la de Vercel) |
-| `BACKEND_PUBLIC_URL` | La URL de esta API, por ejemplo `https://naturalchill-api.azurewebsites.net` |
+| `JWT_SECRET` | Uno nuevo, largo y al azar (por ejemplo `openssl rand -base64 48`), distinto del local |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Tu cuenta de admin de producción: se crea sola en el primer arranque |
+| `FRONTEND_URL` | La URL de la tienda en Vercel (paso 2) o tu dominio, por ejemplo `https://www.naturalchill.com.uy` |
+| `CORS_ALLOWED_ORIGINS` | Opcional: otras URL de la tienda, separadas por coma (la de Vercel si usás dominio propio) |
+| `BACKEND_PUBLIC_URL` | La URL de la API del paso 1.2 |
 | `MERCADOPAGO_ACCESS_TOKEN` | El Access Token **de producción** |
-| `MAIL_*` | Ver `docs/email-confirmacion-pedido.md` (opcional) |
-| `WHATSAPP_*` | Ver `docs/aviso-pedidos-whatsapp.md` (opcional) |
+| `MAIL_*` | Opcional, ver `docs/email-confirmacion-pedido.md` |
+| `WHATSAPP_*` | Opcional, ver `docs/aviso-pedidos-whatsapp.md` |
 
-`PORT` lo pone Azure. `DDL_AUTO` queda en `update` (por defecto).
+`PORT` lo pone Railway. `DDL_AUTO` queda en `update`: en el primer arranque la API crea todas las tablas.
 
-### 2.3 Publicar
+Guardá: Railway vuelve a publicar. Comprobá que `https://<tu-api>.up.railway.app/api/products/active`
+responde `[]` (todavía sin productos). Si falla, mirá **Deployments → View logs**.
 
-Desde `backend/` (el `.jar` no incluye `application-local.properties`):
+### 1.4 Cargar el catálogo (una sola vez)
+
+`database/catalogo_postgres.sql` tiene las categorías, los productos, los paquetes y la composición
+de los mixes, exportados de la copia limpia de la base local (`natural_chill_prod`, con stock en 0 y
+sin usuarios ni pedidos). Si cambiaste el catálogo local, regeneralo antes:
 
 ```powershell
-./mvnw -DskipTests package
-az login
-az webapp deploy --resource-group <grupo> --name <app> --src-path target/backend-0.0.1-SNAPSHOT.jar --type jar
+python database/exportar_catalogo_postgres.py natural_chill_prod database/catalogo_postgres.sql
 ```
 
-También se puede con la extensión *Azure App Service* de VS Code (clic derecho en el `.jar` →
-*Deploy to Web App*).
+Para cargarlo, en el servicio **Postgres → Variables**, copiá `DATABASE_PUBLIC_URL` y, en una terminal
+en la raíz del repo (con el backend compilado al menos una vez, para tener el driver):
 
-Comprobá que responde: `https://<app>.azurewebsites.net/api/products/active` devuelve los productos.
-Si falla, mirá **Supervisión → Secuencia de registro**.
+```powershell
+$env:DATABASE_URL = Read-Host "Pegá DATABASE_PUBLIC_URL"
+java -cp "$env:USERPROFILE\.m2\repository\org\postgresql\postgresql\42.7.11\postgresql-42.7.11.jar" database/CargarSql.java database/catalogo_postgres.sql
+Remove-Item Env:DATABASE_URL
+```
 
-### Alternativa: Docker
-
-`backend/Dockerfile` compila y corre la API. En Railway, Render o Azure Container Apps apuntá el
-servicio a la carpeta `backend/` y cargá las mismas variables. Evitá planes que "duermen" la API
-cuando no hay visitas: el primer cliente esperaría casi un minuto y se pueden perder avisos de pago.
+Corre todo en una transacción: o se carga entero o no se carga nada. No lo corras dos veces
+(fallaría por ids repetidos, sin romper nada).
 
 ---
 
-## 3. Tienda (Vercel)
+## 2. Tienda (Vercel)
 
-1. En <https://vercel.com>: **Add New → Project**, importá el repositorio de GitHub.
+1. En <https://vercel.com>, con tu GitHub: **Add New → Project** → `project-evergreen`.
 2. **Root Directory**: `frontend`. Vercel detecta Vite (build `npm run build`, salida `dist`).
-3. **Environment Variables**: `VITE_API_URL` = `https://<app>.azurewebsites.net/api`.
-4. **Deploy**. Después, en **Settings → Domains**, agregá tu dominio y seguí las instrucciones de DNS.
+3. **Environment Variables**: `VITE_API_URL` = `https://<tu-api>.up.railway.app/api`.
+4. **Deploy**. Copiá la URL que te da (por ejemplo `https://naturalchill.vercel.app`) y ponela en
+   `FRONTEND_URL` de Railway (paso 1.3).
+5. Dominio propio: **Settings → Domains** en Vercel, seguí las instrucciones de DNS y actualizá
+   `FRONTEND_URL` (y dejá la de Vercel en `CORS_ALLOWED_ORIGINS`).
 
-Si cambiás `VITE_API_URL`, hay que volver a desplegar (se lee al compilar).
+Si cambiás `VITE_API_URL`, hay que volver a desplegar en Vercel (se lee al compilar).
 
 ---
 
-## 4. Antes de abrir la tienda
+## 3. Antes de abrir la tienda
 
 - [ ] Entrá a `/admin/login` con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
-- [ ] **Cargá el stock real** de cada producto en `/admin/productos` (la copia quedó en 0).
+- [ ] **Cargá el stock real** de cada producto en `/admin/productos` (el catálogo llega con stock 0).
 - [ ] Revisá precios, fotos y los productos destacados de la home (hay 3 de 4).
 - [ ] Hacé una compra real chica con Mercado Pago y otra por transferencia, desde el celular:
       el pedido aparece en el panel, Mercado Pago lo marca como pagado y (si están configurados)
       llegan el email al cliente y el WhatsApp al admin. Después cancelalas desde el panel.
 - [ ] En Mercado Pago no hay que configurar nada más: cada cobro le indica la URL de avisos
       (`BACKEND_PUBLIC_URL/api/payments/mercadopago/webhook`).
+- [ ] En Railway, **Postgres → Backups**: activá las copias automáticas.
 
-## 5. Cambios futuros en la base
+## 4. Cambios futuros
 
-`ddl-auto=update` agrega tablas y columnas nuevas solo. Lo que no puede hacer (por ejemplo una columna
-obligatoria en una tabla con datos) va como script en `database/`, y se ejecuta en producción **antes**
-de publicar la nueva versión de la API. Los scripts que ya están en `database/` vienen aplicados en
-la copia de tu base local: no hace falta correrlos.
+- **Código**: cada push a la rama configurada vuelve a publicar la API (Railway) y la tienda (Vercel).
+- **Base**: `ddl-auto=update` agrega tablas y columnas nuevas solo. Lo que no puede hacer (por ejemplo
+  una columna obligatoria en una tabla con datos) va como script para PostgreSQL en `database/` y se
+  corre con `CargarSql.java` **antes** de publicar la nueva versión de la API.

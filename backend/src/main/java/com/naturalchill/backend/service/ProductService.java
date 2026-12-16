@@ -1,5 +1,6 @@
 package com.naturalchill.backend.service;
 
+import org.springframework.data.domain.Sort;
 import com.naturalchill.backend.dto.ProductRequestDTO;
 import com.naturalchill.backend.dto.ProductResponseDTO;
 import com.naturalchill.backend.entity.Category;
@@ -31,7 +32,7 @@ public class ProductService {
     }
 
     public List<ProductResponseDTO> findAll() {
-        return productRepository.findAll()
+        return productRepository.findAll(Sort.by("id"))
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
@@ -180,7 +181,7 @@ public class ProductService {
     }
 
     public List<ProductResponseDTO> findAllActive() {
-        return productRepository.findByActiveTrue()
+        return productRepository.findByActiveTrueOrderByIdAsc()
                 .stream()
                 .map(productMapper::toResponseDTO)
                 .toList();
@@ -193,7 +194,7 @@ public class ProductService {
         }
 
         return productRepository
-                .findByCategoryIdAndActiveTrue(categoryId)
+                .findByCategoryIdAndActiveTrueOrderByIdAsc(categoryId)
                 .stream()
                 .map(productMapper::toResponseDTO)
                 .toList();
@@ -207,7 +208,7 @@ public class ProductService {
         }
 
         return productRepository
-                .findByNameContainingIgnoreCaseAndActiveTrue(name.trim())
+                .findByNameContainingIgnoreCaseAndActiveTrueOrderByIdAsc(name.trim())
                 .stream()
                 .map(productMapper::toResponseDTO)
                 .toList();
