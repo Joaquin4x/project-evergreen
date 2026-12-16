@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Button from "../ui/Button";
+import { listPrice } from "../../utils/productUnits";
 
 const images = import.meta.glob(
   "../../assets/*",
@@ -38,10 +39,9 @@ function ProductCard({ product }) {
     name,
     imageUrl,
     price,
-    stock,
   } = product;
 
-  const displayPrice = price ?? product.sizes?.[0]?.price;
+  const shownPrice = listPrice({ ...product, price });
 
   const image = getImageUrl(imageUrl);
 
@@ -96,10 +96,20 @@ function ProductCard({ product }) {
           <div className="mt-8 flex items-end justify-between gap-4">
 
             <span className="text-2xl font-bold">
-              ${displayPrice}
+              {shownPrice.from && (
+                <span className="mr-1 block text-xs font-normal uppercase tracking-wider text-[#B8B3A7]">
+                  Desde
+                </span>
+              )}
+              ${shownPrice.amount}
+              {shownPrice.unit && (
+                <span className="ml-1 text-sm font-normal text-[#B8B3A7]">
+                  / {shownPrice.unit}
+                </span>
+              )}
             </span>
 
-            <Button className="px-5 py-3 text-sm">
+            <Button as="span" className="px-5 py-3 text-sm">
               Ver producto
             </Button>
 

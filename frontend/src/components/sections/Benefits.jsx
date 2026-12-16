@@ -46,7 +46,6 @@ function Benefits() {
             <h2 className="mt-4 text-4xl font-bold md:text-5xl">
               ¿Por qué hacemos esto?
             </h2>
-          <br />
             <p className="mt-6 text-lg leading-relaxed text-[#B8B3A7]">
               Natural Chill nació de algo simple: comer real no tiene por qué
               ser complicado. Creemos que una buena alimentación empieza por
@@ -58,7 +57,7 @@ function Benefits() {
               granola, priorizando frescura, sabor y transparencia.
             </p>
 
-            <Button variant="secondary" className="mt-8">
+            <Button href="/nosotros" variant="secondary" className="mt-8">
               Conocer Natural Chill
             </Button>
           </div>

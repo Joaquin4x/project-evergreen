@@ -1,5 +1,6 @@
 package com.naturalchill.backend.service;
 
+import org.springframework.data.domain.Sort;
 import com.naturalchill.backend.dto.ProductRequestDTO;
 import com.naturalchill.backend.dto.ProductResponseDTO;
 import com.naturalchill.backend.entity.Category;
@@ -31,7 +32,7 @@ public class ProductService {
     }
 
     public List<ProductResponseDTO> findAll() {
-        return productRepository.findAll()
+        return productRepository.findAll(Sort.by("id"))
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
@@ -55,16 +56,9 @@ public class ProductService {
                 .findById(request.getCategoryId())
                 .orElseThrow(() -> new CategoryNotFoundException(request.getCategoryId()));
 
-        Product product = Product.builder()
-                .name(request.getName())
-                .description(request.getDescription())
-                .imageUrl(request.getImageUrl())
-                .stock(request.getStock())
-                .minimumStock(request.getMinimumStock())
-                .price(request.getPrice())
-                .active(true)
-                .category(category)
-                .build();
+        rejectDuplicatePacks(request);
+        Product product = productMapper.toEntity(request, category);
+        validatePacks(product);
 
         Product savedProduct = productRepository.save(product);
 
@@ -72,9 +66,6 @@ public class ProductService {
     }
 
     public ProductResponseDTO updateStock(Long id, Integer stock) {
-        System.out.println("ID recibido: " + id);
-        System.out.println("Existe producto: " + productRepository.existsById(id));
-        System.out.println("Cantidad de productos: " + productRepository.count());
         if (stock == null || stock < 0) {
             throw new InvalidProductException("El stock no puede ser nulo o negativo");
         }
@@ -89,19 +80,28 @@ public class ProductService {
         return toResponseDTO(updatedProduct);
     }
 
+    /** Paquetes: solo para productos con stock en gramos, y sin repetir el mismo peso. */
+    private void validatePacks(Product product) {
+        if (!product.getPacks().isEmpty() && !"GRAMS".equals(product.getStockUnit())) {
+            throw new InvalidProductException(
+                    "Los paquetes son solo para productos con stock en gramos");
+        }
+        long distinct = product.getPacks().stream().map(p -> p.getGrams()).distinct().count();
+        if (distinct != product.getPacks().size()) {
+            throw new InvalidProductException("Hay dos paquetes con el mismo peso");
+        }
+    }
+
+    private void rejectDuplicatePacks(ProductRequestDTO request) {
+        if (request.getPacks() == null) return;
+        long distinct = request.getPacks().stream().map(p -> p.getGrams()).distinct().count();
+        if (distinct != request.getPacks().size()) {
+            throw new InvalidProductException("Hay dos paquetes con el mismo peso");
+        }
+    }
+
     private ProductResponseDTO toResponseDTO(Product product) {
-        return ProductResponseDTO.builder()
-                .id(product.getId())
-                .name(product.getName())
-                .description(product.getDescription())
-                .imageUrl(product.getImageUrl())
-                .stock(product.getStock())
-                .minimumStock(product.getMinimumStock())
-                .active(product.getActive())
-                .price(product.getPrice())
-                .categoryId(product.getCategory().getId())
-                .categoryName(product.getCategory().getName())
-                .build();
+        return productMapper.toResponseDTO(product);
     }
 
     public ProductResponseDTO update(
@@ -114,7 +114,9 @@ public class ProductService {
                 .findById(request.getCategoryId())
                 .orElseThrow(() -> new CategoryNotFoundException(request.getCategoryId()));
 
+        rejectDuplicatePacks(request);
         productMapper.updateEntity(product, request, category);
+        validatePacks(product);
 
         Product updatedProduct = productRepository.save(product);
 
@@ -126,6 +128,8 @@ public class ProductService {
                 .orElseThrow(() -> new ProductNotFoundException(id));
 
         product.setActive(false);
+        // Un producto oculto no puede ocupar un lugar de destacado.
+        product.setFeatured(false);
 
         productRepository.save(product);
     }
@@ -141,8 +145,43 @@ public class ProductService {
         return productMapper.toResponseDTO(updatedProduct);
     }
 
+    /** Cuántos productos se pueden destacar a la vez (una fila en la home). */
+    public static final int MAX_FEATURED = 4;
+
+    public ProductResponseDTO setFeatured(Long id, Boolean featured) {
+        if (featured == null) {
+            throw new InvalidProductException("Indicá si el producto es destacado");
+        }
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        if (featured && !Boolean.TRUE.equals(product.getFeatured())) {
+            if (!Boolean.TRUE.equals(product.getActive())) {
+                throw new InvalidProductException(
+                        "Activá el producto antes de destacarlo");
+            }
+            if (productRepository.countByFeaturedTrue() >= MAX_FEATURED) {
+                throw new InvalidProductException(
+                        "Ya hay " + MAX_FEATURED + " productos destacados. Quitá uno para destacar otro");
+            }
+        }
+
+        product.setFeatured(featured);
+
+        return productMapper.toResponseDTO(productRepository.save(product));
+    }
+
+    /** Destacados visibles en la tienda (activos). */
+    public List<ProductResponseDTO> findFeatured() {
+        return productRepository.findByFeaturedTrueAndActiveTrueOrderByNameAsc()
+                .stream()
+                .map(productMapper::toResponseDTO)
+                .toList();
+    }
+
     public List<ProductResponseDTO> findAllActive() {
-        return productRepository.findByActiveTrue()
+        return productRepository.findByActiveTrueOrderByIdAsc()
                 .stream()
                 .map(productMapper::toResponseDTO)
                 .toList();
@@ -155,7 +194,7 @@ public class ProductService {
         }
 
         return productRepository
-                .findByCategoryIdAndActiveTrue(categoryId)
+                .findByCategoryIdAndActiveTrueOrderByIdAsc(categoryId)
                 .stream()
                 .map(productMapper::toResponseDTO)
                 .toList();
@@ -169,7 +208,7 @@ public class ProductService {
         }
 
         return productRepository
-                .findByNameContainingIgnoreCaseAndActiveTrue(name.trim())
+                .findByNameContainingIgnoreCaseAndActiveTrueOrderByIdAsc(name.trim())
                 .stream()
                 .map(productMapper::toResponseDTO)
                 .toList();

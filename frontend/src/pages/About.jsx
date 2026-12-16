@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
@@ -120,7 +119,6 @@ function About() {
             Creemos que la experiencia de compra importa tanto como el{" "}
             <span className="italic text-[#9EAD82]">producto.</span>
           </h2>
-            <br />
           <p className="mx-auto mt-6  text-[#B8B3A7] justify-center">
             Cuidamos cada detalle porque creemos que eso hace la diferencia:
             desde la selección del producto hasta la atención final.

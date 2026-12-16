@@ -6,7 +6,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import org.hibernate.annotations.BatchSize;
+
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "products")
@@ -49,13 +53,64 @@ public class Product {
     @Column(nullable = false)
     private Boolean active = false;
 
+    /** Se muestra en "Elegidos por nuestros clientes" de la home. */
+    @Builder.Default
+    @Column(nullable = false)
+    private Boolean featured = false;
+
     @NotNull(message = "El precio es obligatorio")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    /**
+     * Paquetes de un producto a granel (por ejemplo 250 g, 500 g y 1 kg), cada uno
+     * con su precio. Si un producto a granel no tiene paquetes, se vende de a 100 g
+     * con `price`. `price` (cada 100 g) es además el que usa "Armá tu mix".
+     */
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("grams ASC")
+    @BatchSize(size = 100)
+    @Builder.Default
+    private List<ProductPack> packs = new ArrayList<>();
+
+    /** El cliente elige si lo quiere con sal o sin sal (mismo precio y mismo stock). */
+    @Builder.Default
+    @Column(name = "salt_choice", nullable = false)
+    private Boolean saltChoice = false;
+
+    /** Se puede usar como ingrediente en "Armá tu mix" (solo productos a granel que no son un mix). */
+    @Builder.Default
+    @Column(name = "mix_ingredient", nullable = false)
+    private Boolean mixIngredient = false;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    /** Precio del paquete de ese peso, o null si no se vende en ese tamaño. */
+    public BigDecimal packPrice(int grams) {
+        return packs.stream()
+                .filter(pack -> pack.getGrams() == grams)
+                .map(ProductPack::getPrice)
+                .findFirst()
+                .orElse(null);
+    }
+
+    /** Se vende en paquetes (y no de a 100 g). */
+    public boolean soldInPacks() {
+        return "GRAMS".equals(stockUnit) && !packs.isEmpty();
+    }
+
+    /** Usable en "Armá tu mix": a granel, no es un mix y está marcado como ingrediente. */
+    public boolean isMixIngredient() {
+        return "GRAMS".equals(stockUnit)
+                && !"MIX".equals(productType)
+                && Boolean.TRUE.equals(mixIngredient);
+    }
+
+    public static String packLabel(int grams) {
+        return grams % 1000 == 0 ? (grams / 1000) + " kg" : grams + " g";
+    }
 
     @PrePersist
     public void prePersist() {
@@ -67,8 +122,20 @@ public class Product {
             productType = "NORMAL";
         }
 
+        if (featured == null) {
+            featured = false;
+        }
+
         if (stockUnit == null) {
             stockUnit = "UNITS";
+        }
+
+        if (mixIngredient == null) {
+            mixIngredient = false;
+        }
+
+        if (saltChoice == null) {
+            saltChoice = false;
         }
     }
 }

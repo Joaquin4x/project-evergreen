@@ -1,5 +1,6 @@
 package com.naturalchill.backend.service;
 
+import org.springframework.data.domain.Sort;
 import com.naturalchill.backend.dto.UserRequestDTO;
 import com.naturalchill.backend.dto.UserResponseDTO;
 import com.naturalchill.backend.entity.User;
@@ -31,7 +32,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<UserResponseDTO> findAll() {
-        return userRepository.findAll()
+        return userRepository.findAll(Sort.by("id"))
                 .stream()
                 .map(userMapper::toResponseDTO)
                 .toList();

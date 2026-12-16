@@ -52,7 +52,7 @@ function SalesManagement() {
     }
 
     const newSale = {
-      id: Date.now(),
+      id: crypto.randomUUID(),
       customer: customer.trim(),
       date: new Date().toLocaleDateString("es-UY"),
       total,

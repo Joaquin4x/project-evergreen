@@ -1,6 +1,9 @@
 import { X } from "lucide-react";
+import useEscapeKey from "../../hooks/useEscapeKey";
 
 function AdminModal({ isOpen, title, children, onClose }) {
+  useEscapeKey(isOpen, onClose);
+
   if (!isOpen) return null;
 
   return (

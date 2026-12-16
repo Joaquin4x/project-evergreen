@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "./api";
+import api, { API_BASE_URL } from "./api";
 
 const API_URL = `${API_BASE_URL}/products`;
 
@@ -32,3 +32,56 @@ export async function getProductById(id) {
 
   return JSON.parse(text);
 }
+// --- Administración (requieren sesión de admin; el token lo agrega `api`) ---
+
+/** Todos los productos, activos e inactivos. */
+export const getAllProductsAdmin = async () => {
+  const response = await api.get("/products");
+  return response.data;
+};
+
+export const createProduct = async (product) => {
+  const response = await api.post("/products", product);
+  return response.data;
+};
+
+export const updateProduct = async (id, product) => {
+  const response = await api.put(`/products/${id}`, product);
+  return response.data;
+};
+
+export const updateProductStock = async (id, stock) => {
+  const response = await api.patch(`/products/${id}/stock`, { stock });
+  return response.data;
+};
+
+/** Desactiva el producto (deja de verse en la tienda); no lo borra. */
+export const deactivateProduct = async (id) => {
+  await api.delete(`/products/${id}`);
+};
+
+export const activateProduct = async (id) => {
+  const response = await api.patch(`/products/${id}/activate`);
+  return response.data;
+};
+
+/** Solo los productos visibles en la tienda. */
+export const getActiveProducts = async () => {
+  const response = await api.get("/products/active");
+  return response.data;
+};
+
+/** Productos destacados para la home (activos y marcados desde el panel). */
+export const getFeaturedProducts = async () => {
+  const response = await api.get("/products/featured");
+  return response.data;
+};
+
+/** Marca o desmarca un producto como destacado. El backend permite hasta 4. */
+export const setProductFeatured = async (id, featured) => {
+  const response = await api.patch(`/products/${id}/featured`, { featured });
+  return response.data;
+};
+
+/** Cuántos productos se pueden destacar (igual que ProductService.MAX_FEATURED). */
+export const MAX_FEATURED = 4;

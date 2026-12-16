@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface MixComponentRepository extends JpaRepository<MixComponent, Long> {
 
-    List<MixComponent> findByMixProductId(Long mixProductId);
+    List<MixComponent> findByMixProductIdOrderByIdAsc(Long mixProductId);
 
     void deleteByMixProductId(Long mixProductId);
 }
