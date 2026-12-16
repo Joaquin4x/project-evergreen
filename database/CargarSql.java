@@ -23,12 +23,41 @@ public class CargarSql {
             System.exit(1);
         }
         String url = System.getenv("DATABASE_URL");
+        if ((url == null || url.isBlank()) && System.console() != null) {
+            // Se escribe sin mostrarse en pantalla ni quedar en el historial.
+            char[] typed = System.console().readPassword("Pega DATABASE_PUBLIC_URL de Railway (no se ve al pegar) y Enter: ");
+            url = typed == null ? null : new String(typed).trim();
+        }
         if (url == null || url.isBlank()) {
-            System.err.println("Falta la variable de entorno DATABASE_URL.");
+            System.err.println("Falta la conexion: defini DATABASE_URL o pegala cuando se pide.");
+            System.exit(1);
+        }
+        if (url.contains(".railway.internal")) {
+            System.err.println("Esa es la direccion interna de Railway (solo funciona dentro de Railway)."
+                    + " Usa DATABASE_PUBLIC_URL, la que termina en .proxy.rlwy.net:<puerto>/railway.");
             System.exit(1);
         }
 
-        URI uri = URI.create(url.replaceFirst("^postgres(ql)?://", "http://"));
+        if (!url.matches("^postgres(ql)?://[^:@/]+:[^@]+@.+")) {
+            System.err.println("Eso no es la URL completa. Copia DATABASE_PUBLIC_URL desde Postgres -> Variables"
+                    + " (empieza con postgresql://postgres:... y termina en .proxy.rlwy.net:<puerto>/railway).");
+            System.exit(1);
+        }
+        // Si se pegó más de una vez, quedarse con la primera.
+        int repeated = url.indexOf("postgres", url.indexOf("@"));
+        int next = url.indexOf("://", repeated);
+        if (repeated > 0 && next > repeated && next - repeated <= "postgresql".length()) {
+            url = url.substring(0, repeated);
+        }
+        URI uri;
+        try {
+            uri = URI.create(url.replaceFirst("^postgres(ql)?://", "http://"));
+        } catch (IllegalArgumentException e) {
+            // No se muestra la URL: tiene la contraseña.
+            System.err.println("La URL pegada no es valida. Pegala una sola vez (un clic derecho) y Enter.");
+            System.exit(1);
+            return;
+        }
         String[] credentials = uri.getRawUserInfo().split(":", 2);
         String user = java.net.URLDecoder.decode(credentials[0], java.nio.charset.StandardCharsets.UTF_8);
         String password = java.net.URLDecoder.decode(credentials[1], java.nio.charset.StandardCharsets.UTF_8);
