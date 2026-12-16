@@ -14,6 +14,9 @@ public class CategoryMapper {
 
         dto.setId(category.getId());
         dto.setName(category.getName());
+        dto.setDescription(category.getDescription());
+        dto.setImageUrl(category.getImageUrl());
+        dto.setShowOnHome(Boolean.TRUE.equals(category.getShowOnHome()));
 
         return dto;
     }
@@ -22,9 +25,27 @@ public class CategoryMapper {
 
         Category category = new Category();
 
-        category.setId(dto.getId());
-        category.setName(dto.getName());
+        category.setName(dto.getName().trim());
+        category.setShowOnHome(Boolean.TRUE.equals(dto.getShowOnHome()));
+        applyHomeFields(category, dto);
 
         return category;
+    }
+
+    public void updateEntity(Category category, CategoryDTO dto) {
+        category.setName(dto.getName().trim());
+        if (dto.getShowOnHome() != null) {
+            category.setShowOnHome(dto.getShowOnHome());
+        }
+        applyHomeFields(category, dto);
+    }
+
+    private void applyHomeFields(Category category, CategoryDTO dto) {
+        category.setDescription(blankToNull(dto.getDescription()));
+        category.setImageUrl(blankToNull(dto.getImageUrl()));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

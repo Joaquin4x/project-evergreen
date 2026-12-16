@@ -1,0 +1,470 @@
+package com.naturalchill.backend.service;
+
+import com.naturalchill.backend.notification.OrderCreatedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+
+import com.naturalchill.backend.dto.CreateOrderRequest;
+import com.naturalchill.backend.dto.MixComponentRequest;
+import com.naturalchill.backend.dto.OrderItemRequest;
+import com.naturalchill.backend.dto.OrderResponseDTO;
+import com.naturalchill.backend.entity.*;
+import com.naturalchill.backend.exception.OrderNotFoundException;
+import com.naturalchill.backend.repository.OrderRepository;
+import com.naturalchill.backend.repository.ProductRepository;
+import com.naturalchill.backend.repository.UserRepository;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.security.SecureRandom;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+public class OrderService {
+
+    /** Peso máximo de una mezcla personalizada, en gramos. */
+    public static final int MAX_MIX_GRAMS = 500;
+
+    /**
+     * Un producto a granel (stock en gramos) se vende en el catálogo por unidades
+     * de este peso, y su precio es el de esa unidad.
+     */
+    public static final int GRAMS_PER_UNIT = 100;
+
+    private static final BigDecimal GRAMS_PER_PRICE_UNIT = BigDecimal.valueOf(GRAMS_PER_UNIT);
+    private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final int CODE_LENGTH = 8;
+
+    private final OrderRepository orderRepository;
+    private final ProductRepository productRepository;
+    private final UserRepository userRepository;
+    private final ApplicationEventPublisher events;
+    private final SecureRandom random = new SecureRandom();
+
+    public OrderService(
+            OrderRepository orderRepository,
+            ProductRepository productRepository,
+            UserRepository userRepository,
+            ApplicationEventPublisher events) {
+        this.orderRepository = orderRepository;
+        this.productRepository = productRepository;
+        this.userRepository = userRepository;
+        this.events = events;
+    }
+
+    // =====================================================
+    // CONFIRMACIÓN: valida precios y stock, descuenta stock
+    // =====================================================
+
+    @Transactional
+    public OrderResponseDTO createOrder(CreateOrderRequest request) {
+
+        validateShippingData(request);
+
+        // Bloquea todos los productos involucrados antes de mirar su stock.
+        Set<Long> productIds = new HashSet<>();
+        for (OrderItemRequest item : request.getItems()) {
+            validateItemShape(item);
+            if (item.getProductId() != null) {
+                productIds.add(item.getProductId());
+            } else {
+                item.getComponents().forEach(c -> productIds.add(c.getProductId()));
+            }
+        }
+
+        Map<Long, Product> products = productRepository.findAllByIdForUpdate(productIds)
+                .stream()
+                .collect(Collectors.toMap(Product::getId, Function.identity()));
+
+        for (Long id : productIds) {
+            if (!products.containsKey(id)) {
+                throw new IllegalArgumentException("El producto con ID " + id + " no existe.");
+            }
+        }
+
+        User user = currentUser().orElse(null);
+
+        Order order = Order.builder()
+                .code(generateUniqueCode())
+                .user(user)
+                .customerName(request.getCustomerName().trim())
+                .customerPhone(request.getCustomerPhone().trim())
+                .customerEmail(request.getCustomerEmail().trim())
+                .shippingAddress(trimToNull(request.getShippingAddress()))
+                .shippingCity(trimToNull(request.getShippingCity()))
+                .notes(trimToNull(request.getNotes()))
+                .shippingMethod(request.getShippingMethod())
+                .paymentMethod(request.getPaymentMethod())
+                .paid(false)
+                .build();
+
+        // Lo que hay que descontar de cada producto (unidades o gramos).
+        Map<Long, Integer> required = new HashMap<>();
+
+        for (OrderItemRequest itemRequest : request.getItems()) {
+            int quantity = itemRequest.getQuantity();
+
+            if (itemRequest.getProductId() != null) {
+                Product product = products.get(itemRequest.getProductId());
+                ensureActive(product);
+
+                Integer packGrams = null;
+                BigDecimal unitPrice = product.getPrice();
+                String name = product.getName();
+                int stockPerUnit = stockPerUnit(product);
+
+                if (product.soldInPacks()) {
+                    Integer grams = itemRequest.getGrams();
+                    BigDecimal packPrice = grams == null ? null : product.packPrice(grams);
+                    if (packPrice == null) {
+                        throw new IllegalArgumentException(
+                                "Elegí un tamaño disponible de " + product.getName() + ".");
+                    }
+                    packGrams = grams;
+                    unitPrice = packPrice;
+                    stockPerUnit = grams;
+                }
+
+                // Detalle que se guarda en el nombre de la línea: tamaño y sal.
+                List<String> details = new ArrayList<>();
+                if (packGrams != null) {
+                    details.add(Product.packLabel(packGrams));
+                }
+                if (Boolean.TRUE.equals(product.getSaltChoice())) {
+                    if (itemRequest.getSalted() == null) {
+                        throw new IllegalArgumentException(
+                                "Elegí si querés " + product.getName() + " con sal o sin sal.");
+                    }
+                    details.add(itemRequest.getSalted() ? "con sal" : "sin sal");
+                }
+                if (!details.isEmpty()) {
+                    name = product.getName() + " (" + String.join(", ", details) + ")";
+                }
+
+                required.merge(product.getId(), stockPerUnit * quantity, Integer::sum);
+
+                order.addItem(OrderItem.builder()
+                        .product(product)
+                        .name(name)
+                        .quantity(quantity)
+                        .packGrams(packGrams)
+                        .unitPrice(unitPrice)
+                        .subtotal(unitPrice.multiply(BigDecimal.valueOf(quantity)))
+                        .build());
+            } else {
+                CustomMix mix = buildCustomMix(itemRequest.getComponents(), products, user);
+                for (CustomMixComponent component : mix.getComponents()) {
+                    required.merge(
+                            component.getProduct().getId(),
+                            component.getGrams() * quantity,
+                            Integer::sum);
+                }
+
+                order.addItem(OrderItem.builder()
+                        .customMix(mix)
+                        .name("Mezcla personalizada (" + mix.getTotalGrams() + " g)")
+                        .quantity(quantity)
+                        .unitPrice(mix.getTotalPrice())
+                        .subtotal(mix.getTotalPrice().multiply(BigDecimal.valueOf(quantity)))
+                        .build());
+            }
+        }
+
+        // Verificar todo el stock antes de modificar nada.
+        required.forEach((productId, amount) -> {
+            Product product = products.get(productId);
+            if (product.getStock() < amount) {
+                String unit = "GRAMS".equals(product.getStockUnit()) ? " g" : "";
+                throw new IllegalArgumentException(
+                        "No hay stock suficiente de " + product.getName()
+                                + ". Disponible: " + product.getStock() + unit
+                                + ", pedido: " + amount + unit + ".");
+            }
+        });
+
+        required.forEach((productId, amount) -> {
+            Product product = products.get(productId);
+            product.setStock(product.getStock() - amount);
+        });
+
+        BigDecimal subtotal = order.getItems().stream()
+                .map(OrderItem::getSubtotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        order.setSubtotal(subtotal);
+        order.setShippingCost(request.getShippingMethod().costFor(subtotal));
+        order.setTotal(subtotal.add(order.getShippingCost()));
+        order.recordStatus(OrderStatus.CONFIRMED, "Pedido confirmado: precios y stock validados.");
+
+        Order saved = orderRepository.save(order);
+        // El aviso al admin sale recién cuando la transacción se confirma.
+        events.publishEvent(new OrderCreatedEvent(saved.getId()));
+        return toDto(saved, true);
+    }
+
+    // =====================================================
+    // CONSULTAS
+    // =====================================================
+
+    @Transactional(readOnly = true)
+    public List<OrderResponseDTO> findAll(OrderStatus status) {
+        List<Order> orders = status == null
+                ? orderRepository.findAllByOrderByCreatedAtDesc()
+                : orderRepository.findByStatusOrderByCreatedAtDesc(status);
+
+        return orders.stream().map(o -> toDto(o, true)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponseDTO findById(Long id) {
+        return toDto(getOrder(id), true);
+    }
+
+    /** Seguimiento público por código: sin datos de contacto. */
+    @Transactional(readOnly = true)
+    public OrderResponseDTO track(String code) {
+        Order order = orderRepository.findByCode(code.trim().toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new OrderNotFoundException(
+                        "No encontramos un pedido con ese código."));
+        return toDto(order, false);
+    }
+
+    // =====================================================
+    // PREPARACIÓN → ENTREGA → FINALIZADO (admin)
+    // =====================================================
+
+    @Transactional
+    public OrderResponseDTO changeStatus(Long id, OrderStatus newStatus, String note) {
+        Order order = getOrder(id);
+
+        Set<OrderStatus> allowed = order.getStatus().nextStatuses(order.getShippingMethod());
+        if (!allowed.contains(newStatus)) {
+            throw new IllegalArgumentException(
+                    "No se puede pasar un pedido de " + order.getStatus()
+                            + " a " + newStatus + ".");
+        }
+
+        if (newStatus == OrderStatus.CANCELLED) {
+            restoreStock(order);
+        }
+
+        order.recordStatus(newStatus, trimToNull(note));
+        return toDto(order, true);
+    }
+
+    @Transactional
+    public OrderResponseDTO setPaid(Long id, boolean paid) {
+        Order order = getOrder(id);
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalArgumentException("El pedido está cancelado.");
+        }
+        order.setPaid(paid);
+        return toDto(order, true);
+    }
+
+    // =====================================================
+    // AUXILIARES
+    // =====================================================
+
+    private Order getOrder(Long id) {
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(
+                        "No existe un pedido con ID " + id + "."));
+    }
+
+    private void validateShippingData(CreateOrderRequest request) {
+        if (request.getShippingMethod() == ShippingMethod.PICKUP) {
+            return;
+        }
+        if (isBlank(request.getShippingAddress()) || isBlank(request.getShippingCity())) {
+            throw new IllegalArgumentException(
+                    "La dirección y la ciudad son obligatorias para el envío.");
+        }
+    }
+
+    private void validateItemShape(OrderItemRequest item) {
+        boolean hasProduct = item.getProductId() != null;
+        boolean hasComponents = item.getComponents() != null && !item.getComponents().isEmpty();
+
+        if (hasProduct == hasComponents) {
+            throw new IllegalArgumentException(
+                    "Cada línea debe ser un producto o una mezcla personalizada.");
+        }
+    }
+
+    private void ensureActive(Product product) {
+        if (!Boolean.TRUE.equals(product.getActive())) {
+            throw new IllegalArgumentException(
+                    product.getName() + " no está disponible en este momento.");
+        }
+    }
+
+    private CustomMix buildCustomMix(
+            List<MixComponentRequest> components,
+            Map<Long, Product> products,
+            User user) {
+
+        Set<Long> seen = new HashSet<>();
+        int totalGrams = 0;
+        BigDecimal totalPrice = BigDecimal.ZERO;
+        CustomMix mix = CustomMix.builder().user(user).build();
+
+        for (MixComponentRequest request : components) {
+            if (!seen.add(request.getProductId())) {
+                throw new IllegalArgumentException(
+                        "Una mezcla no puede repetir el mismo ingrediente.");
+            }
+
+            Product product = products.get(request.getProductId());
+            ensureActive(product);
+
+            // Solo productos a granel marcados como ingrediente de "Armá tu mix".
+            if (!product.isMixIngredient()) {
+                throw new IllegalArgumentException(
+                        product.getName() + " no puede usarse como ingrediente de una mezcla.");
+            }
+
+            totalGrams += request.getGrams();
+            // El precio del producto es por cada 100 g.
+            totalPrice = totalPrice.add(product.getPrice()
+                    .multiply(BigDecimal.valueOf(request.getGrams()))
+                    .divide(GRAMS_PER_PRICE_UNIT, 2, RoundingMode.HALF_UP));
+
+            mix.addComponent(CustomMixComponent.builder()
+                    .product(product)
+                    .grams(request.getGrams())
+                    .build());
+        }
+
+        if (totalGrams > MAX_MIX_GRAMS) {
+            throw new IllegalArgumentException(
+                    "Una mezcla puede pesar como máximo " + MAX_MIX_GRAMS
+                            + " g. Peso recibido: " + totalGrams + " g.");
+        }
+
+        mix.setTotalGrams(totalGrams);
+        mix.setTotalPrice(totalPrice);
+        return mix;
+    }
+
+    /** Devuelve al stock lo que el pedido había descontado. */
+    private void restoreStock(Order order) {
+        Map<Long, Integer> toRestore = new HashMap<>();
+
+        for (OrderItem item : order.getItems()) {
+            if (item.getProduct() != null) {
+                int perUnit = item.getPackGrams() != null
+                        ? item.getPackGrams()
+                        : stockPerUnit(item.getProduct());
+                toRestore.merge(
+                        item.getProduct().getId(),
+                        perUnit * item.getQuantity(),
+                        Integer::sum);
+            } else if (item.getCustomMix() != null) {
+                for (CustomMixComponent component : item.getCustomMix().getComponents()) {
+                    toRestore.merge(
+                            component.getProduct().getId(),
+                            component.getGrams() * item.getQuantity(),
+                            Integer::sum);
+                }
+            }
+        }
+
+        if (toRestore.isEmpty()) {
+            return;
+        }
+
+        for (Product product : productRepository.findAllByIdForUpdate(toRestore.keySet())) {
+            product.setStock(product.getStock() + toRestore.get(product.getId()));
+        }
+    }
+
+    /** Cuánto stock consume una unidad vendida: 100 g si es a granel, 1 si no. */
+    private static int stockPerUnit(Product product) {
+        return "GRAMS".equals(product.getStockUnit()) ? GRAMS_PER_UNIT : 1;
+    }
+
+    private Optional<User> currentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return Optional.empty();
+        }
+        return userRepository.findByEmailIgnoreCase(auth.getName());
+    }
+
+    private String generateUniqueCode() {
+        String code;
+        do {
+            StringBuilder sb = new StringBuilder("EG-");
+            for (int i = 0; i < CODE_LENGTH; i++) {
+                sb.append(CODE_ALPHABET.charAt(random.nextInt(CODE_ALPHABET.length())));
+            }
+            code = sb.toString();
+        } while (orderRepository.existsByCode(code));
+        return code;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private static String trimToNull(String value) {
+        return isBlank(value) ? null : value.trim();
+    }
+
+    private OrderResponseDTO toDto(Order order, boolean includeContact) {
+        List<OrderResponseDTO.Item> items = order.getItems().stream()
+                .map(item -> new OrderResponseDTO.Item(
+                        item.getProduct() != null ? item.getProduct().getId() : null,
+                        item.getName(),
+                        item.getQuantity(),
+                        item.getUnitPrice(),
+                        item.getSubtotal(),
+                        item.getCustomMix() == null
+                                ? List.of()
+                                : item.getCustomMix().getComponents().stream()
+                                        .map(c -> new OrderResponseDTO.Component(
+                                                c.getProduct().getId(),
+                                                c.getProduct().getName(),
+                                                c.getGrams()))
+                                        .toList()))
+                .toList();
+
+        List<OrderResponseDTO.StatusChange> history = order.getStatusHistory().stream()
+                .map(h -> new OrderResponseDTO.StatusChange(h.getStatus(), h.getNote(), h.getChangedAt()))
+                .toList();
+
+        List<OrderStatus> next = includeContact
+                ? order.getStatus().nextStatuses(order.getShippingMethod()).stream().sorted().toList()
+                : List.of();
+
+        return new OrderResponseDTO(
+                order.getId(),
+                order.getCode(),
+                order.getStatus(),
+                next,
+                order.getCustomerName(),
+                includeContact ? order.getCustomerPhone() : null,
+                includeContact ? order.getCustomerEmail() : null,
+                includeContact ? order.getShippingAddress() : null,
+                order.getShippingCity(),
+                includeContact ? order.getNotes() : null,
+                order.getShippingMethod(),
+                order.getShippingCost(),
+                order.getPaymentMethod(),
+                order.getPaid(),
+                includeContact ? order.getPaymentReference() : null,
+                order.getSubtotal(),
+                order.getTotal(),
+                order.getCreatedAt(),
+                order.getUpdatedAt(),
+                items,
+                history);
+    }
+}

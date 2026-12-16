@@ -8,5 +8,28 @@ JWT_SECRET=generar-con-openssl-rand-base64-48
 ADMIN_EMAIL=admin@ejemplo.com
 ADMIN_PASSWORD=cambiar
 
+# Mercado Pago: Access Token de la cuenta (Tus integraciones → Credenciales).
+# Para probar usá el de prueba; en producción, el de producción.
+MERCADOPAGO_ACCESS_TOKEN=
+
+# Aviso de pedido nuevo por WhatsApp (Meta Cloud API). Vacío = sin aviso.
+# Token permanente de un usuario del sistema, id del número emisor (WhatsApp → Configuración de la API),
+# números que reciben el aviso (con código de país, sin "+", separados por coma) y plantilla aprobada.
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_ADMIN_NUMBERS=
+WHATSAPP_TEMPLATE=nuevo_pedido
+WHATSAPP_TEMPLATE_LANGUAGE=es
+
+# Email de confirmación al cliente (SMTP). Vacío = sin email. Ver docs/email-confirmacion-pedido.md.
+# Gmail: MAIL_HOST=smtp.gmail.com, MAIL_PORT=587, MAIL_USERNAME=la cuenta,
+# MAIL_PASSWORD=una contraseña de aplicación (no la contraseña de la cuenta).
+MAIL_HOST=
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM=Natural Chill <pedidos@ejemplo.com>
+MAIL_REPLY_TO=
+
 # Logs de desarrollo (opcional)
 spring.jpa.show-sql=true

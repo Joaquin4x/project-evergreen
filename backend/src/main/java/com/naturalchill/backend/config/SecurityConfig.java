@@ -79,6 +79,18 @@ public class SecurityConfig {
                                                                 "/api/auth/register")
                                                 .permitAll()
 
+                                                // Pedidos: el checkout y el seguimiento por código son públicos
+                                                .requestMatchers(HttpMethod.POST, "/api/orders")
+                                                .permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/orders/track/**")
+                                                .permitAll()
+                                                // Mercado Pago: link de pago y verificación por código, y avisos de MP
+                                                .requestMatchers(HttpMethod.POST,
+                                                                "/api/orders/track/*/mercadopago",
+                                                                "/api/orders/track/*/mercadopago/confirm",
+                                                                "/api/payments/mercadopago/webhook")
+                                                .permitAll()
+
                                                 // Datos internos del negocio: solo admin
                                                 .requestMatchers(HttpMethod.GET, "/api/products/low-stock")
                                                 .hasRole("ADMIN")
@@ -95,6 +107,7 @@ public class SecurityConfig {
                                                                 "/api/categories/**",
                                                                 "/api/mixes/**",
                                                                 "/api/dashboard/**",
+                                                                "/api/orders/**",
                                                                 "/api/users/**")
                                                 .hasRole("ADMIN")
 

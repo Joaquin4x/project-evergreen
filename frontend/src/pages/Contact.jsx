@@ -1,7 +1,8 @@
-import { Mail, MessageCircle, Clock } from "lucide-react";
+import { Mail, Clock } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
+import ContactForm from "../components/contact/ContactForm";
 
 function Contact() {
   return (
@@ -17,7 +18,6 @@ function Contact() {
               <h1 className="mt-4 text-5xl font-bold md:text-6xl">
                 Contacto
               </h1>
-              <br />
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#B8B3A7]">
                 Estamos para ayudarte. Escribinos por WhatsApp para una respuesta
                 inmediata o completá el formulario y te respondemos a la brevedad.
@@ -63,7 +63,7 @@ function Contact() {
                   pedidos, envíos o lo que necesités.
                 </p>
 
-                <p className="mt-6 text-[#9EAD82]">+598 095 826 290</p>
+                <p className="mt-6 text-[#9EAD82]">+598 95 826 290</p>
 
                 <Button
                   href="https://wa.me/59895826290"
@@ -120,74 +120,11 @@ function Contact() {
               </div>
             </div>
 
-            <form className="rounded-3xl border border-[#C7A15A]/20 bg-[#182018] p-8">
-              <span className="text-xs uppercase tracking-[0.45em] text-[#C7A15A]">
-                Formulario de contacto
-              </span>
-
-              <p className="mt-4 text-[#B8B3A7]">
-                Completá tus datos y te respondemos en menos de 2 horas en
-                horario de atención.
-              </p>
-
-              <div className="mt-8 grid gap-5 md:grid-cols-2">
-                <Input label="Nombre *" />
-                <Input label="Email *" />
-                <Input label="Teléfono *" className="md:col-span-2" />
-                <Textarea label="Mensaje" className="md:col-span-2" />
-                <Select className="md:col-span-2" />
-              </div>
-
-              <button
-                type="button"
-                className="mt-8 rounded-full border border-[#C7A15A] px-10 py-3 font-bold uppercase tracking-wider text-[#C7A15A] transition hover:bg-[#C7A15A] hover:text-[#101511]"
-              >
-                Enviar mensaje
-              </button>
-            </form>
+            <ContactForm />
           </div>
         </Container>
       </section>
     </main>
-  );
-}
-
-function Input({ label, className = "" }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="text-xs uppercase tracking-widest text-[#9EAD82]">
-        {label}
-      </span>
-      <input className="mt-2 w-full border border-[#C7A15A]/40 bg-transparent px-4 py-3 outline-none focus:border-[#C7A15A]" />
-    </label>
-  );
-}
-
-function Textarea({ label, className = "" }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="text-xs uppercase tracking-widest text-[#9EAD82]">
-        {label}
-      </span>
-      <textarea className="mt-2 h-36 w-full resize-none border border-[#C7A15A]/40 bg-transparent px-4 py-3 outline-none focus:border-[#C7A15A]" />
-    </label>
-  );
-}
-
-function Select({ className = "" }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="text-xs uppercase tracking-widest text-[#9EAD82]">
-        Motivo
-      </span>
-      <select className="mt-2 w-full border border-[#C7A15A]/40 bg-transparent px-4 py-3 outline-none focus:border-[#C7A15A]">
-        <option>Elegí una opción</option>
-        <option>Consulta sobre productos</option>
-        <option>Consulta sobre envío</option>
-        <option>Pedido realizado</option>
-        <option>Otro</option>
-      </select>
-    </label>
   );
 }
 

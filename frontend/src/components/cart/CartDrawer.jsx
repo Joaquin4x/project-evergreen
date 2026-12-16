@@ -1,6 +1,8 @@
-import { X, Trash2 } from "lucide-react";
-import { useCart } from "../../pages/CartContext";
+import { Nut, X, Trash2 } from "lucide-react";
+import { useCart } from "../../pages/useCart";
 import { Link } from "react-router-dom";
+import useEscapeKey from "../../hooks/useEscapeKey";
+import { FREE_SHIPPING_FROM } from "../../services/orderService";
 
 const images = import.meta.glob(
   "../../assets/*",
@@ -37,6 +39,8 @@ function CartDrawer() {
     decreaseQuantity,
     removeFromCart,
   } = useCart();
+
+  useEscapeKey(isCartOpen, closeCart);
 
   return (
     <>
@@ -110,8 +114,8 @@ function CartDrawer() {
                             className="h-20 w-20 rounded-xl object-cover"
                           />
                         ) : (
-                          <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-[#222B22] text-xs text-gray-500">
-                            Sin imagen
+                          <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-[#222B22] text-[#C7A15A]">
+                            <Nut size={28} aria-hidden="true" />
                           </div>
                         )}
 
@@ -127,8 +131,16 @@ function CartDrawer() {
                             ${item.price} c/u
                           </p>
 
+                          {item.components?.length > 0 && (
+                            <p className="mt-1 text-xs text-[#777F72]">
+                              {item.components
+                                .map((c) => `${c.name} ${c.grams} g`)
+                                .join(" · ")}
+                            </p>
+                          )}
+
                           <p className="mt-2 font-semibold text-[#C7A15A]">
-                            ${(item.price * item.quantity).toFixed(2)}
+                            ${item.price * item.quantity}
                           </p>
 
                         </div>
@@ -158,7 +170,9 @@ function CartDrawer() {
                             onClick={() =>
                               increaseQuantity(item.cartItemId)
                             }
-                            disabled={item.quantity >= item.stock}
+                            disabled={
+                              item.stock != null && item.quantity >= item.stock
+                            }
                             className="px-3 py-1 text-[#B8B3A7] transition hover:text-[#C7A15A] disabled:cursor-not-allowed disabled:opacity-30"
                           >
                             +
@@ -180,9 +194,11 @@ function CartDrawer() {
 
                       {/* STOCK */}
 
-                      <p className="mt-3 text-xs text-[#777F72]">
-                        Stock disponible: {item.stock}
-                      </p>
+                      {item.stock != null && (
+                        <p className="mt-3 text-xs text-[#777F72]">
+                          Stock disponible: {item.stock}
+                        </p>
+                      )}
 
                     </div>
                   );
@@ -197,6 +213,32 @@ function CartDrawer() {
 
           <div className="border-t border-[#C7A15A]/10 p-6">
 
+            <div className="mb-5">
+              <p className="text-sm text-[#B8B3A7]">
+                {totalPrice >= FREE_SHIPPING_FROM ? (
+                  <span className="font-semibold text-[#9EAD82]">¡Tenés envío gratis!</span>
+                ) : (
+                  <>
+                    Te faltan <span className="font-semibold text-[#F3EFE6]">${FREE_SHIPPING_FROM - totalPrice}</span>{" "}
+                    para el envío gratis.
+                  </>
+                )}
+              </p>
+              <div
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#C7A15A]/15"
+                role="progressbar"
+                aria-label="Progreso hacia el envío gratis"
+                aria-valuemin={0}
+                aria-valuemax={FREE_SHIPPING_FROM}
+                aria-valuenow={Math.min(totalPrice, FREE_SHIPPING_FROM)}
+              >
+                <div
+                  className="h-full rounded-full bg-[#C7A15A] transition-all"
+                  style={{ width: `${Math.min(100, (totalPrice / FREE_SHIPPING_FROM) * 100)}%` }}
+                />
+              </div>
+            </div>
+
             <div className="mb-5 flex items-center justify-between">
 
               <span className="text-[#B8B3A7]">
@@ -204,7 +246,7 @@ function CartDrawer() {
               </span>
 
               <span className="text-2xl font-bold">
-                ${totalPrice.toFixed(2)}
+                ${totalPrice}
               </span>
 
             </div>

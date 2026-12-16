@@ -7,11 +7,16 @@ import About from "../pages/About";
 import Contact from "../pages/Contact";
 import OrderStatus from "../pages/OrderStatus";
 import Checkout from "../pages/Checkout";
+import MixBuilder from "../pages/MixBuilder";
 import AdminLayout from "../components/admin/AdminLayout";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import CategoriesAdmin from "../pages/admin/CategoriesAdmin";
+import AdminOrders from "../pages/admin/AdminOrders";
+import AdminProducts from "../pages/admin/AdminProducts";
 import AdminLogin from "../pages/admin/AdminLogin";
 import RequireAdmin from "../components/admin/RequireAdmin";
+import AdminNotFound from "../pages/admin/AdminNotFound";
+import NotFound from "../pages/NotFound";
 
 function AppRoutes() {
   return (
@@ -21,8 +26,10 @@ function AppRoutes() {
       <Route path="/producto/:id" element={<ProductDetail />} />
       <Route path="/nosotros" element={<About />} />
       <Route path="/contacto" element={<Contact />} />
+      <Route path="/armar-mix" element={<MixBuilder />} />
       <Route path="/checkout" element={<Checkout />} />
-      <Route path="/pedido-confirmado" element={<OrderStatus />} />
+      <Route path="/pedido" element={<OrderStatus />} />
+      <Route path="/pedido/:code" element={<OrderStatus />} />
       <Route path="/admin/login" element={<AdminLogin />} />
 
       <Route
@@ -34,8 +41,13 @@ function AppRoutes() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="pedidos" element={<AdminOrders />} />
+        <Route path="productos" element={<AdminProducts />} />
         <Route path="categories" element={<CategoriesAdmin />} />
+        <Route path="*" element={<AdminNotFound />} />
       </Route>
+
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

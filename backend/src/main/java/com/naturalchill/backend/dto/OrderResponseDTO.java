@@ -1,0 +1,53 @@
+package com.naturalchill.backend.dto;
+
+import com.naturalchill.backend.entity.OrderStatus;
+import com.naturalchill.backend.entity.PaymentMethod;
+import com.naturalchill.backend.entity.ShippingMethod;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * Pedido tal como lo ve el admin. En el seguimiento público
+ * se omiten los datos de contacto (teléfono, email, dirección).
+ */
+public record OrderResponseDTO(
+        Long id,
+        String code,
+        OrderStatus status,
+        List<OrderStatus> nextStatuses,
+        String customerName,
+        String customerPhone,
+        String customerEmail,
+        String shippingAddress,
+        String shippingCity,
+        String notes,
+        ShippingMethod shippingMethod,
+        BigDecimal shippingCost,
+        PaymentMethod paymentMethod,
+        Boolean paid,
+        /** Número del pago en Mercado Pago (solo para el admin). */
+        String paymentReference,
+        BigDecimal subtotal,
+        BigDecimal total,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt,
+        List<Item> items,
+        List<StatusChange> statusHistory) {
+
+    public record Item(
+            Long productId,
+            String name,
+            Integer quantity,
+            BigDecimal unitPrice,
+            BigDecimal subtotal,
+            List<Component> components) {
+    }
+
+    public record Component(Long productId, String name, Integer grams) {
+    }
+
+    public record StatusChange(OrderStatus status, String note, LocalDateTime changedAt) {
+    }
+}
