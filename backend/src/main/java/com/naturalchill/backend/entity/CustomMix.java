@@ -35,6 +35,7 @@ public class CustomMix {
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "customMix", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     @Builder.Default
     private List<CustomMixComponent> components = new ArrayList<>();
 

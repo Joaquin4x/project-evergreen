@@ -55,7 +55,7 @@ public class Product {
 
     /** Se muestra en "Elegidos por nuestros clientes" de la home. */
     @Builder.Default
-    @Column(nullable = false, columnDefinition = "bit default 0")
+    @Column(nullable = false)
     private Boolean featured = false;
 
     @NotNull(message = "El precio es obligatorio")
@@ -75,12 +75,12 @@ public class Product {
 
     /** El cliente elige si lo quiere con sal o sin sal (mismo precio y mismo stock). */
     @Builder.Default
-    @Column(name = "salt_choice", nullable = false, columnDefinition = "bit default 0")
+    @Column(name = "salt_choice", nullable = false)
     private Boolean saltChoice = false;
 
     /** Se puede usar como ingrediente en "Armá tu mix" (solo productos a granel que no son un mix). */
     @Builder.Default
-    @Column(name = "mix_ingredient", nullable = false, columnDefinition = "bit default 0")
+    @Column(name = "mix_ingredient", nullable = false)
     private Boolean mixIngredient = false;
 
     @ManyToOne(fetch = FetchType.LAZY)

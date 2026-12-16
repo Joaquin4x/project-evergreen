@@ -1,5 +1,6 @@
 package com.naturalchill.backend.service;
 
+import org.springframework.data.domain.Sort;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -28,7 +29,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public List<CategoryDTO> findAll() {
 
-        return repository.findAll()
+        return repository.findAll(Sort.by("id"))
                 .stream()
                 .map(mapper::toDTO)
                 .toList();
