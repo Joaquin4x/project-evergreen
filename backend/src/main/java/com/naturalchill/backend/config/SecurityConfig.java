@@ -76,7 +76,9 @@ public class SecurityConfig {
                                                 // Autenticación pública
                                                 .requestMatchers(HttpMethod.POST,
                                                                 "/api/auth/login",
-                                                                "/api/auth/register")
+                                                                "/api/auth/register",
+                                                                "/api/auth/forgot-password",
+                                                                "/api/auth/reset-password")
                                                 .permitAll()
 
                                                 // Pedidos: el checkout y el seguimiento por código son públicos
