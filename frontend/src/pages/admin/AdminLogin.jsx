@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { LogIn } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { apiErrorMessage } from "../../services/orderService";
 
 function AdminLogin() {
   const { login, isAdmin, loading } = useAuth();
@@ -34,7 +35,7 @@ function AdminLogin() {
       setError(
         err.response?.status === 401
           ? "Email o contraseña incorrectos."
-          : "No se pudo conectar con el servidor. Probá de nuevo.",
+          : apiErrorMessage(err, "No se pudo conectar con el servidor. Probá de nuevo."),
       );
     } finally {
       setSubmitting(false);
