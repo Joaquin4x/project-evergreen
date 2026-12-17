@@ -1,3 +1,4 @@
+import { MIX_ROLES } from "../../utils/mixRules";
 import { useMemo, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { availableImages, getImageUrl } from "../../utils/imageUrl";
@@ -35,6 +36,7 @@ function toForm(product) {
       price: String(pack.price),
     })),
     mixIngredient: Boolean(product?.mixIngredient),
+    mixRole: product?.mixRole ?? "BASE",
     saltChoice: Boolean(product?.saltChoice),
     stockUnit: product?.stockUnit ?? "UNITS",
     productType: product?.productType ?? "NORMAL",
@@ -127,6 +129,7 @@ export default function ProductForm({ product, categories, saving, serverError, 
             .sort((a, b) => a.grams - b.grams)
         : [],
       mixIngredient: isGrams && form.productType !== "MIX" && form.mixIngredient,
+      mixRole: form.mixRole,
       saltChoice: form.saltChoice,
       stockUnit: form.stockUnit,
       productType: form.productType,
@@ -418,6 +421,27 @@ export default function ProductForm({ product, categories, saving, serverError, 
             </span>
           </span>
         </label>
+      )}
+
+      {isGrams && form.productType !== "MIX" && form.mixIngredient && (
+        <Field
+          label='Tipo en "Armá tu mix"'
+          htmlFor="product-mix-role"
+          hint={MIX_ROLES[form.mixRole].hint}
+        >
+          <select
+            id="product-mix-role"
+            className={inputClass}
+            value={form.mixRole}
+            onChange={(e) => set("mixRole", e.target.value)}
+          >
+            {Object.entries(MIX_ROLES).map(([value, role]) => (
+              <option key={value} value={value}>
+                {role.label}
+              </option>
+            ))}
+          </select>
+        </Field>
       )}
 
       {/* Imagen */}

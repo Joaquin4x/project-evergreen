@@ -14,6 +14,7 @@ import com.naturalchill.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,7 @@ public class SavedMixService {
                 .findAllById(request.getComponents().stream().map(MixComponentRequest::getProductId).toList())
                 .stream().collect(Collectors.toMap(Product::getId, Function.identity()));
 
+        List<MixRules.Part> parts = new ArrayList<>();
         Set<Long> seen = new HashSet<>();
         int totalGrams = 0;
         SavedMix mix = SavedMix.builder().user(user).name(request.getName().trim()).build();
@@ -70,12 +72,14 @@ public class SavedMixService {
                 throw new IllegalArgumentException("Uno de los ingredientes ya no está disponible para mixes.");
             }
             totalGrams += component.getGrams();
+            parts.add(new MixRules.Part(product, component.getGrams()));
             mix.getItems().add(new SavedMixItem(product.getId(), component.getGrams()));
         }
         if (totalGrams > OrderService.MAX_MIX_GRAMS) {
             throw new IllegalArgumentException(
                     "Un mix puede pesar como máximo " + OrderService.MAX_MIX_GRAMS + " g.");
         }
+        MixRules.validate(parts);
 
         return toDto(savedMixRepository.save(mix));
     }

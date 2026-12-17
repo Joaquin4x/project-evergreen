@@ -346,6 +346,7 @@ public class OrderService {
         int totalGrams = 0;
         BigDecimal totalPrice = BigDecimal.ZERO;
         CustomMix mix = CustomMix.builder().user(user).build();
+        List<MixRules.Part> parts = new ArrayList<>();
 
         for (MixComponentRequest request : components) {
             if (!seen.add(request.getProductId())) {
@@ -363,6 +364,7 @@ public class OrderService {
             }
 
             totalGrams += request.getGrams();
+            parts.add(new MixRules.Part(product, request.getGrams()));
             // El precio del producto es por cada 100 g.
             totalPrice = totalPrice.add(product.getPrice()
                     .multiply(BigDecimal.valueOf(request.getGrams()))
@@ -379,6 +381,7 @@ public class OrderService {
                     "Una mezcla puede pesar como máximo " + MAX_MIX_GRAMS
                             + " g. Peso recibido: " + totalGrams + " g.");
         }
+        MixRules.validate(parts);
 
         mix.setTotalGrams(totalGrams);
         mix.setTotalPrice(totalPrice);

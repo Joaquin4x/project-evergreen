@@ -30,6 +30,7 @@ import {
   randomMix,
   resolveRecipe,
 } from "../utils/mixRecipes";
+import { MIX_ROLES, gramsByRole, mixProblem, mixRole, roleLimit } from "../utils/mixRules";
 
 function money(value) {
   const number = Number(value);
@@ -193,7 +194,10 @@ function IngredientCard({ product, grams, max, color, onChange }) {
             <p className="mt-1 text-xs text-amber-300">Quedan {product.stock} g</p>
           )}
           {!selected && max > 0 && (
-            <p className="mt-1 text-xs text-[#777F72]">Tocá la foto para agregar 100 g</p>
+            <p className="mt-1 text-xs text-[#777F72]">Tocá la foto para agregar {Math.min(100, max)} g</p>
+          )}
+          {!selected && max === 0 && mixRole(product) !== "BASE" && product.stock >= STEP_GRAMS && (
+            <p className="mt-1 text-xs text-[#777F72]">Por ahora no entra: revisá los topes de esta sección</p>
           )}
         </div>
       </div>
@@ -333,6 +337,11 @@ function MixBuilder() {
   );
 
   const totalGrams = chosen.reduce((sum, { grams }) => sum + grams, 0);
+  const roleTotals = gramsByRole(chosen);
+  const problem = mixProblem(roleTotals);
+  const sections = Object.keys(MIX_ROLES)
+    .map((role) => ({ role, products: ingredients.filter((p) => mixRole(p) === role) }))
+    .filter((section) => section.products.length > 0);
   const remaining = MAX_MIX_GRAMS - totalGrams;
   const totalPrice =
     Math.round(
@@ -346,7 +355,7 @@ function MixBuilder() {
   function maxGramsFor(product) {
     const current = gramsOf(product);
     const byStock = Math.floor(product.stock / STEP_GRAMS) * STEP_GRAMS;
-    return Math.min(byStock, current + remaining);
+    return Math.max(0, Math.min(byStock, current + remaining, roleLimit(product, current, roleTotals)));
   }
 
   function setGrams(product, grams) {
@@ -405,7 +414,7 @@ function MixBuilder() {
 
   async function handleSaveMix(e) {
     e.preventDefault();
-    if (chosen.length === 0 || !mixName.trim()) return;
+    if (chosen.length === 0 || problem || !mixName.trim()) return;
     setSaving(true);
     setSaveMessage(null);
     try {
@@ -425,7 +434,7 @@ function MixBuilder() {
   }
 
   function surpriseMe() {
-    setSelection(randomMix(ingredients));
+    setSelection(randomMix(ingredients.filter((p) => mixRole(p) === "BASE")));
     setActiveRecipe("random");
   }
 
@@ -435,7 +444,7 @@ function MixBuilder() {
   }
 
   function handleAddToCart() {
-    if (chosen.length === 0) return;
+    if (chosen.length === 0 || problem) return;
 
     addMixToCart(
       chosen.map(({ product, grams }) => ({
@@ -558,18 +567,30 @@ function MixBuilder() {
               <p className="text-[#B8B3A7]">No hay ingredientes disponibles en este momento.</p>
             )}
 
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {ingredients.map((product) => (
-                <IngredientCard
-                  key={product.id}
-                  product={product}
-                  grams={gramsOf(product)}
-                  max={maxGramsFor(product)}
-                  color={colors[product.id]}
-                  onChange={(grams) => setGrams(product, grams)}
-                />
+            <div className="space-y-10">
+              {sections.map(({ role, products }) => (
+                <div key={role}>
+                  {sections.length > 1 && (
+                    <div className="mb-4 text-left">
+                      <h2 className="text-xl font-bold">{MIX_ROLES[role].title}</h2>
+                      <p className="mt-1 text-sm text-[#B8B3A7]">{MIX_ROLES[role].hint}</p>
+                    </div>
+                  )}
+                  <ul className="grid gap-4 sm:grid-cols-2">
+                    {products.map((product) => (
+                      <IngredientCard
+                        key={product.id}
+                        product={product}
+                        grams={gramsOf(product)}
+                        max={maxGramsFor(product)}
+                        color={colors[product.id]}
+                        onChange={(grams) => setGrams(product, grams)}
+                      />
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </section>
 
           <aside className="self-start rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-8 lg:sticky lg:top-28">
@@ -625,6 +646,12 @@ function MixBuilder() {
               </ul>
             )}
 
+            {problem && (
+              <p role="alert" className="mt-6 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-300">
+                {problem}
+              </p>
+            )}
+
             <div className="mt-6 flex justify-between border-t border-[#C7A15A]/10 pt-5 text-2xl font-bold">
               <span>Total</span>
               <span className="tabular-nums">{money(totalPrice)}</span>
@@ -633,7 +660,7 @@ function MixBuilder() {
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={chosen.length === 0}
+              disabled={chosen.length === 0 || Boolean(problem)}
               className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-4 font-bold text-[#101511] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 ${
                 justAdded ? "bg-emerald-400" : "bg-[#C7A15A]"
               }`}
@@ -662,7 +689,7 @@ function MixBuilder() {
                   />
                   <button
                     type="submit"
-                    disabled={saving || chosen.length === 0 || !mixName.trim()}
+                    disabled={saving || chosen.length === 0 || Boolean(problem) || !mixName.trim()}
                     className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#C7A15A] px-3 py-2 text-sm font-semibold text-[#C7A15A] transition hover:bg-[#C7A15A] hover:text-[#101511] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Bookmark size={15} />
@@ -713,7 +740,7 @@ function MixBuilder() {
           <button
             type="button"
             onClick={handleAddToCart}
-            disabled={chosen.length === 0}
+            disabled={chosen.length === 0 || Boolean(problem)}
             aria-label={addButtonLabel}
             className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold text-[#101511] transition disabled:cursor-not-allowed disabled:opacity-50 ${
               justAdded ? "bg-emerald-400" : "bg-[#C7A15A]"
