@@ -10,6 +10,8 @@ import Checkout from "../pages/Checkout";
 import MixBuilder from "../pages/MixBuilder";
 import Login from "../pages/Login";
 import Account from "../pages/Account";
+import ForgotPassword from "../pages/ForgotPassword";
+import ResetPassword from "../pages/ResetPassword";
 import AdminLayout from "../components/admin/AdminLayout";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import CategoriesAdmin from "../pages/admin/CategoriesAdmin";
@@ -34,6 +36,8 @@ function AppRoutes() {
       <Route path="/pedido/:code" element={<OrderStatus />} />
       <Route path="/ingresar" element={<Login />} />
       <Route path="/mi-cuenta" element={<Account />} />
+      <Route path="/recuperar" element={<ForgotPassword />} />
+      <Route path="/restablecer" element={<ResetPassword />} />
       <Route path="/admin/login" element={<AdminLogin />} />
 
       <Route
