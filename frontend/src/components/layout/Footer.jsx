@@ -11,6 +11,7 @@ const INFO_LINKS = [
   { label: "Nosotros", to: "/nosotros" },
   { label: "Contacto", to: "/contacto" },
   { label: "Seguí tu pedido", to: "/pedido" },
+  { label: "Términos y políticas", to: "/terminos" },
 ];
 
 function Footer() {

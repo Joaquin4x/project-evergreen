@@ -529,6 +529,13 @@ function Checkout() {
                   ? "Realizar pedido y pagar con Mercado Pago"
                   : "Realizar pedido"}
             </button>
+            <p className="mt-3 text-center text-xs text-[#B8B3A7]">
+              Al realizar el pedido aceptás los{" "}
+              <Link to="/terminos" target="_blank" className="text-[#C7A15A] hover:underline">
+                términos y políticas
+              </Link>
+              .
+            </p>
           </aside>
         </div>
       </Container>
