@@ -8,6 +8,8 @@ import Contact from "../pages/Contact";
 import OrderStatus from "../pages/OrderStatus";
 import Checkout from "../pages/Checkout";
 import MixBuilder from "../pages/MixBuilder";
+import Login from "../pages/Login";
+import Account from "../pages/Account";
 import AdminLayout from "../components/admin/AdminLayout";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import CategoriesAdmin from "../pages/admin/CategoriesAdmin";
@@ -30,6 +32,8 @@ function AppRoutes() {
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/pedido" element={<OrderStatus />} />
       <Route path="/pedido/:code" element={<OrderStatus />} />
+      <Route path="/ingresar" element={<Login />} />
+      <Route path="/mi-cuenta" element={<Account />} />
       <Route path="/admin/login" element={<AdminLogin />} />
 
       <Route

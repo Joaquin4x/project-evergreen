@@ -230,6 +230,15 @@ public class OrderService {
         return toDto(getOrder(id), true);
     }
 
+    /** Pedidos hechos con la sesión iniciada, con la misma vista que el seguimiento público. Los de invitado no se asocian aunque usen el mismo email (no está verificado). */
+    @Transactional(readOnly = true)
+    public List<OrderResponseDTO> findByUser(String email) {
+        return userRepository.findByEmailIgnoreCase(email)
+                .map(user -> orderRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).stream()
+                        .map(o -> toDto(o, false)).toList())
+                .orElse(List.of());
+    }
+
     /** Seguimiento público por código: sin datos de contacto. */
     @Transactional(readOnly = true)
     public OrderResponseDTO track(String code) {
