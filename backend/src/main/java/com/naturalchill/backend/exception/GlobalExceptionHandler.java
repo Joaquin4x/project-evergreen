@@ -63,6 +63,11 @@ public class GlobalExceptionHandler {
                 return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
         }
 
+        @ExceptionHandler(TooManyRequestsException.class)
+        public ResponseEntity<ApiError> handleTooManyRequests(TooManyRequestsException ex) {
+                return build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        }
+
         @ExceptionHandler(OrderNotFoundException.class)
         public ResponseEntity<ApiError> handleOrderNotFound(
                         OrderNotFoundException ex) {
