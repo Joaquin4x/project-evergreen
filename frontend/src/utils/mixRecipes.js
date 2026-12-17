@@ -28,6 +28,13 @@ const COLOR_RULES = [
   ["mani", "#B98545"],
   ["pistacho", "#97AE55"],
   ["avena", "#E9DAB4"],
+  ["zapallo", "#7E9B3E"],
+  ["girasol", "#C9C2AE"],
+  ["chia", "#5E5B55"],
+  ["lino", "#9A5F2C"],
+  ["sesamo", "#EFE0B8"],
+  ["banana", "#E8C66A"],
+  ["coco", "#F2EBDD"],
 ];
 
 const FALLBACK_COLORS = ["#C7A15A", "#8C6E3F", "#B5764A", "#A3B86C", "#D9C08A"];
@@ -52,6 +59,13 @@ const ICON_RULES = [
   ["pasas", { type: "emoji", char: "🍇" }],
   ["mani", { type: "emoji", char: "🥜" }],
   ["avena", { type: "emoji", char: "🌾" }],
+  ["zapallo", { type: "svg", kind: "pumpkin-seed" }],
+  ["girasol", { type: "svg", kind: "sunflower-seed" }],
+  ["chia", { type: "svg", kind: "chia" }],
+  ["lino", { type: "svg", kind: "flax" }],
+  ["sesamo", { type: "svg", kind: "sesame" }],
+  ["banana", { type: "svg", kind: "banana-chip" }],
+  ["coco", { type: "emoji", char: "🥥" }],
 ];
 
 const DEFAULT_ICON = { type: "emoji", char: "🌰" };
