@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Bookmark, Package, UserRound } from "lucide-react";
 import Container from "../components/layout/Container";
 import { useAuth } from "../context/AuthContext";
 import { apiErrorMessage } from "../services/orderService";
@@ -52,14 +53,24 @@ function Login() {
   }
 
   return (
-    <main className="min-h-screen bg-[#101511] pt-28 pb-20 text-[#F3EFE6]">
+    <main className="min-h-screen bg-[#101511] pt-28 pb-20 text-left text-[#F3EFE6]">
       <Container>
         <div className="mx-auto max-w-md">
-          <span className="text-xs uppercase tracking-[0.35em] text-[#C7A15A]">Tu cuenta</span>
-          <h1 className="mt-3 text-4xl font-bold">{isRegister ? "Crear cuenta" : "Ingresar"}</h1>
-          <p className="mt-3 text-[#B8B3A7]">
-            Guardá tus mixes favoritos y seguí tus pedidos. Comprar sin cuenta sigue siendo posible.
-          </p>
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#C7A15A]/10 text-[#C7A15A]">
+            <UserRound size={26} />
+          </span>
+          <p className="mt-6 text-xs uppercase tracking-[0.35em] text-[#C7A15A]">Tu cuenta</p>
+          <h1 className="mt-2 text-4xl font-bold">{isRegister ? "Crear cuenta" : "Hola de nuevo"}</h1>
+          <ul className="mt-4 space-y-2 text-sm text-[#B8B3A7]">
+            <li className="flex items-center gap-2">
+              <Bookmark size={15} className="shrink-0 text-[#C7A15A]" />
+              Guardá tus mixes favoritos y volvé a pedirlos en un toque.
+            </li>
+            <li className="flex items-center gap-2">
+              <Package size={15} className="shrink-0 text-[#C7A15A]" />
+              Seguí tus pedidos desde un solo lugar.
+            </li>
+          </ul>
 
           <div className="mt-8 grid grid-cols-2 rounded-full border border-[#C7A15A]/20 p-1" role="tablist">
             {[
@@ -86,7 +97,7 @@ function Login() {
 
           <form
             onSubmit={handleSubmit}
-            className="mt-6 space-y-4 rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-8"
+            className="mt-4 space-y-4 rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-6 shadow-xl shadow-black/20 sm:p-8"
           >
             {isRegister && (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -134,6 +145,10 @@ function Login() {
               {submitting ? "Un momento…" : isRegister ? "Crear cuenta" : "Ingresar"}
             </button>
           </form>
+
+          <p className="mt-5 text-center text-sm text-[#777F72]">
+            ¿Preferís no crear cuenta? Podés comprar igual como invitado.
+          </p>
         </div>
       </Container>
     </main>
