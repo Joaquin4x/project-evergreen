@@ -698,7 +698,11 @@ function MixBuilder() {
                 </form>
               ) : (
                 <p className="text-center text-sm text-[#B8B3A7]">
-                  <Link to="/ingresar" state={{ from: "/armar-mix" }} className="font-semibold text-[#C7A15A] hover:underline">
+                  <Link
+                    to="/ingresar"
+                    // Lleva el mix armado para recuperarlo al volver de ingresar.
+                    state={{ from: "/armar-mix", fromState: selection.length ? { savedMix: { id: "draft", components: selection } } : null }}
+                    className="font-semibold text-[#C7A15A] hover:underline">
                     Ingresá o creá una cuenta
                   </Link>{" "}
                   para guardar tus mixes.
