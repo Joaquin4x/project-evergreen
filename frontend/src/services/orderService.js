@@ -6,9 +6,18 @@ export const ORDER_STATUS = {
   PREPARING: { label: "En preparación", description: "Estamos preparando tus productos." },
   READY: { label: "Listo para entregar", description: "Tu pedido está listo, esperando retiro o envío." },
   IN_TRANSIT: { label: "En camino", description: "Tu pedido salió hacia tu dirección." },
-  DELIVERED: { label: "Entregado", description: "El pedido fue entregado." },
-  COMPLETED: { label: "Finalizado", description: "El pedido quedó cerrado y registrado." },
+  COMPLETED: { label: "Finalizado", description: "Tu pedido fue entregado." },
   CANCELLED: { label: "Cancelado", description: "El pedido fue cancelado." },
+};
+
+/** Colores de cada estado en el panel de admin. */
+export const ORDER_STATUS_STYLES = {
+  CONFIRMED: "bg-sky-400/15 text-sky-300",
+  PREPARING: "bg-amber-400/15 text-amber-300",
+  READY: "bg-violet-400/15 text-violet-300",
+  IN_TRANSIT: "bg-indigo-400/15 text-indigo-300",
+  COMPLETED: "bg-emerald-400/15 text-emerald-300",
+  CANCELLED: "bg-red-400/15 text-red-300",
 };
 
 /** Costo de envío por método; el backend (ShippingMethod) cobra estos mismos valores. */
@@ -41,7 +50,7 @@ export const PAYMENT_LABELS = {
 
 /** Pasos que ve el cliente; el retiro en local no pasa por "En camino". */
 export function lifecycleSteps(shippingMethod) {
-  const steps = ["CONFIRMED", "PREPARING", "READY", "IN_TRANSIT", "DELIVERED", "COMPLETED"];
+  const steps = ["CONFIRMED", "PREPARING", "READY", "IN_TRANSIT", "COMPLETED"];
   return shippingMethod === "PICKUP" ? steps.filter((s) => s !== "IN_TRANSIT") : steps;
 }
 
