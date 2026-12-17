@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, UserRound } from "lucide-react";
 
 import Container from "./Container";
 import Button from "../ui/Button";
 import MobileMenu from "./MobileMenu";
 import { useCart } from "../../pages/useCart";
+import { useAuth } from "../../context/AuthContext";
 
 function Navbar() {
   const { totalItems, openCart } = useCart();
+  const { user } = useAuth();
   const cartButtonRef = useRef(null);
   const previousTotalRef = useRef(totalItems);
   const { pathname } = useLocation();
@@ -80,6 +82,15 @@ function Navbar() {
           </div>
 
           <div className="flex items-center gap-4">
+            <Link
+              to={user ? "/mi-cuenta" : "/ingresar"}
+              aria-label={user ? "Mi cuenta" : "Ingresar o crear cuenta"}
+              title={user ? "Mi cuenta" : "Ingresar"}
+              className="text-[#F3EFE6] transition hover:text-[#C7A15A]"
+            >
+              <UserRound size={22} />
+            </Link>
+
             <button
               ref={cartButtonRef}
               onClick={openCart}

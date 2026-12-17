@@ -4,6 +4,7 @@ import { CreditCard, Landmark, Nut, Truck, Store } from "lucide-react";
 import Container from "../components/layout/Container";
 import Button from "../components/ui/Button";
 import { useCart } from "./useCart";
+import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import {
   SHIPPING_COSTS,
@@ -73,6 +74,7 @@ const shippingOptions = [
 function Checkout() {
   const navigate = useNavigate();
   const { cartItems, totalPrice, clearCart } = useCart();
+  const { user } = useAuth();
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -81,6 +83,17 @@ function Checkout() {
     city: "",
     email: "",
   });
+
+  // Con sesión iniciada se completan nombre y email vacíos, también si la sesión termina de cargar después.
+  const [prefilledFor, setPrefilledFor] = useState(null);
+  if (user && prefilledFor !== user.id) {
+    setPrefilledFor(user.id);
+    setCustomer((current) => ({
+      ...current,
+      name: current.name || `${user.firstName} ${user.lastName}`,
+      email: current.email || user.email,
+    }));
+  }
   const [shipping, setShipping] = useState(shippingOptions[0]);
   const [paymentMethod, setPaymentMethod] = useState("manual");
   const [submitting, setSubmitting] = useState(false);
