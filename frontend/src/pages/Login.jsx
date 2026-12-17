@@ -14,13 +14,14 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from || "/mi-cuenta";
+  const fromState = location.state?.fromState ?? null;
 
   const [mode, setMode] = useState(location.state?.mode === "register" ? "register" : "login");
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  if (!loading && user) return <Navigate to={from} replace />;
+  if (!loading && user) return <Navigate to={from} replace state={fromState} />;
 
   const isRegister = mode === "register";
   const set = (field) => (e) => setForm((current) => ({ ...current, [field]: e.target.value }));
@@ -40,7 +41,7 @@ function Login() {
       } else {
         await login(form.email.trim(), form.password);
       }
-      navigate(from, { replace: true });
+      navigate(from, { replace: true, state: fromState });
     } catch (err) {
       setError(
         !isRegister && err.response?.status === 401
