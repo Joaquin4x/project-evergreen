@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import {
   ORDER_STATUS,
+  ORDER_STATUS_STYLES,
   PAYMENT_LABELS,
   SHIPPING_LABELS,
   apiErrorMessage,
@@ -14,16 +15,6 @@ const FILTERS = [
   { value: "", label: "Todos" },
   ...Object.entries(ORDER_STATUS).map(([value, { label }]) => ({ value, label })),
 ];
-
-const STATUS_STYLES = {
-  CONFIRMED: "bg-sky-400/15 text-sky-300",
-  PREPARING: "bg-amber-400/15 text-amber-300",
-  READY: "bg-violet-400/15 text-violet-300",
-  IN_TRANSIT: "bg-indigo-400/15 text-indigo-300",
-  DELIVERED: "bg-emerald-400/15 text-emerald-300",
-  COMPLETED: "bg-[#C7A15A]/15 text-[#C7A15A]",
-  CANCELLED: "bg-red-400/15 text-red-300",
-};
 
 function money(value) {
   return `$${Number(value).toLocaleString("es-UY")}`;
@@ -39,7 +30,7 @@ function formatDate(value) {
 function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLES[status]}`}
+      className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${ORDER_STATUS_STYLES[status]}`}
     >
       {ORDER_STATUS[status].label}
     </span>
