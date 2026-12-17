@@ -66,15 +66,24 @@ function OrderDetail({ order, onChanged }) {
   }
 
   function changeStatus(status) {
-    if (
-      status === "CANCELLED" &&
-      !window.confirm(
-        `¿Cancelar el pedido ${order.code}? El stock de sus productos se devolverá.`,
-      )
-    ) {
-      return;
+    let refund = false;
+    if (status === "CANCELLED") {
+      if (
+        !window.confirm(
+          `¿Cancelar el pedido ${order.code}? El stock de sus productos se devolverá.`,
+        )
+      ) {
+        return;
+      }
+      // Solo un pago de Mercado Pago se puede devolver desde acá; la transferencia se devuelve a mano.
+      refund =
+        order.paid &&
+        order.paymentMethod === "MERCADO_PAGO" &&
+        window.confirm(
+          `¿Devolver también ${money(order.total)} al cliente por Mercado Pago?\n\nAceptar: devolver el dinero y cancelar.\nCancelar: solo cancelar el pedido (la devolución la hacés vos).`,
+        );
     }
-    run(() => updateOrderStatus(order.id, status, note));
+    run(() => updateOrderStatus(order.id, status, note, refund));
   }
 
   const advance = order.nextStatuses.filter((s) => s !== "CANCELLED");

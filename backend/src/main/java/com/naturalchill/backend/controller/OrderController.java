@@ -51,7 +51,7 @@ public class OrderController {
     public OrderResponseDTO changeStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateOrderStatusRequest request) {
-        return orderService.changeStatus(id, request.getStatus(), request.getNote());
+        return orderService.changeStatus(id, request.getStatus(), request.getNote(), request.isRefund());
     }
 
     @PatchMapping("/{id}/payment")

@@ -15,4 +15,7 @@ public class UpdateOrderStatusRequest {
 
     @Size(max = 500, message = "La nota es demasiado larga")
     private String note;
+
+    /** Al cancelar un pedido pagado con Mercado Pago: devolver el pago. */
+    private boolean refund;
 }
