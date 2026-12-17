@@ -9,6 +9,7 @@ import com.naturalchill.backend.dto.OrderItemRequest;
 import com.naturalchill.backend.dto.OrderResponseDTO;
 import com.naturalchill.backend.entity.*;
 import com.naturalchill.backend.exception.OrderNotFoundException;
+import com.naturalchill.backend.payment.MercadoPagoClient;
 import com.naturalchill.backend.repository.OrderRepository;
 import com.naturalchill.backend.repository.ProductRepository;
 import com.naturalchill.backend.repository.UserRepository;
@@ -45,17 +46,20 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final ApplicationEventPublisher events;
+    private final MercadoPagoClient mercadoPago;
     private final SecureRandom random = new SecureRandom();
 
     public OrderService(
             OrderRepository orderRepository,
             ProductRepository productRepository,
             UserRepository userRepository,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events,
+            MercadoPagoClient mercadoPago) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.events = events;
+        this.mercadoPago = mercadoPago;
     }
 
     // =====================================================
@@ -240,7 +244,7 @@ public class OrderService {
     // =====================================================
 
     @Transactional
-    public OrderResponseDTO changeStatus(Long id, OrderStatus newStatus, String note) {
+    public OrderResponseDTO changeStatus(Long id, OrderStatus newStatus, String note, boolean refund) {
         Order order = getOrder(id);
 
         Set<OrderStatus> allowed = order.getStatus().nextStatuses(order.getShippingMethod());
@@ -250,11 +254,20 @@ public class OrderService {
                             + " a " + newStatus + ".");
         }
 
+        note = trimToNull(note);
         if (newStatus == OrderStatus.CANCELLED) {
+            if (refund) {
+                // Primero la devolución: si Mercado Pago la rechaza, el pedido no se cancela.
+                String refundId = refundMercadoPago(order);
+                String refundNote = "Devolución por Mercado Pago n.º " + refundId;
+                // La columna admite 500 caracteres: se recorta la nota del admin si hace falta.
+                note = note == null ? refundNote
+                        : note.substring(0, Math.min(note.length(), 500 - refundNote.length() - 3)) + " · " + refundNote;
+            }
             restoreStock(order);
         }
 
-        order.recordStatus(newStatus, trimToNull(note));
+        order.recordStatus(newStatus, note);
         return toDto(order, true);
     }
 
@@ -271,6 +284,16 @@ public class OrderService {
     // =====================================================
     // AUXILIARES
     // =====================================================
+
+    private String refundMercadoPago(Order order) {
+        if (order.getPaymentMethod() != PaymentMethod.MERCADO_PAGO
+                || !Boolean.TRUE.equals(order.getPaid())
+                || order.getPaymentReference() == null) {
+            throw new IllegalArgumentException(
+                    "Este pedido no tiene un pago de Mercado Pago para devolver.");
+        }
+        return mercadoPago.refund(order.getPaymentReference(), "refund-" + order.getCode());
+    }
 
     private Order getOrder(Long id) {
         return orderRepository.findById(id)
