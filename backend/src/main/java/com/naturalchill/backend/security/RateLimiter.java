@@ -44,16 +44,9 @@ public class RateLimiter {
         return current.count() <= max;
     }
 
-    /**
-     * IP del cliente. Railway agrega la IP real al final de X-Forwarded-For; los valores
-     * anteriores los puede escribir cualquiera, así que se usa el último.
-     */
+    /** IP del cliente: Railway la manda en X-Real-IP; en local no hay proxy y se usa la conexión. */
     public static String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            String[] parts = forwarded.split(",");
-            return parts[parts.length - 1].trim();
-        }
-        return request.getRemoteAddr();
+        String realIp = request.getHeader("X-Real-IP");
+        return realIp != null && !realIp.isBlank() ? realIp.trim() : request.getRemoteAddr();
     }
 }
