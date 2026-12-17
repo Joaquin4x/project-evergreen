@@ -112,6 +112,37 @@ public class MercadoPagoClient {
         }
     }
 
+    /**
+     * Devuelve el pago completo. La clave de idempotencia hace que reintentar no devuelva dos veces.
+     * Si Mercado Pago lo rechaza (sin saldo, plazo vencido...), lanza la excepción con su motivo.
+     */
+    public String refund(String paymentId, String idempotencyKey) {
+        ensureConfigured();
+        try {
+            Map<?, ?> response = restClient.post()
+                    .uri("/v1/payments/{id}/refunds", paymentId)
+                    .header("X-Idempotency-Key", idempotencyKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of())
+                    .retrieve()
+                    .body(Map.class);
+            if (response == null || response.get("id") == null) {
+                throw new MercadoPagoUnavailableException(UNAVAILABLE);
+            }
+            return String.valueOf(response.get("id"));
+        } catch (RestClientResponseException e) {
+            log.error("Mercado Pago rechazó la devolución del pago {} ({}): {}",
+                    paymentId, e.getStatusCode(), e.getResponseBodyAsString());
+            throw new MercadoPagoUnavailableException(
+                    "Mercado Pago no aceptó la devolución (" + e.getStatusCode().value()
+                            + "). Revisá el saldo de tu cuenta o devolvelo desde Mercado Pago. El pedido no se canceló.", e);
+        } catch (RestClientException e) {
+            log.error("Error al devolver el pago {} en Mercado Pago", paymentId, e);
+            throw new MercadoPagoUnavailableException(
+                    "No pudimos conectar con Mercado Pago para la devolución. El pedido no se canceló; intentá de nuevo.", e);
+        }
+    }
+
     private static Payment toPayment(Map<?, ?> response) {
         Object amount = response.get("transaction_amount");
         return new Payment(
