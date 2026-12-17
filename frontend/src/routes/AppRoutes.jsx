@@ -4,6 +4,7 @@ import Home from "../pages/Home";
 import Catalog from "../pages/Catalog";
 import ProductDetail from "../pages/ProductDetail";
 import About from "../pages/About";
+import Legal from "../pages/Legal";
 import Contact from "../pages/Contact";
 import OrderStatus from "../pages/OrderStatus";
 import Checkout from "../pages/Checkout";
@@ -29,6 +30,7 @@ function AppRoutes() {
       <Route path="/catalogo" element={<Catalog />} />
       <Route path="/producto/:id" element={<ProductDetail />} />
       <Route path="/nosotros" element={<About />} />
+      <Route path="/terminos" element={<Legal />} />
       <Route path="/contacto" element={<Contact />} />
       <Route path="/armar-mix" element={<MixBuilder />} />
       <Route path="/checkout" element={<Checkout />} />
