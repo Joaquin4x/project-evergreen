@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Bookmark, Package, UserRound } from "lucide-react";
 import Container from "../components/layout/Container";
 import { useAuth } from "../context/AuthContext";
@@ -130,6 +130,20 @@ function Login() {
               />
               {isRegister && <span className="mt-1 block text-xs text-[#777F72]">Al menos 8 caracteres.</span>}
             </label>
+
+            {!isRegister && (
+              <p className="-mt-2 text-right text-sm">
+                <Link to="/recuperar" className="text-[#C7A15A] hover:underline">
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </p>
+            )}
+
+            {location.state?.notice && !error && (
+              <p role="status" className="rounded-lg bg-emerald-400/10 px-3 py-2 text-sm text-emerald-300">
+                {location.state.notice}
+              </p>
+            )}
 
             {error && (
               <p role="alert" className="text-sm text-red-400">

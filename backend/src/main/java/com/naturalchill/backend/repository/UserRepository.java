@@ -10,6 +10,8 @@ import java.util.List;
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmailIgnoreCase(String email);
 
+    Optional<User> findByResetTokenHash(String resetTokenHash);
+
     boolean existsByEmailIgnoreCase(String email);
 
     boolean existsByRole(UserRole role);
