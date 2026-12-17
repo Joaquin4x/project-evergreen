@@ -52,6 +52,13 @@ public class User {
 
     private LocalDateTime updatedAt;
 
+    /** Hash SHA-256 del código del link para recuperar la contraseña (el código en sí no se guarda). */
+    @Column(name = "reset_token_hash", length = 64)
+    private String resetTokenHash;
+
+    @Column(name = "reset_token_expires_at")
+    private LocalDateTime resetTokenExpiresAt;
+
     @OneToOne(
             cascade = CascadeType.ALL,
             orphanRemoval = true,
