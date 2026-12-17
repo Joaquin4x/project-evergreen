@@ -20,7 +20,7 @@ function money(value) {
 
 function statusStyle(status) {
   if (status === "CANCELLED") return "bg-red-400/10 text-red-300";
-  if (status === "DELIVERED" || status === "COMPLETED") return "bg-emerald-400/10 text-emerald-300";
+  if (status === "COMPLETED") return "bg-emerald-400/10 text-emerald-300";
   return "bg-[#C7A15A]/15 text-[#E2C27F]";
 }
 

@@ -7,6 +7,7 @@ import {
   LogOut,
   Tags,
   ClipboardList,
+  Users,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -21,6 +22,11 @@ const links = [
     label: "Pedidos",
     to: "/admin/pedidos",
     icon: ClipboardList,
+  },
+  {
+    label: "Clientes",
+    to: "/admin/clientes",
+    icon: Users,
   },
   {
     label: "Productos",

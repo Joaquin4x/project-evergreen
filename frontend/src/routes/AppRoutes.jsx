@@ -17,6 +17,7 @@ import AdminLayout from "../components/admin/AdminLayout";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import CategoriesAdmin from "../pages/admin/CategoriesAdmin";
 import AdminOrders from "../pages/admin/AdminOrders";
+import AdminCustomers from "../pages/admin/AdminCustomers";
 import AdminProducts from "../pages/admin/AdminProducts";
 import AdminLogin from "../pages/admin/AdminLogin";
 import RequireAdmin from "../components/admin/RequireAdmin";
@@ -52,6 +53,7 @@ function AppRoutes() {
       >
         <Route index element={<AdminDashboard />} />
         <Route path="pedidos" element={<AdminOrders />} />
+        <Route path="clientes" element={<AdminCustomers />} />
         <Route path="productos" element={<AdminProducts />} />
         <Route path="categories" element={<CategoriesAdmin />} />
         <Route path="*" element={<AdminNotFound />} />
