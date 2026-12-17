@@ -1,6 +1,7 @@
 package com.naturalchill.backend.service;
 
 import com.naturalchill.backend.notification.OrderCreatedEvent;
+import com.naturalchill.backend.notification.LowStockEvent;
 import org.springframework.context.ApplicationEventPublisher;
 
 import com.naturalchill.backend.dto.CreateOrderRequest;
@@ -192,9 +193,15 @@ public class OrderService {
             }
         });
 
+        List<LowStockEvent.Item> lowStock = new ArrayList<>();
         required.forEach((productId, amount) -> {
             Product product = products.get(productId);
-            product.setStock(product.getStock() - amount);
+            int before = product.getStock();
+            product.setStock(before - amount);
+            LowStockEvent.Item item = LowStockEvent.crossed(product, before);
+            if (item != null) {
+                lowStock.add(item);
+            }
         });
 
         BigDecimal subtotal = order.getItems().stream()
@@ -209,6 +216,9 @@ public class OrderService {
         Order saved = orderRepository.save(order);
         // El aviso al admin sale recién cuando la transacción se confirma.
         events.publishEvent(new OrderCreatedEvent(saved.getId()));
+        if (!lowStock.isEmpty()) {
+            events.publishEvent(new LowStockEvent(lowStock));
+        }
         return toDto(saved, true);
     }
 
