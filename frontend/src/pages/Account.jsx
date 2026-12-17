@@ -197,7 +197,7 @@ function Account() {
               <h2 id="mis-mixes" className="text-2xl font-bold">
                 Mis mixes
               </h2>
-              {mixes?.length > 0 && <span className="text-sm text-[#777F72]">{mixes.length} guardados</span>}
+              {mixes?.length > 0 && <span className="text-sm text-[#777F72]">{mixes.length} {mixes.length === 1 ? "guardado" : "guardados"}</span>}
             </div>
 
             <div className="mt-6">

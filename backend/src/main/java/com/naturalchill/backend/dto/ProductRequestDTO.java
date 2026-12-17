@@ -48,6 +48,10 @@ public class ProductRequestDTO {
     /** Se puede usar en "Armá tu mix". Opcional: si no viene, se conserva (o false al crear). */
     private Boolean mixIngredient;
 
+    /** Tipo en "Armá tu mix": BASE, SEED o SWEET. Opcional: si no viene, se conserva (o BASE al crear). */
+    @Pattern(regexp = "BASE|SEED|SWEET", message = "El tipo en el mix debe ser BASE, SEED o SWEET")
+    private String mixRole;
+
     @NotNull(message = "El producto debe tener una categoría")
     private Long categoryId;
 
