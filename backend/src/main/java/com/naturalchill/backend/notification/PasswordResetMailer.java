@@ -1,13 +1,8 @@
 package com.naturalchill.backend.notification;
 
-import jakarta.mail.internet.InternetAddress;
-import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -16,37 +11,27 @@ import static org.springframework.web.util.HtmlUtils.htmlEscape;
 
 /**
  * Manda el link para elegir una contraseña nueva. Corre en otro hilo: la respuesta al pedido de
- * recuperación tarda lo mismo exista o no la cuenta. Usa el mismo SMTP que la confirmación de pedido.
+ * recuperación tarda lo mismo exista o no la cuenta. Envía con StoreMailer, igual que la confirmación de pedido.
  */
 @Component
 public class PasswordResetMailer {
 
     private static final Logger log = LoggerFactory.getLogger(PasswordResetMailer.class);
 
-    private final ObjectProvider<JavaMailSender> mailSender;
-    private final String from;
-    private final String replyTo;
+    private final StoreMailer mailer;
     private final String frontendUrl;
-    private final boolean configured;
 
     public PasswordResetMailer(
-            ObjectProvider<JavaMailSender> mailSender,
-            @Value("${spring.mail.host:}") String host,
-            @Value("${app.mail.from:}") String from,
-            @Value("${app.mail.reply-to:}") String replyTo,
+            StoreMailer mailer,
             @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
-        this.mailSender = mailSender;
-        this.from = from == null ? "" : from.trim();
-        this.replyTo = replyTo == null ? "" : replyTo.trim();
+        this.mailer = mailer;
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
-        this.configured = host != null && !host.isBlank() && !this.from.isEmpty();
     }
 
     @Async
     public void send(String to, String firstName, String token, int validMinutes) {
-        JavaMailSender sender = mailSender.getIfAvailable();
-        if (!configured || sender == null) {
-            log.warn("Email para recuperar la contraseña sin enviar: falta configurar MAIL_HOST y MAIL_FROM.");
+        if (!mailer.isConfigured()) {
+            log.warn("Email para recuperar la contraseña sin enviar: falta configurar MAIL_FROM y BREVO_API_KEY.");
             return;
         }
         String link = UriComponentsBuilder.fromUriString(frontendUrl + "/restablecer")
@@ -76,16 +61,7 @@ public class PasswordResetMailer {
                 + "<p style=\"margin:0;font-size:13px;line-height:20px;color:#777F72;\">Si no fuiste vos, ignorá este email: tu contraseña no cambia.</p>"
                 + "</td></tr></table></td></tr></table></body></html>";
         try {
-            MimeMessage message = sender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(new InternetAddress(from, false));
-            if (!replyTo.isEmpty()) {
-                helper.setReplyTo(new InternetAddress(replyTo, false));
-            }
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(text, html);
-            sender.send(message);
+            mailer.send(to, subject, text, html);
         } catch (Exception e) {
             log.error("No se pudo enviar el email para recuperar la contraseña", e);
         }
