@@ -11,7 +11,6 @@ public enum OrderStatus {
     PREPARING,
     READY,
     IN_TRANSIT,
-    DELIVERED,
     COMPLETED,
     CANCELLED;
 
@@ -20,10 +19,9 @@ public enum OrderStatus {
             case CONFIRMED -> Set.of(PREPARING, CANCELLED);
             case PREPARING -> Set.of(READY, CANCELLED);
             case READY -> shippingMethod == ShippingMethod.PICKUP
-                    ? Set.of(DELIVERED, CANCELLED)
+                    ? Set.of(COMPLETED, CANCELLED)
                     : Set.of(IN_TRANSIT, CANCELLED);
-            case IN_TRANSIT -> Set.of(DELIVERED);
-            case DELIVERED -> Set.of(COMPLETED);
+            case IN_TRANSIT -> Set.of(COMPLETED);
             case COMPLETED, CANCELLED -> Set.of();
         };
     }
