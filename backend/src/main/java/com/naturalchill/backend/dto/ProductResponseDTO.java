@@ -40,6 +40,9 @@ public class ProductResponseDTO {
     /** Se puede usar en "Armá tu mix". */
     private Boolean mixIngredient;
 
+    /** BASE, SEED o SWEET. */
+    private String mixRole;
+
     private Long categoryId;
 
     private String categoryName;

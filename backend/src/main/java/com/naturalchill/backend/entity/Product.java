@@ -83,6 +83,14 @@ public class Product {
     @Column(name = "mix_ingredient", nullable = false)
     private Boolean mixIngredient = false;
 
+    public static final String MIX_ROLE_BASE = "BASE";
+    public static final String MIX_ROLE_SEED = "SEED";
+    public static final String MIX_ROLE_SWEET = "SWEET";
+
+    /** Tipo en "Armá tu mix": BASE (frutos secos), SEED (semillas) o SWEET (extra dulce). Vacío = BASE. */
+    @Column(name = "mix_role", length = 10)
+    private String mixRole;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
@@ -106,6 +114,10 @@ public class Product {
         return "GRAMS".equals(stockUnit)
                 && !"MIX".equals(productType)
                 && Boolean.TRUE.equals(mixIngredient);
+    }
+
+    public String mixRoleOrDefault() {
+        return mixRole == null ? MIX_ROLE_BASE : mixRole;
     }
 
     public static String packLabel(int grams) {
