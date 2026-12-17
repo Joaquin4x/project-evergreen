@@ -84,8 +84,8 @@ export const getOrders = async (status) => {
   return response.data;
 };
 
-export const updateOrderStatus = async (id, status, note) => {
-  const response = await api.patch(`/orders/${id}/status`, { status, note });
+export const updateOrderStatus = async (id, status, note, refund = false) => {
+  const response = await api.patch(`/orders/${id}/status`, { status, note, refund });
   return response.data;
 };
 
