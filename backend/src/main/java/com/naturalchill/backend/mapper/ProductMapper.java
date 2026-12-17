@@ -26,6 +26,7 @@ public class ProductMapper {
                 .minimumStock(request.getMinimumStock())
                 .price(request.getPrice())
                 .mixIngredient(Boolean.TRUE.equals(request.getMixIngredient()))
+                .mixRole(request.getMixRole())
                 .saltChoice(Boolean.TRUE.equals(request.getSaltChoice()))
                 .stockUnit(request.getStockUnit() != null ? request.getStockUnit() : "UNITS")
                 .productType(request.getProductType() != null ? request.getProductType() : "NORMAL")
@@ -51,6 +52,7 @@ public class ProductMapper {
                         .map(pack -> new ProductPackDTO(pack.getGrams(), pack.getPrice()))
                         .toList())
                 .mixIngredient(Boolean.TRUE.equals(product.getMixIngredient()))
+                .mixRole(product.mixRoleOrDefault())
                 .saltChoice(Boolean.TRUE.equals(product.getSaltChoice()))
                 .categoryId(product.getCategory().getId())
                 .categoryName(product.getCategory().getName())
@@ -75,6 +77,9 @@ public class ProductMapper {
         }
         if (request.getSaltChoice() != null) {
             product.setSaltChoice(request.getSaltChoice());
+        }
+        if (request.getMixRole() != null) {
+            product.setMixRole(request.getMixRole());
         }
         product.setCategory(category);
 
