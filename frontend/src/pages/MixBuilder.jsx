@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
+  Bookmark,
   Check,
   Minus,
   Plus,
@@ -12,6 +14,9 @@ import {
 import Container from "../components/layout/Container";
 import { useCart } from "./useCart";
 import { getProducts } from "../services/productService";
+import { useAuth } from "../context/AuthContext";
+import { getMyMixes, saveMyMix } from "../services/accountService";
+import { apiErrorMessage } from "../services/orderService";
 import { getImageUrl } from "../utils/imageUrl";
 import IngredientIcon from "../components/mix/NutIcon";
 import {
@@ -250,6 +255,31 @@ function MixBuilder() {
   const [activeRecipe, setActiveRecipe] = useState(null);
   const [justAdded, setJustAdded] = useState(false);
 
+  // Mixes guardados en la cuenta del cliente (solo con sesión iniciada).
+  const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [savedMixes, setSavedMixes] = useState([]);
+  const [mixName, setMixName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState(null);
+  const pendingSavedMix = useRef(location.state?.savedMix ?? null);
+  // Al cerrar sesión la lista deja de mostrarse aunque siga en memoria.
+  const visibleSavedMixes = user ? savedMixes : [];
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    getMyMixes()
+      .then((mixes) => {
+        if (!cancelled) setSavedMixes(mixes);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -339,6 +369,61 @@ function MixBuilder() {
     setActiveRecipe(recipe.id);
   }
 
+  // Carga un mix guardado con lo que hoy está disponible: sin stock o desactivado, el ingrediente se omite.
+  function applySavedMix(mix) {
+    let room = MAX_MIX_GRAMS;
+    const next = [];
+    for (const { productId, grams } of mix.components) {
+      const product = ingredients.find((p) => p.id === productId);
+      if (!product) continue;
+      const byStock = Math.floor(product.stock / STEP_GRAMS) * STEP_GRAMS;
+      const g = Math.min(grams, byStock, room);
+      if (g <= 0) continue;
+      next.push({ productId, grams: g });
+      room -= g;
+    }
+    setSelection(next);
+    setActiveRecipe(`saved-${mix.id}`);
+    const complete =
+      next.length === mix.components.length &&
+      next.every((item, i) => item.grams === mix.components[i].grams);
+    setSaveMessage(
+      complete
+        ? null
+        : { error: true, text: "Algunos ingredientes de este mix no están disponibles ahora y se ajustaron." },
+    );
+  }
+
+  // Al llegar desde "Mi cuenta" con un mix elegido, se carga cuando están los ingredientes.
+  useEffect(() => {
+    if (!pendingSavedMix.current || ingredients.length === 0) return;
+    applySavedMix(pendingSavedMix.current);
+    pendingSavedMix.current = null;
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ingredients]);
+
+  async function handleSaveMix(e) {
+    e.preventDefault();
+    if (chosen.length === 0 || !mixName.trim()) return;
+    setSaving(true);
+    setSaveMessage(null);
+    try {
+      const saved = await saveMyMix(
+        mixName.trim(),
+        chosen.map(({ product, grams }) => ({ productId: product.id, grams })),
+      );
+      setSavedMixes((current) => [saved, ...current]);
+      setActiveRecipe(`saved-${saved.id}`);
+      setMixName("");
+      setSaveMessage({ error: false, text: `"${saved.name}" quedó guardado en tu cuenta.` });
+    } catch (err) {
+      setSaveMessage({ error: true, text: apiErrorMessage(err, "No pudimos guardar el mix. Intentá de nuevo.") });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function surpriseMe() {
     setSelection(randomMix(ingredients));
     setActiveRecipe("random");
@@ -384,6 +469,26 @@ function MixBuilder() {
         {!loading && !error && ingredients.length > 0 && (
           <section aria-label="Recetas sugeridas" className="mb-10">
             <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+              {visibleSavedMixes.map((mix) => (
+                <button
+                  key={`saved-${mix.id}`}
+                  type="button"
+                  onClick={() => applySavedMix(mix)}
+                  aria-pressed={activeRecipe === `saved-${mix.id}`}
+                  className={`rounded-2xl border px-5 py-3 text-left motion-safe:transition ${
+                    activeRecipe === `saved-${mix.id}`
+                      ? "border-[#C7A15A] bg-[#C7A15A]/15"
+                      : "border-[#C7A15A]/20 bg-[#182018] hover:-translate-y-0.5 hover:border-[#C7A15A]/60"
+                  }`}
+                >
+                  <span className="flex items-center gap-2 font-semibold">
+                    <Bookmark size={15} className="text-[#C7A15A]" />
+                    {mix.name}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-[#B8B3A7]">Mi mix guardado</span>
+                </button>
+              ))}
+
               {recipes.map((recipe) => (
                 <button
                   key={recipe.id}
@@ -540,6 +645,47 @@ function MixBuilder() {
             <p className="mt-3 text-center text-xs text-[#777F72]">
               El precio y el stock se confirman al finalizar la compra.
             </p>
+
+            <div className="mt-6 border-t border-[#C7A15A]/10 pt-5">
+              {user ? (
+                <form onSubmit={handleSaveMix} className="flex gap-2">
+                  <label htmlFor="mix-name" className="sr-only">
+                    Nombre del mix
+                  </label>
+                  <input
+                    id="mix-name"
+                    value={mixName}
+                    onChange={(e) => setMixName(e.target.value)}
+                    maxLength={60}
+                    placeholder="Nombre, ej.: Mi mix del gym"
+                    className="min-w-0 flex-1 rounded-lg border border-[#C7A15A]/20 bg-[#101511] px-3 py-2 text-sm outline-none focus:border-[#C7A15A]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={saving || chosen.length === 0 || !mixName.trim()}
+                    className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#C7A15A] px-3 py-2 text-sm font-semibold text-[#C7A15A] transition hover:bg-[#C7A15A] hover:text-[#101511] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Bookmark size={15} />
+                    {saving ? "Guardando…" : "Guardar mix"}
+                  </button>
+                </form>
+              ) : (
+                <p className="text-center text-sm text-[#B8B3A7]">
+                  <Link to="/ingresar" state={{ from: "/armar-mix" }} className="font-semibold text-[#C7A15A] hover:underline">
+                    Ingresá o creá una cuenta
+                  </Link>{" "}
+                  para guardar tus mixes.
+                </p>
+              )}
+              {saveMessage && (
+                <p
+                  role="status"
+                  className={`mt-2 text-sm ${saveMessage.error ? "text-red-400" : "text-emerald-300"}`}
+                >
+                  {saveMessage.text}
+                </p>
+              )}
+            </div>
           </aside>
         </div>
       </Container>

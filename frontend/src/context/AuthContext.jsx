@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { TOKEN_KEY } from "../services/api";
 import { getMe, login as loginRequest } from "../services/authService";
+import { register as registerRequest } from "../services/accountService";
 
 const AuthContext = createContext(null);
 
@@ -44,11 +45,18 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Crea la cuenta de cliente y deja la sesión iniciada.
+  const register = async (data) => {
+    await registerRequest(data);
+    return login(data.email, data.password);
+  };
+
   const value = {
     user,
     loading,
     isAdmin: user?.role === "ADMIN",
     login,
+    register,
     logout,
   };
 
