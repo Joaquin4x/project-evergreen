@@ -92,12 +92,100 @@ function Pistachio() {
   );
 }
 
+// Semilla de zapallo pelada: óvalo verde chato con borde más claro.
+function PumpkinSeed() {
+  return (
+    <>
+      <path
+        d="M12 2.2C16.4 4.2 18.6 9 17.8 14.2 17.2 18.4 14.8 21.4 12 21.6 9.2 21.4 6.8 18.4 6.2 14.2 5.4 9 7.6 4.2 12 2.2Z"
+        fill="#7E9B3E"
+        stroke="#55702A"
+        strokeWidth="1.1"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 4.6C15 6.4 16.2 10 15.6 14 15.1 17.2 13.7 19.2 12 19.4 10.3 19.2 8.9 17.2 8.4 14 7.8 10 9 6.4 12 4.6Z"
+        fill="#93B24C"
+      />
+      <ellipse cx="10.2" cy="10" rx="1" ry="3" fill="#fff" opacity="0.25" transform="rotate(12 10.2 10)" />
+    </>
+  );
+}
+
+// Semilla de girasol pelada: gota gris clara con una línea al medio.
+function SunflowerSeed() {
+  return (
+    <>
+      <path
+        d="M12 2C15.2 5.6 16.8 10.4 16.2 15 15.7 18.8 14 21.4 12 21.6 10 21.4 8.3 18.8 7.8 15 7.2 10.4 8.8 5.6 12 2Z"
+        fill="#C9C2AE"
+        stroke="#8E8670"
+        strokeWidth="1.1"
+        strokeLinejoin="round"
+      />
+      <path d="M12 5V18.6" fill="none" stroke="#A39B84" strokeWidth="0.8" strokeLinecap="round" />
+      <ellipse cx="10.4" cy="10.4" rx="0.8" ry="2.6" fill="#fff" opacity="0.3" />
+    </>
+  );
+}
+
+// Semillas chicas (chía, lino, sésamo): un puñadito de granos del color de cada una.
+function SmallSeeds({ fill, edge }) {
+  const seeds = [
+    [8, 8, -20],
+    [15, 7, 25],
+    [11.5, 12.5, 5],
+    [7, 15.5, 30],
+    [16, 14.5, -15],
+    [12, 18.5, -35],
+  ];
+  return (
+    <>
+      {seeds.map(([cx, cy, angle]) => (
+        <ellipse
+          key={`${cx}-${cy}`}
+          cx={cx}
+          cy={cy}
+          rx="1.9"
+          ry="2.9"
+          fill={fill}
+          stroke={edge}
+          strokeWidth="0.7"
+          transform={`rotate(${angle} ${cx} ${cy})`}
+        />
+      ))}
+    </>
+  );
+}
+
+// Chip de banana: rodaja amarilla tostada con el centro marcado.
+function BananaChip() {
+  return (
+    <>
+      <circle cx="12" cy="12" r="9.4" fill="#E8C66A" stroke="#B88A2E" strokeWidth="1.1" />
+      <circle cx="12" cy="12" r="6.6" fill="#F1D88E" />
+      <g fill="#9C6B22">
+        <circle cx="12" cy="9.6" r="0.8" />
+        <circle cx="14.1" cy="13.2" r="0.8" />
+        <circle cx="9.9" cy="13.2" r="0.8" />
+      </g>
+      <ellipse cx="8.6" cy="7.6" rx="1.4" ry="2.4" fill="#fff" opacity="0.3" transform="rotate(35 8.6 7.6)" />
+    </>
+  );
+}
+
 const SHAPES = {
   almond: () => <Almond />,
   "almond-roasted": () => <Almond roasted />,
   walnut: () => <Walnut />,
   cashew: () => <Cashew />,
   pistachio: () => <Pistachio />,
+  "pumpkin-seed": () => <PumpkinSeed />,
+  "sunflower-seed": () => <SunflowerSeed />,
+  chia: () => <SmallSeeds fill="#5E5B55" edge="#2F2D2A" />,
+  flax: () => <SmallSeeds fill="#9A5F2C" edge="#5E3815" />,
+  sesame: () => <SmallSeeds fill="#EFE0B8" edge="#B9A475" />,
+  "banana-chip": () => <BananaChip />,
 };
 
 /**
