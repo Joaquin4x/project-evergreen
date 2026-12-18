@@ -31,9 +31,11 @@ public record OrderResponseDTO(
         String paymentReference,
         BigDecimal subtotal,
         String couponCode,
-        /** Descuento del cupón; null si no usó. */
+        /** Descuento del cupón o de una venta fuera de la web; null si no hubo. */
         BigDecimal discount,
         BigDecimal total,
+        /** Cargada desde el panel (WhatsApp, en persona). */
+        boolean offWeb,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         List<Item> items,

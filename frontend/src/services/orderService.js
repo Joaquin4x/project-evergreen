@@ -46,6 +46,7 @@ export const SHIPPING_LABELS = {
 export const PAYMENT_LABELS = {
   BANK_TRANSFER: "Transferencia bancaria",
   MERCADO_PAGO: "Mercado Pago",
+  CASH: "Efectivo",
 };
 
 /** Pasos que ve el cliente; el retiro en local no pasa por "En camino". */
@@ -90,6 +91,12 @@ export const trackOrder = async (code) => {
 
 export const getOrders = async (status) => {
   const response = await api.get("/orders", { params: status ? { status } : {} });
+  return response.data;
+};
+
+/** Venta hecha fuera de la web (WhatsApp, en persona). */
+export const registerSale = async (sale) => {
+  const response = await api.post("/orders/sales", sale);
   return response.data;
 };
 

@@ -175,6 +175,7 @@ public class NewOrderNotifier {
         return switch (method) {
             case BANK_TRANSFER -> "Transferencia (a confirmar)";
             case MERCADO_PAGO -> "Mercado Pago (pendiente de pago)";
+            case CASH -> "Efectivo";
         };
     }
 
