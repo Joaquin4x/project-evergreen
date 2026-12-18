@@ -13,6 +13,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     boolean existsByCode(String code);
 
+    boolean existsByCustomerEmailIgnoreCaseAndStatusNot(String email, OrderStatus status);
+
     List<Order> findAllByOrderByCreatedAtDesc();
 
     List<Order> findByStatusOrderByCreatedAtDesc(OrderStatus status);

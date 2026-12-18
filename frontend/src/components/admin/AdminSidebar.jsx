@@ -3,6 +3,7 @@ import {
   Package,
   LogOut,
   Tags,
+  TicketPercent,
   ClipboardList,
   Users,
 } from "lucide-react";
@@ -34,6 +35,11 @@ const links = [
     label: "Categorías",
     to: "/admin/categories",
     icon: Tags,
+  },
+  {
+    label: "Cupones",
+    to: "/admin/cupones",
+    icon: TicketPercent,
   },
 ];
 

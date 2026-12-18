@@ -16,6 +16,7 @@ import {
   createOrder,
 } from "../services/orderService";
 import { getImageUrl } from "../utils/imageUrl";
+import CouponField from "../components/cart/CouponField";
 
 const shippingOptions = [
   {
@@ -81,6 +82,9 @@ function Checkout() {
   // Código del pedido mientras se va a Mercado Pago.
   const [redirecting, setRedirecting] = useState(null);
   const [submitError, setSubmitError] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  // Si cambió el carrito, el descuento calculado ya no vale: hay que aplicar el cupón de nuevo.
+  const coupon = appliedCoupon?.subtotal === totalPrice ? appliedCoupon : null;
 
   // El pedido ya se creó y el navegador está yendo a Mercado Pago.
   if (redirecting) {
@@ -146,7 +150,7 @@ function Checkout() {
 
   const shippingPrice = shippingCostFor(shipping.method, totalPrice);
   const freeShipping = totalPrice >= FREE_SHIPPING_FROM;
-  const finalTotal = totalPrice + shippingPrice;
+  const finalTotal = totalPrice - (coupon?.discount ?? 0) + shippingPrice;
 
   const inputClass =
     "rounded-lg border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 outline-none focus:border-[#C7A15A]";
@@ -168,6 +172,7 @@ function Checkout() {
         shippingMethod: shipping.method,
         paymentMethod:
           paymentMethod === "mercadopago" ? "MERCADO_PAGO" : "BANK_TRANSFER",
+        couponCode: coupon?.code ?? null,
         items: cartToOrderItems(cartItems),
       });
 
@@ -457,10 +462,19 @@ function Checkout() {
             </div>
 
             <div className="mt-8 space-y-3 border-t border-[#C7A15A]/10 pt-6">
-              <div className="flex justify-between text-[#B8B3A7]">
+              <CouponField coupon={coupon} subtotal={totalPrice} email={customer.email} onChange={setAppliedCoupon} />
+
+              <div className="flex justify-between pt-3 text-[#B8B3A7]">
                 <span>Subtotal</span>
                 <span>${totalPrice}</span>
               </div>
+
+              {coupon && (
+                <div className="flex justify-between text-[#9EAD82]">
+                  <span>Descuento</span>
+                  <span>-${coupon.discount}</span>
+                </div>
+              )}
 
               <div className="flex justify-between text-[#B8B3A7]">
                 <span>Envío</span>

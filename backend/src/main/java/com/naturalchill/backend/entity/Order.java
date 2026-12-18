@@ -77,6 +77,14 @@ public class Order {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
 
+    /** Cupón usado, si hubo. */
+    @Column(length = 30)
+    private String couponCode;
+
+    /** Descuento del cupón. Null en pedidos sin cupón. */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal discount;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal total;
 

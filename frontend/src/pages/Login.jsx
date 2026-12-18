@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Bookmark, Package, UserRound } from "lucide-react";
+import { Bookmark, Package, TicketPercent, UserRound } from "lucide-react";
 import Container from "../components/layout/Container";
 import { useAuth } from "../context/AuthContext";
 import { apiErrorMessage } from "../services/orderService";
@@ -63,6 +63,12 @@ function Login() {
           <p className="mt-6 text-xs uppercase tracking-[0.35em] text-[#C7A15A]">Tu cuenta</p>
           <h1 className="mt-2 text-4xl font-bold">{isRegister ? "Crear cuenta" : "Hola de nuevo"}</h1>
           <ul className="mt-4 space-y-2 text-sm text-[#B8B3A7]">
+            {isRegister && (
+              <li className="flex items-center gap-2">
+                <TicketPercent size={15} className="shrink-0 text-[#C7A15A]" />
+                Te mandamos por email un cupón del 10% para tu primera compra.
+              </li>
+            )}
             <li className="flex items-center gap-2">
               <Bookmark size={15} className="shrink-0 text-[#C7A15A]" />
               Guardá tus mixes favoritos y volvé a pedirlos en un toque.

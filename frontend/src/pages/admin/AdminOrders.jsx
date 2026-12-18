@@ -140,6 +140,12 @@ function OrderDetail({ order, onChanged }) {
           ))}
         </ul>
         <div className="mt-3 space-y-1 border-t border-[#C7A15A]/10 pt-3 text-[#B8B3A7]">
+          {order.couponCode && (
+            <div className="flex justify-between text-[#9EAD82]">
+              <span>Cupón {order.couponCode}</span>
+              <span>-{money(order.discount)}</span>
+            </div>
+          )}
           <div className="flex justify-between">
             <span>Envío</span>
             <span>{money(order.shippingCost)}</span>

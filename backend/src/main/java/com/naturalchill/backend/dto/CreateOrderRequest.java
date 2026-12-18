@@ -42,6 +42,10 @@ public class CreateOrderRequest {
     @NotNull(message = "Elegí un método de pago")
     private PaymentMethod paymentMethod;
 
+    /** Opcional. */
+    @Size(max = 40, message = "Ese cupón no existe o ya no está disponible.")
+    private String couponCode;
+
     @NotEmpty(message = "El pedido no tiene productos")
     @Size(max = 50, message = "El pedido tiene demasiadas líneas")
     private List<@Valid @NotNull OrderItemRequest> items;

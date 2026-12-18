@@ -30,6 +30,9 @@ public record OrderResponseDTO(
         /** Número del pago en Mercado Pago (solo para el admin). */
         String paymentReference,
         BigDecimal subtotal,
+        String couponCode,
+        /** Descuento del cupón; null si no usó. */
+        BigDecimal discount,
         BigDecimal total,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
