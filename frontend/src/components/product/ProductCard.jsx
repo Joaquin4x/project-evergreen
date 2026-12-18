@@ -1,37 +1,8 @@
 import { Link } from "react-router-dom";
 import Button from "../ui/Button";
 import { listPrice } from "../../utils/productUnits";
+import { getImageUrl } from "../../utils/imageUrl";
 
-const images = import.meta.glob(
-  "../../assets/*",
-  {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }
-);
-
-function getImageUrl(imageUrl) {
-  if (!imageUrl) return null;
-
-  // Si la BD tiene una URL completa
-  if (imageUrl.startsWith("http")) {
-    return imageUrl;
-  }
-
-  // Ejemplo:
-  // /images/MixPremium.jpg
-  //        ↓
-  // MixPremium.jpg
-  const fileName = imageUrl.split("/").pop();
-
-  // Buscar el archivo dentro de assets
-  const imageKey = Object.keys(images).find(
-    (key) => key.split("/").pop() === fileName
-  );
-
-  return imageKey ? images[imageKey] : null;
-}
 
 function ProductCard({ product }) {
   const {

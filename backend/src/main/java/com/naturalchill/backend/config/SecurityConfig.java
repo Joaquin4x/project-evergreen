@@ -100,13 +100,15 @@ public class SecurityConfig {
                                                 // Catálogo: lectura pública
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/products/**",
-                                                                "/api/categories/**")
+                                                                "/api/categories/**",
+                                                                "/api/images/**")
                                                 .permitAll()
 
                                                 // Escrituras de catálogo, fabricación y usuarios: solo admin
                                                 .requestMatchers(
                                                                 "/api/products/**",
                                                                 "/api/categories/**",
+                                                                "/api/images/**",
                                                                 "/api/mixes/**",
                                                                 "/api/orders/**",
                                                                 "/api/users/**")

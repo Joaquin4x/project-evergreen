@@ -1,5 +1,8 @@
+import { API_BASE_URL } from "../services/api";
+
 // Resuelve el image_url guardado en la BD (p. ej. "/images/MixPremium.jpg")
-// al archivo correspondiente de src/assets, o devuelve la URL si ya es absoluta.
+// al archivo correspondiente de src/assets. Las subidas desde el panel ("/api/images/5")
+// las sirve el backend, y una URL absoluta se usa tal cual.
 const images = import.meta.glob("../assets/*", {
   eager: true,
   query: "?url",
@@ -9,6 +12,8 @@ const images = import.meta.glob("../assets/*", {
 export function getImageUrl(imageUrl) {
   if (!imageUrl) return null;
   if (imageUrl.startsWith("http")) return imageUrl;
+
+  if (imageUrl.startsWith("/api/images/")) return API_BASE_URL + imageUrl.slice("/api".length);
 
   const fileName = imageUrl.split("/").pop();
   const imageKey = Object.keys(images).find(
