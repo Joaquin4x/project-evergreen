@@ -1,3 +1,4 @@
+import { useStore } from "../../context/StoreContext";
 import { FaInstagram, FaFacebookF, FaWhatsapp } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -15,6 +16,7 @@ const INFO_LINKS = [
 ];
 
 function Footer() {
+  const { store } = useStore();
   const { rates } = useShipping();
   const [categories, setCategories] = useState([]);
 
@@ -55,7 +57,7 @@ function Footer() {
             </a>{" "}
             <div className="mt-5 flex gap-5 justify-center">
               <a
-                href="https://instagram.com/naturalchilluy"
+                href={`https://instagram.com/${store.instagram}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-[#B8B3A7] transition hover:text-[#C7A15A]"
@@ -64,7 +66,7 @@ function Footer() {
               </a>
 
               <a
-                href="https://wa.me/59895826290"
+                href={store.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="text-[#B8B3A7] transition hover:text-[#C7A15A]"

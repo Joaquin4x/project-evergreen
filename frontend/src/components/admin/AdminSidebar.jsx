@@ -5,6 +5,7 @@ import {
   Tags,
   TicketPercent,
   Truck,
+  Store,
   ClipboardList,
   Users,
 } from "lucide-react";
@@ -46,6 +47,11 @@ const links = [
     label: "Envíos",
     to: "/admin/envios",
     icon: Truck,
+  },
+  {
+    label: "Datos del negocio",
+    to: "/admin/negocio",
+    icon: Store,
   },
 ];
 

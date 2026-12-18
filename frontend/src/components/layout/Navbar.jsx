@@ -1,3 +1,4 @@
+import { useStore } from "../../context/StoreContext";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ShoppingBag, UserRound } from "lucide-react";
@@ -9,6 +10,7 @@ import { useCart } from "../../pages/useCart";
 import { useAuth } from "../../context/AuthContext";
 
 function Navbar() {
+  const { store } = useStore();
   const { totalItems, openCart } = useCart();
   const { user } = useAuth();
   const cartButtonRef = useRef(null);
@@ -68,7 +70,7 @@ function Navbar() {
             </Link>
 
             <a
-              href="https://www.instagram.com/naturalchilluy/"
+              href={`https://www.instagram.com/${store.instagram}/`}
               target="_blank"
               rel="noreferrer"
               className={linkClass}
@@ -134,7 +136,7 @@ function Navbar() {
               <Button
                 variant="secondary"
                 className="px-4 py-2"
-                href="https://wa.me/59895826290"
+                href={store.whatsappUrl}
                 target="_blank"
               >
                 WhatsApp

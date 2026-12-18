@@ -1,0 +1,52 @@
+package com.naturalchill.backend.entity;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * Datos de contacto y de cobro que se editan desde el panel: una sola fila.
+ * Los valores iniciales rigen hasta que se guarden otros.
+ */
+@Entity
+@Table(name = "store_info")
+@Getter
+@Setter
+public class StoreInfo {
+
+    public static final Long ID = 1L;
+
+    @Id
+    @JsonIgnore
+    private Long id = ID;
+
+    /** Como lo lee el cliente. */
+    @NotNull(message = "Falta el WhatsApp")
+    @Pattern(regexp = "09\\d ?\\d{3} ?\\d{3}", message = "Escribí el WhatsApp como 095 826 290")
+    @Column(nullable = false, length = 20)
+    private String whatsapp = "095 826 290";
+
+    @NotBlank(message = "Falta el email")
+    @Email(message = "Ingresá un email válido")
+    @Size(max = 150, message = "El email es demasiado largo")
+    @Column(nullable = false, length = 150)
+    private String email = "naturalchilluy@gmail.com";
+
+    /** Usuario, sin @. */
+    @NotNull(message = "Falta el Instagram")
+    @Pattern(regexp = "[A-Za-z0-9._]{1,30}", message = "Escribí solo el usuario de Instagram, sin @ ni link")
+    @Column(nullable = false, length = 30)
+    private String instagram = "naturalchilluy";
+
+    /** Se lee después de "Transferí a": en el checkout, la página del pedido y el mail. */
+    @NotBlank(message = "Falta la cuenta para transferencias")
+    @Size(max = 250, message = "Los datos de la cuenta son demasiado largos")
+    @Column(nullable = false, length = 250)
+    private String transferAccount = "Banco Itaú, caja de ahorro en pesos N° 5156915";
+
+    public String getWhatsappUrl() {
+        return "https://wa.me/598" + whatsapp.replace(" ", "").substring(1);
+    }
+}
