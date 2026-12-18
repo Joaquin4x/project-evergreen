@@ -37,7 +37,7 @@ const links = [
   },
 ];
 
-function AdminSidebar() {
+function AdminSidebar({ onNavigate }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -47,7 +47,7 @@ function AdminSidebar() {
   }
 
   return (
-    <aside className="flex min-h-screen w-72 flex-col border-r border-[#C7A15A]/10 bg-[#101511] px-5 py-6 text-[#F3EFE6]">
+    <aside className="sticky top-0 flex h-dvh w-72 shrink-0 flex-col overflow-y-auto border-r border-[#C7A15A]/10 bg-[#101511] px-5 py-6 text-[#F3EFE6]">
       <div className="border-b border-[#C7A15A]/10 pb-6">
         <p className="text-xs uppercase tracking-[0.35em] text-[#C7A15A]">
           Administración
@@ -68,6 +68,7 @@ function AdminSidebar() {
             <NavLink
               key={link.to}
               to={link.to}
+              onClick={onNavigate}
               end={link.to === "/admin"}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${

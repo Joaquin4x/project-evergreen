@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ChevronDown, ChevronUp, MessageCircle, RefreshCw, Search } from "lucide-react";
+import { normalize, whatsappUrl } from "../../utils/text";
 import {
   ORDER_STATUS,
   ORDER_STATUS_STYLES,
@@ -86,7 +88,19 @@ function OrderDetail({ order, onChanged }) {
         <p className="mb-2 font-semibold text-[#F3EFE6]">Cliente</p>
         <p>{order.customerName}</p>
         <p>{order.customerPhone}</p>
-        <p>{order.customerEmail}</p>
+        <p className="break-words">{order.customerEmail}</p>
+        <a
+          href={whatsappUrl(
+            order.customerPhone,
+            `Hola ${order.customerName}, te escribimos de Natural Chill por tu pedido ${order.code}.`,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 pt-1 font-semibold text-emerald-300 hover:underline"
+        >
+          <MessageCircle size={16} aria-hidden="true" />
+          Escribir por WhatsApp
+        </a>
         <p className="pt-2">
           {SHIPPING_LABELS[order.shippingMethod]}
           {order.shippingAddress &&
@@ -196,7 +210,7 @@ function OrderDetail({ order, onChanged }) {
 
         {order.nextStatuses.length === 0 && (
           <p className="text-sm text-[#777F72]">
-            Este pedido está cerrado y no admite más cambios.
+            Este pedido está cerrado: su estado ya no cambia.
           </p>
         )}
 
@@ -213,6 +227,9 @@ function OrderDetail({ order, onChanged }) {
 function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState("");
+  // Dashboard y Clientes enlazan a un pedido con ?q=CÓDIGO.
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState(params.get("q") ?? "");
   const [expandedId, setExpandedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -244,6 +261,13 @@ function AdminOrders() {
     };
   }, [filter, reloadKey]);
 
+  const visible = useMemo(() => {
+    const search = normalize(query.trim());
+    return orders.filter((o) =>
+      normalize(`${o.code} ${o.customerName} ${o.customerEmail} ${o.customerPhone}`).includes(search),
+    );
+  }, [orders, query]);
+
   function reload(nextFilter = filter) {
     setLoading(true);
     setExpandedId(null);
@@ -261,7 +285,7 @@ function AdminOrders() {
   }
 
   return (
-    <div className="min-h-screen bg-[#101511] px-8 py-10 text-[#F3EFE6]">
+    <div className="min-h-screen bg-[#101511] px-4 py-8 text-left text-[#F3EFE6] sm:px-8 sm:py-10">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -283,6 +307,18 @@ function AdminOrders() {
             Actualizar
           </button>
         </div>
+
+        <label className="relative mb-4 block">
+          <span className="sr-only">Buscar pedido</span>
+          <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#8d927f]" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar por código, nombre, email o teléfono"
+            className="w-full rounded-lg border border-[#C7A15A]/20 bg-[#182018] py-2 pr-3 pl-9 text-sm outline-none focus:border-[#C7A15A]"
+          />
+        </label>
 
         <div className="mb-6 flex flex-wrap gap-2">
           {FILTERS.map((option) => (
@@ -310,13 +346,15 @@ function AdminOrders() {
         <div className="overflow-hidden rounded-2xl border border-[#C7A15A]/10 bg-[#182018]">
           {loading ? (
             <p className="p-8 text-center text-[#B8B3A7]">Cargando pedidos...</p>
-          ) : orders.length === 0 ? (
+          ) : visible.length === 0 ? (
             <p className="p-8 text-center text-[#B8B3A7]">
-              No hay pedidos {filter && "en este estado"}.
+              {query.trim()
+                ? "Ningún pedido coincide con la búsqueda."
+                : `No hay pedidos${filter ? " en este estado" : ""}.`}
             </p>
           ) : (
             <ul>
-              {orders.map((order) => {
+              {visible.map((order) => {
                 const expanded = expandedId === order.id;
 
                 return (
@@ -339,11 +377,22 @@ function AdminOrders() {
                       </span>
                       <span className="hidden font-semibold md:block">
                         {money(order.total)}
+                        {!order.paid && order.status !== "CANCELLED" && (
+                          <span className="block text-xs font-normal text-amber-300">Pago pendiente</span>
+                        )}
                       </span>
                       <span className="hidden md:block">
                         <StatusBadge status={order.status} />
                       </span>
                       {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                      <span className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#B8B3A7] md:hidden">
+                        <StatusBadge status={order.status} />
+                        <span>{order.customerName}</span>
+                        <span className="font-semibold text-[#F3EFE6]">{money(order.total)}</span>
+                        {!order.paid && order.status !== "CANCELLED" && (
+                          <span className="text-amber-300">Pago pendiente</span>
+                        )}
+                      </span>
                     </button>
 
                     {expanded && (
