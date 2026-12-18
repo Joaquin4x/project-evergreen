@@ -1,3 +1,4 @@
+import { useStore } from "../../context/StoreContext";
 import Button from "../ui/Button";
 import Container from "./Container";
 import heroImage from "../../assets/IMAGE.avif";
@@ -5,6 +6,7 @@ import { motion } from "framer-motion";
 import { CreditCard, Star, Truck } from "lucide-react";
 
 function Hero() {
+  const { store } = useStore();
   return (
     <section className="py-20 lg:py-28 pt-24 bg-gradient-to-b from-[#101511] to-[#0B0F0C] text-[#F3EFE6] flex items-center">
       <Container>
@@ -32,7 +34,7 @@ function Hero() {
                 <Button href="/catalogo">🌿 Explorar catálogo</Button>
                 <Button
                   variant="secondary"
-                  href="https://wa.me/59895826290"
+                  href={store.whatsappUrl}
                   target="_blank"
                 >
                   WhatsApp →

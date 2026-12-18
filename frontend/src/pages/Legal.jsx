@@ -1,9 +1,8 @@
+import { useStore } from "../context/StoreContext";
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
 import { useShipping } from "../context/ShippingContext";
 
-const WHATSAPP = "095 826 290";
-const WHATSAPP_URL = "https://wa.me/59895826290";
 const UPDATED = "17 de diciembre de 2026";
 
 const freeShippingText = (rates) =>
@@ -11,8 +10,8 @@ const freeShippingText = (rates) =>
 
 // Cada sección: título, id para enlazar (#envios, etc.) y bloques con título opcional,
 // párrafos (p) y listas (list, o steps si van numeradas).
-// Los costos de envío salen del panel; mientras cargan, el texto va sin montos.
-const buildSections = (rates) => [
+// Los costos y tiempos de envío salen del panel; mientras cargan, el texto va sin ellos.
+const buildSections = (rates, store) => [
   {
     id: "terminos",
     title: "Términos de uso",
@@ -21,7 +20,7 @@ const buildSections = (rates) => [
         title: "Aceptación",
         p: [
           "Al usar este sitio aceptás estos términos en su totalidad. Natural Chill Uruguay puede actualizarlos en cualquier momento; la versión vigente es siempre la publicada en esta página.",
-          `Estos términos aplican a todas las compras hechas en la tienda online y por WhatsApp al ${WHATSAPP}.`,
+          `Estos términos aplican a todas las compras hechas en la tienda online y por WhatsApp al ${store.whatsapp}.`,
         ],
       },
       {
@@ -29,7 +28,7 @@ const buildSections = (rates) => [
         p: [
           "Somos un emprendimiento 100% online dedicado a la venta de frutos secos, semillas, granola, snack mixes y mantequillas de frutos secos, con envíos a todo Uruguay.",
         ],
-        list: [`WhatsApp: ${WHATSAPP}`, "Instagram: @naturalchilluy", "Email: naturalchilluy@gmail.com"],
+        list: [`WhatsApp: ${store.whatsapp}`, `Instagram: @${store.instagram}`, `Email: ${store.email}`],
       },
       {
         title: "Alérgenos",
@@ -72,7 +71,7 @@ const buildSections = (rates) => [
       {
         title: "Cancelación de pedidos",
         p: [
-          `Podés cancelar dentro de las 2 horas de confirmado el pedido, siempre que no haya sido despachado. Escribinos por WhatsApp al ${WHATSAPP}. Si ya lo pagaste con Mercado Pago, te devolvemos el dinero por el mismo medio.`,
+          `Podés cancelar dentro de las 2 horas de confirmado el pedido, siempre que no haya sido despachado. Escribinos por WhatsApp al ${store.whatsapp}. Si ya lo pagaste con Mercado Pago, te devolvemos el dinero por el mismo medio.`,
         ],
       },
     ],
@@ -84,9 +83,9 @@ const buildSections = (rates) => [
       {
         title: "Costos y tiempos de entrega",
         list: [
-          `Montevideo: ${rates ? `$${rates.montevideo}, ` : ""}de 1 a 2 días hábiles.`,
-          `Canelones y área metropolitana: ${rates ? `$${rates.canelones}, ` : ""}de 1 a 3 días hábiles.`,
-          `Interior del país: ${rates ? `$${rates.interior}, ` : ""}de 2 a 5 días hábiles.`,
+          `Montevideo: ${rates ? `$${rates.montevideo}. ${rates.montevideoTime}` : "…"}`,
+          `Canelones y área metropolitana: ${rates ? `$${rates.canelones}. ${rates.canelonesTime}` : "…"}`,
+          `Interior del país: ${rates ? `$${rates.interior}. ${rates.interiorTime}` : "…"}`,
           "Retiro personal: sin costo, coordinando por WhatsApp.",
         ],
       },
@@ -106,7 +105,7 @@ const buildSections = (rates) => [
       },
       {
         title: "Problemas con la entrega",
-        p: [`Si tu pedido llega dañado o en malas condiciones, sacale una foto antes de abrirlo y escribinos enseguida por WhatsApp al ${WHATSAPP}.`],
+        p: [`Si tu pedido llega dañado o en malas condiciones, sacale una foto antes de abrirlo y escribinos enseguida por WhatsApp al ${store.whatsapp}.`],
       },
     ],
   },
@@ -141,7 +140,7 @@ const buildSections = (rates) => [
       {
         title: "Cómo iniciar una devolución",
         steps: [
-          `Escribinos por WhatsApp al ${WHATSAPP} dentro de las 48 horas de recibido el pedido.`,
+          `Escribinos por WhatsApp al ${store.whatsapp} dentro de las 48 horas de recibido el pedido.`,
           "Contanos el problema y mandanos una foto del producto.",
           "Lo revisamos y te respondemos en un máximo de 24 horas hábiles.",
           "Coordinamos la solución: reposición, cambio o reembolso.",
@@ -182,7 +181,7 @@ const buildSections = (rates) => [
       {
         title: "Tus derechos (Ley 18.331)",
         p: [
-          `Tenés derecho a acceder a tus datos personales, corregirlos, pedir que los borremos u oponerte a que los usemos, incluida tu cuenta. Para hacerlo, escribinos por WhatsApp al ${WHATSAPP} o a naturalchilluy@gmail.com.`,
+          `Tenés derecho a acceder a tus datos personales, corregirlos, pedir que los borremos u oponerte a que los usemos, incluida tu cuenta. Para hacerlo, escribinos por WhatsApp al ${store.whatsapp} o a ${store.email}.`,
         ],
       },
     ],
@@ -190,7 +189,9 @@ const buildSections = (rates) => [
 ];
 
 function Legal() {
-  const sections = buildSections(useShipping().rates);
+  const { store } = useStore();
+  const { rates } = useShipping();
+  const sections = buildSections(rates, store);
 
   return (
     <main className="bg-[#101511] pt-28 pb-24 text-left text-[#F3EFE6]">
@@ -252,7 +253,7 @@ function Legal() {
 
           <p className="mt-10 text-[#B8B3A7]">
             ¿Te quedó alguna duda?{" "}
-            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="font-semibold text-[#C7A15A] hover:underline">
+            <a href={store.whatsappUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#C7A15A] hover:underline">
               Escribinos por WhatsApp
             </a>{" "}
             o pasá por{" "}
