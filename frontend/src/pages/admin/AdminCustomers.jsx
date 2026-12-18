@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { ChevronDown, ChevronUp, RefreshCw, Search } from "lucide-react";
 import { ORDER_STATUS, ORDER_STATUS_STYLES, apiErrorMessage, getOrders } from "../../services/orderService";
 import { CUSTOMER_SORTS, summarizeCustomers } from "../../utils/customers";
@@ -29,7 +30,9 @@ function CustomerOrders({ customer }) {
             key={order.id}
             className="grid gap-2 rounded-xl border border-[#C7A15A]/10 bg-[#182018] px-4 py-3 text-sm lg:grid-cols-[8rem_6rem_9rem_1fr_6rem] lg:items-center"
           >
-            <span className="font-semibold">{order.code}</span>
+            <Link to={`/admin/pedidos?q=${order.code}`} className="font-semibold hover:text-[#C7A15A]">
+              {order.code}
+            </Link>
             <span className="text-[#B8B3A7]">{formatDate(order.createdAt)}</span>
             <span>
               <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${ORDER_STATUS_STYLES[order.status]}`}>
@@ -88,7 +91,7 @@ function AdminCustomers() {
   }, [customers, query, sort]);
 
   return (
-    <div className="min-h-screen bg-[#101511] px-8 py-10 text-left text-[#F3EFE6]">
+    <div className="min-h-screen bg-[#101511] px-4 py-8 text-left sm:px-8 sm:py-10 text-[#F3EFE6]">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
