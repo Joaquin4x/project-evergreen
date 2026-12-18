@@ -3,31 +3,8 @@ import { useCart } from "../../pages/useCart";
 import { Link } from "react-router-dom";
 import useEscapeKey from "../../hooks/useEscapeKey";
 import { FREE_SHIPPING_FROM } from "../../services/orderService";
+import { getImageUrl } from "../../utils/imageUrl";
 
-const images = import.meta.glob(
-  "../../assets/*",
-  {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }
-);
-
-function getImageUrl(imageUrl) {
-  if (!imageUrl) return null;
-
-  if (imageUrl.startsWith("http")) {
-    return imageUrl;
-  }
-
-  const fileName = imageUrl.split("/").pop();
-
-  const imageKey = Object.keys(images).find(
-    (key) => key.split("/").pop() === fileName
-  );
-
-  return imageKey ? images[imageKey] : null;
-}
 
 function CartDrawer() {
   const {
