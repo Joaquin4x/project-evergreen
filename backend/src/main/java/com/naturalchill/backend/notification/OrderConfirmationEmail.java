@@ -49,6 +49,7 @@ final class OrderConfirmationEmail {
                     .append(": ").append(money(item.getSubtotal())).append("\n");
         }
         t.append("\nSubtotal: ").append(money(order.getSubtotal())).append("\n")
+                .append(order.getCouponCode() == null ? "" : couponLabel() + ": " + discountText() + "\n")
                 .append("Envío: ").append(shippingCostText()).append("\n")
                 .append("Total: ").append(money(order.getTotal())).append("\n\n")
                 .append("ENTREGA\n").append(deliveryText()).append("\n\n")
@@ -91,6 +92,7 @@ final class OrderConfirmationEmail {
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"font-size:14px;border-top:1px solid #2a3326;\">"
                 + rows
                 + totalRow("Subtotal", money(order.getSubtotal()), false)
+                + (order.getCouponCode() == null ? "" : totalRow(couponLabel(), discountText(), false))
                 + totalRow("Envío", shippingCostText(), false)
                 + totalRow("Total", money(order.getTotal()), true)
                 + "</table>"
@@ -124,6 +126,14 @@ final class OrderConfirmationEmail {
         String name = order.getCustomerName().trim();
         int space = name.indexOf(' ');
         return space > 0 ? name.substring(0, space) : name;
+    }
+
+    private String couponLabel() {
+        return "Cupón " + order.getCouponCode();
+    }
+
+    private String discountText() {
+        return "-" + money(order.getDiscount());
     }
 
     private String shippingCostText() {
