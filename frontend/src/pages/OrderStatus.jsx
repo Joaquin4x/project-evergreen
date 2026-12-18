@@ -321,7 +321,7 @@ function OrderStatus() {
             <Timeline order={order} />
           </div>
 
-          {!order.paid && order.status !== "CANCELLED" && (
+          {!order.paid && !order.offWeb && order.status !== "CANCELLED" && (
             <div className="mt-8 rounded-2xl bg-[#101511] p-5 text-sm text-[#B8B3A7]">
               <p className="font-semibold text-[#F3EFE6]">Pago pendiente</p>
               {order.paymentMethod === "BANK_TRANSFER" ? (
@@ -387,9 +387,9 @@ function OrderStatus() {
               <span>Subtotal</span>
               <span>{money(order.subtotal)}</span>
             </div>
-            {order.couponCode && (
+            {order.discount > 0 && (
               <div className="flex justify-between text-[#9EAD82]">
-                <span>Cupón {order.couponCode}</span>
+                <span>{order.couponCode ? `Cupón ${order.couponCode}` : "Descuento"}</span>
                 <span>-{money(order.discount)}</span>
               </div>
             )}
