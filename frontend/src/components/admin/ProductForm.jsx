@@ -358,10 +358,10 @@ export default function ProductForm({ product, categories, saving, serverError, 
         </Field>
 
         <Field
-          label={isGrams ? "Avisar con menos de (g)" : "Avisar con menos de (unidades)"}
+          label={isGrams ? "Stock mínimo (gramos)" : "Stock mínimo (unidades)"}
           htmlFor="product-min-stock"
           error={errors.minimumStock}
-          hint="Stock mínimo: por debajo se marca como stock bajo."
+          hint="Al llegar a esta cantidad te avisamos por mail y se marca como stock bajo."
         >
           <input
             id="product-min-stock"
