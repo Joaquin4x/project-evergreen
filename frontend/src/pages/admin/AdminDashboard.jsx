@@ -148,7 +148,9 @@ function AdminDashboard() {
               {sales.pending.slice(0, 6).map((order) => (
                 <li key={order.id} className="flex items-center justify-between gap-3 text-sm">
                   <span className="min-w-0">
-                    <span className="block font-semibold">{order.code}</span>
+                    <Link to={`/admin/pedidos?q=${order.code}`} className="block font-semibold hover:text-[#C7A15A]">
+                      {order.code}
+                    </Link>
                     <span className="block truncate text-[#8d927f]">{order.customerName}</span>
                   </span>
                   <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${ORDER_STATUS_STYLES[order.status]}`}>
@@ -178,7 +180,7 @@ function AdminDashboard() {
           )}
         </Panel>
 
-        <Panel title="Stock bajo" action={panelLink("/admin/productos", "Reponer")}>
+        <Panel title="Stock bajo" action={panelLink("/admin/productos?estado=low", "Reponer")}>
           {lowStock.length === 0 ? (
             <p className="text-sm text-[#7F877E]">Todo el stock está por encima del mínimo.</p>
           ) : (

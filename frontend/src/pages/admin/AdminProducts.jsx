@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AlertTriangle, ImageOff, Package, Pencil, Plus, RefreshCw, Search, Star } from "lucide-react";
 import AdminModal from "../../components/admin/AdminModal";
 import ProductForm from "../../components/admin/ProductForm";
 import { isLowStock } from "../../utils/dashboard";
+import { normalize } from "../../utils/text";
 import { getCategories } from "../../services/categoryService";
 import { apiErrorMessage } from "../../services/orderService";
 import {
@@ -33,13 +35,6 @@ function money(value) {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })}`;
-}
-
-function normalize(text) {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
 }
 
 const isGrams = (product) => product.stockUnit === "GRAMS";
@@ -241,7 +236,11 @@ function AdminProducts() {
 
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  // El Dashboard enlaza con ?estado=low.
+  const [params] = useSearchParams();
+  const [statusFilter, setStatusFilter] = useState(
+    () => STATUS_FILTERS.find((f) => f.value === params.get("estado"))?.value ?? "all",
+  );
 
   // Modal abierto: { type: "form", product | null } o { type: "stock", product }.
   const [modal, setModal] = useState(null);
@@ -458,7 +457,7 @@ function AdminProducts() {
               </option>
             ))}
           </select>
-          <div className="flex gap-1 rounded-xl border border-[#C7A15A]/15 bg-[#182018] p-1" role="group" aria-label="Filtrar por estado">
+          <div className="flex flex-wrap gap-1 rounded-xl border border-[#C7A15A]/15 bg-[#182018] p-1" role="group" aria-label="Filtrar por estado">
             {STATUS_FILTERS.map((filter) => (
               <button
                 key={filter.value}

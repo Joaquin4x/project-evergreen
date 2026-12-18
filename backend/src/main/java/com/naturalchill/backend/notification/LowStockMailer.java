@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /**
  * Avisa por email a la tienda (STORE_ALERT_EMAIL, o MAIL_REPLY_TO) cuando un pedido deja
- * productos con menos de 500 g o menos de 3 unidades. Sin destinatario no envía nada.
+ * productos en su stock mínimo o por debajo. Sin destinatario no envía nada.
  */
 @Component
 public class LowStockMailer {
@@ -60,7 +60,7 @@ public class LowStockMailer {
                     <h1 style="margin:0 0 16px;font-size:22px">Hay que reponer</h1>
                     <table style="width:100%%;border-collapse:collapse;font-size:15px">%s</table>
                     <p style="margin:24px 0 0"><a href="%s" style="background:#c9a35a;color:#12160f;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Cargar stock</a></p>
-                    <p style="margin:20px 0 0;font-size:12px;color:#8d927f">Aviso cuando un producto baja de 500 g o de 3 unidades.</p>
+                    <p style="margin:20px 0 0;font-size:12px;color:#8d927f">Aviso cuando un producto llega a su stock mínimo. Lo cambiás al editar el producto.</p>
                   </div>
                 </div>
                 """.formatted(rows, link);
