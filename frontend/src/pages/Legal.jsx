@@ -1,15 +1,18 @@
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
-import { SHIPPING_COSTS, FREE_SHIPPING_FROM } from "../services/orderService";
+import { useShipping } from "../context/ShippingContext";
 
 const WHATSAPP = "095 826 290";
 const WHATSAPP_URL = "https://wa.me/59895826290";
-const FREE_FROM = `$${FREE_SHIPPING_FROM.toLocaleString("es-UY")}`;
 const UPDATED = "17 de diciembre de 2026";
+
+const freeShippingText = (rates) =>
+  rates ? [`Las compras desde $${rates.freeFrom.toLocaleString("es-UY")} tienen envío gratis a todo Uruguay.`] : [];
 
 // Cada sección: título, id para enlazar (#envios, etc.) y bloques con título opcional,
 // párrafos (p) y listas (list, o steps si van numeradas).
-const SECTIONS = [
+// Los costos de envío salen del panel; mientras cargan, el texto va sin montos.
+const buildSections = (rates) => [
   {
     id: "terminos",
     title: "Términos de uso",
@@ -63,7 +66,7 @@ const SECTIONS = [
         p: [
           "Todos los precios están en pesos uruguayos (UYU). El precio y el stock se confirman al finalizar la compra.",
           "Natural Chill emite factura electrónica para todas las compras. Si necesitás factura a nombre de una empresa, indicalo al comprar.",
-          `Las compras desde ${FREE_FROM} tienen envío gratis a todo Uruguay.`,
+          ...freeShippingText(rates),
         ],
       },
       {
@@ -81,13 +84,13 @@ const SECTIONS = [
       {
         title: "Costos y tiempos de entrega",
         list: [
-          `Montevideo: $${SHIPPING_COSTS.MONTEVIDEO}, de 1 a 2 días hábiles.`,
-          `Canelones y área metropolitana: $${SHIPPING_COSTS.CANELONES}, de 1 a 3 días hábiles.`,
-          `Interior del país: $${SHIPPING_COSTS.INTERIOR}, de 2 a 5 días hábiles.`,
+          `Montevideo: ${rates ? `$${rates.montevideo}, ` : ""}de 1 a 2 días hábiles.`,
+          `Canelones y área metropolitana: ${rates ? `$${rates.canelones}, ` : ""}de 1 a 3 días hábiles.`,
+          `Interior del país: ${rates ? `$${rates.interior}, ` : ""}de 2 a 5 días hábiles.`,
           "Retiro personal: sin costo, coordinando por WhatsApp.",
         ],
       },
-      { p: [`Envío gratis en compras desde ${FREE_FROM} a todo Uruguay.`] },
+      { p: freeShippingText(rates) },
       {
         title: "Procesamiento y despacho",
         p: [
@@ -187,6 +190,8 @@ const SECTIONS = [
 ];
 
 function Legal() {
+  const sections = buildSections(useShipping().rates);
+
   return (
     <main className="bg-[#101511] pt-28 pb-24 text-left text-[#F3EFE6]">
       <Container>
@@ -199,7 +204,7 @@ function Legal() {
           <p className="mt-2 text-sm text-[#9EAD82]">Última actualización: {UPDATED}.</p>
 
           <nav aria-label="Secciones" className="mt-8 flex flex-wrap gap-2">
-            {SECTIONS.map((section) => (
+            {sections.map((section) => (
               <a
                 key={section.id}
                 href={`#${section.id}`}
@@ -210,7 +215,7 @@ function Legal() {
             ))}
           </nav>
 
-          {SECTIONS.map((section, index) => (
+          {sections.map((section, index) => (
             <section
               key={section.id}
               id={section.id}

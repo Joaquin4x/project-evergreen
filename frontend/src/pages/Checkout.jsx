@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CreditCard, Landmark, Nut, Truck, Store } from "lucide-react";
 import Container from "../components/layout/Container";
@@ -7,14 +7,13 @@ import { useCart } from "./useCart";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import {
-  SHIPPING_COSTS,
-  FREE_SHIPPING_FROM,
-  shippingCostFor,
   apiErrorMessage,
   cartToOrderItems,
   createMercadoPagoCheckout,
   createOrder,
 } from "../services/orderService";
+import { shippingCostFor } from "../services/shippingService";
+import { useShipping } from "../context/ShippingContext";
 import { getImageUrl } from "../utils/imageUrl";
 import CouponField from "../components/cart/CouponField";
 
@@ -24,7 +23,6 @@ const shippingOptions = [
     method: "MONTEVIDEO",
     title: "Envío Estándar Montevideo",
     time: "48 horas",
-    price: SHIPPING_COSTS.MONTEVIDEO,
     icon: Truck,
   },
   {
@@ -32,7 +30,6 @@ const shippingOptions = [
     method: "CANELONES",
     title: "Envío Estándar Canelones",
     time: "48 horas",
-    price: SHIPPING_COSTS.CANELONES,
     icon: Truck,
   },
   {
@@ -40,7 +37,6 @@ const shippingOptions = [
     method: "INTERIOR",
     title: "Envío al Interior",
     time: "De 2 a 4 días hábiles",
-    price: SHIPPING_COSTS.INTERIOR,
     icon: Truck,
   },
   {
@@ -48,7 +44,6 @@ const shippingOptions = [
     method: "PICKUP",
     title: "Pick Up",
     time: "Retiro coordinado",
-    price: SHIPPING_COSTS.PICKUP,
     icon: Store,
   },
 ];
@@ -57,6 +52,12 @@ function Checkout() {
   const navigate = useNavigate();
   const { cartItems, totalPrice, clearCart } = useCart();
   const { user } = useAuth();
+  const { rates, failed: ratesFailed, refresh: refreshRates } = useShipping();
+
+  // La app puede llevar horas abierta: al entrar se piden los costos vigentes.
+  useEffect(() => {
+    refreshRates();
+  }, [refreshRates]);
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -141,16 +142,18 @@ function Checkout() {
     isPickup || (customer.address.trim() && customer.city.trim());
 
   const isCustomerComplete = isContactComplete && isAddressComplete;
-  const canSubmit = isCustomerComplete && !submitting;
+  const canSubmit = isCustomerComplete && rates && !submitting;
 
   function handleCustomerChange(event) {
     const { name, value } = event.target;
     setCustomer((current) => ({ ...current, [name]: value }));
   }
 
-  const shippingPrice = shippingCostFor(shipping.method, totalPrice);
-  const freeShipping = totalPrice >= FREE_SHIPPING_FROM;
-  const finalTotal = totalPrice - (coupon?.discount ?? 0) + shippingPrice;
+  // null mientras no cargaron los costos: sin ellos no se puede confirmar.
+  const shippingPrice = rates && shippingCostFor(rates, shipping.method, totalPrice);
+  const freeShipping = rates && totalPrice >= rates.freeFrom;
+  const finalTotal = totalPrice - (coupon?.discount ?? 0) + (shippingPrice ?? 0);
+  const priceLabel = (price) => (price === null ? "…" : price === 0 ? "Gratis" : `$${price}`);
 
   const inputClass =
     "rounded-lg border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 outline-none focus:border-[#C7A15A]";
@@ -170,6 +173,7 @@ function Checkout() {
         shippingAddress: isPickup ? null : customer.address,
         shippingCity: isPickup ? null : customer.city,
         shippingMethod: shipping.method,
+        shippingCost: shippingPrice,
         paymentMethod:
           paymentMethod === "mercadopago" ? "MERCADO_PAGO" : "BANK_TRANSFER",
         couponCode: coupon?.code ?? null,
@@ -204,6 +208,8 @@ function Checkout() {
       });
       clearCart();
     } catch (error) {
+      // Si lo que cambió fue el envío, el total queda al día para volver a confirmar.
+      refreshRates();
       setSubmitError(
         apiErrorMessage(
           error,
@@ -340,9 +346,7 @@ function Checkout() {
                       </div>
 
                       <span className="font-bold">
-                        {shippingCostFor(option.method, totalPrice) === 0
-                          ? "Gratis"
-                          : `$${option.price}`}
+                        {priceLabel(rates && shippingCostFor(rates, option.method, totalPrice))}
                       </span>
                     </button>
                   );
@@ -478,16 +482,14 @@ function Checkout() {
 
               <div className="flex justify-between text-[#B8B3A7]">
                 <span>Envío</span>
-                <span>
-                  {shippingPrice === 0 ? "Gratis" : `$${shippingPrice}`}
-                </span>
+                <span>{priceLabel(shippingPrice)}</span>
               </div>
 
-              {!isPickup && (
+              {rates && !isPickup && (
                 <p className="text-sm text-[#9EAD82]">
                   {freeShipping
                     ? "Tu compra tiene envío gratis."
-                    : `Sumá $${FREE_SHIPPING_FROM - totalPrice} más y el envío es gratis.`}
+                    : `Sumá $${rates.freeFrom - totalPrice} más y el envío es gratis.`}
                 </p>
               )}
 
@@ -500,6 +502,15 @@ function Checkout() {
             {!isAddressComplete && isContactComplete && (
               <p className="mt-6 text-sm text-[#B8B3A7]">
                 Completá dirección y ciudad para el envío, o elegí Pick Up.
+              </p>
+            )}
+
+            {!rates && ratesFailed && (
+              <p role="alert" className="mt-6 text-sm text-red-300">
+                No pudimos cargar el costo de envío.{" "}
+                <button type="button" onClick={refreshRates} className="font-semibold underline">
+                  Reintentar
+                </button>
               </p>
             )}
 

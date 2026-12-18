@@ -14,6 +14,7 @@ import com.naturalchill.backend.exception.OrderNotFoundException;
 import com.naturalchill.backend.payment.MercadoPagoClient;
 import com.naturalchill.backend.repository.OrderRepository;
 import com.naturalchill.backend.repository.ProductRepository;
+import com.naturalchill.backend.repository.ShippingRatesRepository;
 import com.naturalchill.backend.repository.UserRepository;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -50,6 +51,7 @@ public class OrderService {
     private final ApplicationEventPublisher events;
     private final MercadoPagoClient mercadoPago;
     private final CouponService coupons;
+    private final ShippingRatesRepository shippingRates;
     private final SecureRandom random = new SecureRandom();
 
     public OrderService(
@@ -58,13 +60,15 @@ public class OrderService {
             UserRepository userRepository,
             ApplicationEventPublisher events,
             MercadoPagoClient mercadoPago,
-            CouponService coupons) {
+            CouponService coupons,
+            ShippingRatesRepository shippingRates) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.events = events;
         this.mercadoPago = mercadoPago;
         this.coupons = coupons;
+        this.shippingRates = shippingRates;
     }
 
     // =====================================================
@@ -98,7 +102,10 @@ public class OrderService {
         BigDecimal subtotal = order.getSubtotal();
 
         // El envío gratis se decide por lo que suman los productos, antes del descuento.
-        order.setShippingCost(request.getShippingMethod().costFor(subtotal));
+        order.setShippingCost(shippingRates.current().costFor(request.getShippingMethod(), subtotal));
+        if (request.getShippingCost() != null && request.getShippingCost().compareTo(order.getShippingCost()) != 0) {
+            throw new IllegalArgumentException("El costo de envío cambió. Revisá el total y volvé a confirmar.");
+        }
         BigDecimal total = subtotal.add(order.getShippingCost());
         if (!isBlank(request.getCouponCode())) {
             CouponService.Redeemed coupon = coupons.redeem(
