@@ -2,6 +2,7 @@ package com.naturalchill.backend.controller;
 
 import com.naturalchill.backend.dto.CreateOrderRequest;
 import com.naturalchill.backend.dto.OrderResponseDTO;
+import com.naturalchill.backend.dto.RegisterSaleRequest;
 import com.naturalchill.backend.dto.UpdateOrderPaymentRequest;
 import com.naturalchill.backend.dto.UpdateOrderStatusRequest;
 import com.naturalchill.backend.entity.OrderStatus;
@@ -45,6 +46,12 @@ public class OrderController {
     }
 
     // ----- Admin (protegido en SecurityConfig) -----
+
+    /** Carga una venta hecha fuera de la web. */
+    @PostMapping("/sales")
+    public ResponseEntity<OrderResponseDTO> registerSale(@Valid @RequestBody RegisterSaleRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.registerSale(request));
+    }
 
     @GetMapping
     public List<OrderResponseDTO> findAll(@RequestParam(required = false) OrderStatus status) {

@@ -8,6 +8,7 @@ import com.naturalchill.backend.dto.CreateOrderRequest;
 import com.naturalchill.backend.dto.MixComponentRequest;
 import com.naturalchill.backend.dto.OrderItemRequest;
 import com.naturalchill.backend.dto.OrderResponseDTO;
+import com.naturalchill.backend.dto.RegisterSaleRequest;
 import com.naturalchill.backend.entity.*;
 import com.naturalchill.backend.exception.OrderNotFoundException;
 import com.naturalchill.backend.payment.MercadoPagoClient;
@@ -74,10 +75,96 @@ public class OrderService {
     public OrderResponseDTO createOrder(CreateOrderRequest request) {
 
         validateShippingData(request);
+        if (request.getPaymentMethod() == PaymentMethod.CASH) {
+            throw new IllegalArgumentException("Elegí transferencia o Mercado Pago.");
+        }
+
+        User user = currentUser().orElse(null);
+        Order order = Order.builder()
+                .code(generateUniqueCode())
+                .user(user)
+                .customerName(request.getCustomerName().trim())
+                .customerPhone(request.getCustomerPhone().trim())
+                .customerEmail(request.getCustomerEmail().trim())
+                .shippingAddress(trimToNull(request.getShippingAddress()))
+                .shippingCity(trimToNull(request.getShippingCity()))
+                .notes(trimToNull(request.getNotes()))
+                .shippingMethod(request.getShippingMethod())
+                .paymentMethod(request.getPaymentMethod())
+                .paid(false)
+                .build();
+
+        List<LowStockEvent.Item> lowStock = addItems(order, request.getItems());
+        BigDecimal subtotal = order.getSubtotal();
+
+        // El envío gratis se decide por lo que suman los productos, antes del descuento.
+        order.setShippingCost(request.getShippingMethod().costFor(subtotal));
+        BigDecimal total = subtotal.add(order.getShippingCost());
+        if (!isBlank(request.getCouponCode())) {
+            CouponService.Redeemed coupon = coupons.redeem(
+                    request.getCouponCode(), subtotal, order.getCustomerEmail());
+            order.setCouponCode(coupon.code());
+            order.setDiscount(coupon.discount());
+            total = total.subtract(coupon.discount());
+        }
+        order.setTotal(total);
+        order.recordStatus(OrderStatus.CONFIRMED, "Pedido confirmado: precios y stock validados.");
+
+        Order saved = orderRepository.save(order);
+        // El aviso al admin sale recién cuando la transacción se confirma.
+        events.publishEvent(new OrderCreatedEvent(saved.getId()));
+        publishLowStock(lowStock);
+        return toDto(saved, true);
+    }
+
+    /** Venta por WhatsApp o en persona: ya entregada, sin envío y sin mails al cliente ni de pedido nuevo. */
+    @Transactional
+    public OrderResponseDTO registerSale(RegisterSaleRequest request) {
+        Order order = Order.builder()
+                .code(generateUniqueCode())
+                .offWeb(true)
+                .customerName(isBlank(request.customerName()) ? "Sin nombre" : request.customerName().trim())
+                .customerPhone(Objects.requireNonNullElse(request.customerPhone(), "").trim())
+                .customerEmail(Objects.requireNonNullElse(request.customerEmail(), "").trim())
+                .notes(trimToNull(request.notes()))
+                .shippingMethod(ShippingMethod.PICKUP)
+                .shippingCost(BigDecimal.ZERO)
+                .paymentMethod(request.paymentMethod())
+                .paid(request.paid())
+                .build();
+
+        List<LowStockEvent.Item> lowStock = addItems(order, request.items());
+
+        BigDecimal discount = Objects.requireNonNullElse(request.discount(), BigDecimal.ZERO);
+        if (discount.compareTo(order.getSubtotal()) > 0) {
+            throw new IllegalArgumentException("El descuento es mayor que la venta.");
+        }
+        if (discount.signum() > 0) {
+            order.setDiscount(discount);
+        }
+        order.setTotal(order.getSubtotal().subtract(discount));
+        order.recordStatus(OrderStatus.COMPLETED, "Venta fuera de la web cargada desde el panel.");
+
+        Order saved = orderRepository.save(order);
+        publishLowStock(lowStock);
+        return toDto(saved, true);
+    }
+
+    private void publishLowStock(List<LowStockEvent.Item> lowStock) {
+        if (!lowStock.isEmpty()) {
+            events.publishEvent(new LowStockEvent(lowStock));
+        }
+    }
+
+    /**
+     * Agrega las líneas con los precios actuales, descuenta el stock y fija el subtotal.
+     * Devuelve los productos que quedaron con poco stock.
+     */
+    private List<LowStockEvent.Item> addItems(Order order, List<OrderItemRequest> itemRequests) {
 
         // Bloquea todos los productos involucrados antes de mirar su stock.
         Set<Long> productIds = new HashSet<>();
-        for (OrderItemRequest item : request.getItems()) {
+        for (OrderItemRequest item : itemRequests) {
             validateItemShape(item);
             if (item.getProductId() != null) {
                 productIds.add(item.getProductId());
@@ -96,26 +183,10 @@ public class OrderService {
             }
         }
 
-        User user = currentUser().orElse(null);
-
-        Order order = Order.builder()
-                .code(generateUniqueCode())
-                .user(user)
-                .customerName(request.getCustomerName().trim())
-                .customerPhone(request.getCustomerPhone().trim())
-                .customerEmail(request.getCustomerEmail().trim())
-                .shippingAddress(trimToNull(request.getShippingAddress()))
-                .shippingCity(trimToNull(request.getShippingCity()))
-                .notes(trimToNull(request.getNotes()))
-                .shippingMethod(request.getShippingMethod())
-                .paymentMethod(request.getPaymentMethod())
-                .paid(false)
-                .build();
-
         // Lo que hay que descontar de cada producto (unidades o gramos).
         Map<Long, Integer> required = new HashMap<>();
 
-        for (OrderItemRequest itemRequest : request.getItems()) {
+        for (OrderItemRequest itemRequest : itemRequests) {
             int quantity = itemRequest.getQuantity();
 
             if (itemRequest.getProductId() != null) {
@@ -166,7 +237,7 @@ public class OrderService {
                         .subtotal(unitPrice.multiply(BigDecimal.valueOf(quantity)))
                         .build());
             } else {
-                CustomMix mix = buildCustomMix(itemRequest.getComponents(), products, user);
+                CustomMix mix = buildCustomMix(itemRequest.getComponents(), products, order.getUser());
                 for (CustomMixComponent component : mix.getComponents()) {
                     required.merge(
                             component.getProduct().getId(),
@@ -212,26 +283,7 @@ public class OrderService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         order.setSubtotal(subtotal);
-        // El envío gratis se decide por lo que suman los productos, antes del descuento.
-        order.setShippingCost(request.getShippingMethod().costFor(subtotal));
-        BigDecimal total = subtotal.add(order.getShippingCost());
-        if (!isBlank(request.getCouponCode())) {
-            CouponService.Redeemed coupon = coupons.redeem(
-                    request.getCouponCode(), subtotal, order.getCustomerEmail());
-            order.setCouponCode(coupon.code());
-            order.setDiscount(coupon.discount());
-            total = total.subtract(coupon.discount());
-        }
-        order.setTotal(total);
-        order.recordStatus(OrderStatus.CONFIRMED, "Pedido confirmado: precios y stock validados.");
-
-        Order saved = orderRepository.save(order);
-        // El aviso al admin sale recién cuando la transacción se confirma.
-        events.publishEvent(new OrderCreatedEvent(saved.getId()));
-        if (!lowStock.isEmpty()) {
-            events.publishEvent(new LowStockEvent(lowStock));
-        }
-        return toDto(saved, true);
+        return lowStock;
     }
 
     // =====================================================
@@ -278,7 +330,7 @@ public class OrderService {
     public OrderResponseDTO changeStatus(Long id, OrderStatus newStatus, String note, boolean refund) {
         Order order = getOrder(id);
 
-        Set<OrderStatus> allowed = order.getStatus().nextStatuses(order.getShippingMethod());
+        Set<OrderStatus> allowed = order.nextStatuses();
         if (!allowed.contains(newStatus)) {
             throw new IllegalArgumentException(
                     "No se puede pasar un pedido de " + order.getStatus()
@@ -501,7 +553,7 @@ public class OrderService {
                 .toList();
 
         List<OrderStatus> next = includeContact
-                ? order.getStatus().nextStatuses(order.getShippingMethod()).stream().sorted().toList()
+                ? order.nextStatuses().stream().sorted().toList()
                 : List.of();
 
         return new OrderResponseDTO(
@@ -524,6 +576,7 @@ public class OrderService {
                 order.getCouponCode(),
                 order.getDiscount(),
                 order.getTotal(),
+                Boolean.TRUE.equals(order.getOffWeb()),
                 order.getCreatedAt(),
                 order.getUpdatedAt(),
                 items,
