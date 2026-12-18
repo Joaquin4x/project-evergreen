@@ -103,12 +103,11 @@ public class SecurityConfig {
                                                                 "/api/categories/**")
                                                 .permitAll()
 
-                                                // Escrituras de catálogo, fabricación, dashboard y usuarios: solo admin
+                                                // Escrituras de catálogo, fabricación y usuarios: solo admin
                                                 .requestMatchers(
                                                                 "/api/products/**",
                                                                 "/api/categories/**",
                                                                 "/api/mixes/**",
-                                                                "/api/dashboard/**",
                                                                 "/api/orders/**",
                                                                 "/api/users/**")
                                                 .hasRole("ADMIN")

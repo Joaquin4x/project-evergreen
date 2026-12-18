@@ -2,25 +2,17 @@ import { TrendingUp, CalendarRange } from "lucide-react";
 
 function ProjectionCard({
   currentRevenue,
+  projectedRevenue,
   daysElapsed,
   daysInMonth,
   previousMonthRevenue,
 }) {
-  const averagePerDay =
-    daysElapsed > 0 ? currentRevenue / daysElapsed : 0;
-
-  const projectedRevenue = Math.round(
-    averagePerDay * daysInMonth
-  );
+  const averagePerDay = currentRevenue / daysElapsed;
 
   const projectedGrowth =
     previousMonthRevenue > 0
-      ? Math.round(
-          ((projectedRevenue - previousMonthRevenue) /
-            previousMonthRevenue) *
-            100
-        )
-      : 0;
+      ? Math.round(((projectedRevenue - previousMonthRevenue) / previousMonthRevenue) * 100)
+      : null;
 
   const progress = Math.min(
     Math.round((daysElapsed / daysInMonth) * 100),
@@ -29,13 +21,13 @@ function ProjectionCard({
 
   return (
     <article className="rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-7">
-      <div className="flex items-start justify-between gap-4 text-center">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#C7A15A] text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#C7A15A]">
             Proyección
           </p>
 
-          <h3 className="mt-3 text-xl font-bold text-center ">
+          <h3 className="mt-3 text-xl font-bold">
             Cierre estimado del mes
           </h3>
         </div>
@@ -54,9 +46,16 @@ function ProjectionCard({
           ${projectedRevenue.toLocaleString("es-UY")}
         </p>
 
-        <div className="mt-4 inline-flex rounded-full bg-emerald-400/10 px-4 py-2 text-sm font-bold text-emerald-400">
-          +{projectedGrowth}% frente al mes anterior
-        </div>
+        {projectedGrowth !== null && (
+          <div
+            className={`mt-4 inline-flex rounded-full px-4 py-2 text-sm font-bold ${
+              projectedGrowth < 0 ? "bg-red-400/10 text-red-400" : "bg-emerald-400/10 text-emerald-400"
+            }`}
+          >
+            {projectedGrowth > 0 ? "+" : ""}
+            {projectedGrowth}% frente al mes anterior
+          </div>
+        )}
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -76,7 +75,7 @@ function ProjectionCard({
           </p>
 
           <p className="mt-2 text-2xl font-bold text-[#C7A15A]">
-            ${currentRevenue.toLocaleString("es-UY")}
+            ${Math.round(currentRevenue).toLocaleString("es-UY")}
           </p>
         </div>
       </div>

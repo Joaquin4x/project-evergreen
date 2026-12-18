@@ -1,9 +1,6 @@
 import {
   LayoutDashboard,
   Package,
-  ShoppingCart,
-  Boxes,
-  TrendingUp,
   LogOut,
   Tags,
   ClipboardList,
@@ -34,24 +31,9 @@ const links = [
     icon: Package,
   },
   {
-    label: "Ventas",
-    to: "/admin/ventas",
-    icon: ShoppingCart,
-  },
-  {
-    label: "Stock",
-    to: "/admin/stock",
-    icon: Boxes,
-  },
-  {
     label: "Categorías",
     to: "/admin/categories",
     icon: Tags,
-  },
-  {
-    label: "Proyecciones",
-    to: "/admin/proyecciones",
-    icon: TrendingUp,
   },
 ];
 

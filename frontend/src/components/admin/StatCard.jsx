@@ -1,15 +1,14 @@
 import {
   DollarSign,
-  TrendingUp,
   ShoppingBag,
+  Receipt,
   TriangleAlert,
 } from "lucide-react";
 
 const icons = {
   "Ventas del mes": DollarSign,
-  "Ganancia estimada": TrendingUp,
-  "Productos vendidos": ShoppingBag,
-  "Pedidos realizados": ShoppingBag,
+  "Pedidos del mes": ShoppingBag,
+  "Ticket promedio": Receipt,
   "Stock bajo": TriangleAlert,
 };
 
@@ -17,6 +16,11 @@ function StatCard({ stat }) {
   const Icon = icons[stat.title] ?? ShoppingBag;
 
   const isWarning = stat.type === "warning";
+  const pillTone = isWarning
+    ? "bg-red-400/10 text-red-400"
+    : stat.type === "neutral"
+      ? "bg-[#C7A15A]/10 text-[#C7A15A]"
+      : "bg-emerald-400/10 text-emerald-400";
 
   return (
     <article
@@ -60,11 +64,7 @@ function StatCard({ stat }) {
             py-1
             text-xs
             font-bold
-            ${
-              isWarning
-                ? "bg-red-400/10 text-red-400"
-                : "bg-emerald-400/10 text-emerald-400"
-            }
+            ${pillTone}
           `}
         >
           {stat.change}
