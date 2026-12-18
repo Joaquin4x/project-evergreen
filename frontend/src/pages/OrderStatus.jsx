@@ -387,6 +387,12 @@ function OrderStatus() {
               <span>Subtotal</span>
               <span>{money(order.subtotal)}</span>
             </div>
+            {order.couponCode && (
+              <div className="flex justify-between text-[#9EAD82]">
+                <span>Cupón {order.couponCode}</span>
+                <span>-{money(order.discount)}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span>{SHIPPING_LABELS[order.shippingMethod]}</span>
               <span>

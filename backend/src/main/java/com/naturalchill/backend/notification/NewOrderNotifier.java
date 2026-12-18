@@ -91,6 +91,10 @@ public class NewOrderNotifier {
         rows.forEach(r -> text.append(r[0]).append(": ").append(r[1]).append("\n"));
         text.append("\nProductos:\n");
         order.getItems().forEach(i -> text.append("- ").append(itemLine(i)).append(": ").append(money(i.getSubtotal())).append("\n"));
+        boolean hasCoupon = order.getCouponCode() != null;
+        if (hasCoupon) {
+            text.append("\nCupón ").append(order.getCouponCode()).append(": -").append(money(order.getDiscount()));
+        }
         text.append("\nEnvío: ").append(money(order.getShippingCost()))
                 .append("\nTotal: ").append(money(order.getTotal()))
                 .append("\n\nVer en el panel: ").append(panel);
@@ -104,6 +108,10 @@ public class NewOrderNotifier {
                 .map(i -> "<tr><td style=\"" + cell + "\">" + HtmlUtils.htmlEscape(itemLine(i)) + "</td><td style=\"" + cell
                         + "text-align:right;white-space:nowrap\">" + money(i.getSubtotal()) + "</td></tr>")
                 .collect(Collectors.joining());
+        if (hasCoupon) {
+            items += "<tr><td style=\"padding:6px 0;color:#8d927f\">Cupón " + order.getCouponCode()
+                    + "</td><td style=\"padding:6px 0;text-align:right\">-" + money(order.getDiscount()) + "</td></tr>";
+        }
         String html = """
                 <div style="background:#12160f;padding:32px 16px;font-family:Arial,sans-serif;color:#e8e4d8">
                   <div style="max-width:560px;margin:0 auto;background:#1b2117;border-radius:16px;padding:28px">

@@ -48,6 +48,7 @@ public class OrderService {
     private final UserRepository userRepository;
     private final ApplicationEventPublisher events;
     private final MercadoPagoClient mercadoPago;
+    private final CouponService coupons;
     private final SecureRandom random = new SecureRandom();
 
     public OrderService(
@@ -55,12 +56,14 @@ public class OrderService {
             ProductRepository productRepository,
             UserRepository userRepository,
             ApplicationEventPublisher events,
-            MercadoPagoClient mercadoPago) {
+            MercadoPagoClient mercadoPago,
+            CouponService coupons) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.events = events;
         this.mercadoPago = mercadoPago;
+        this.coupons = coupons;
     }
 
     // =====================================================
@@ -209,8 +212,17 @@ public class OrderService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         order.setSubtotal(subtotal);
+        // El envío gratis se decide por lo que suman los productos, antes del descuento.
         order.setShippingCost(request.getShippingMethod().costFor(subtotal));
-        order.setTotal(subtotal.add(order.getShippingCost()));
+        BigDecimal total = subtotal.add(order.getShippingCost());
+        if (!isBlank(request.getCouponCode())) {
+            CouponService.Redeemed coupon = coupons.redeem(
+                    request.getCouponCode(), subtotal, order.getCustomerEmail());
+            order.setCouponCode(coupon.code());
+            order.setDiscount(coupon.discount());
+            total = total.subtract(coupon.discount());
+        }
+        order.setTotal(total);
         order.recordStatus(OrderStatus.CONFIRMED, "Pedido confirmado: precios y stock validados.");
 
         Order saved = orderRepository.save(order);
@@ -284,6 +296,9 @@ public class OrderService {
                         : note.substring(0, Math.min(note.length(), 500 - refundNote.length() - 3)) + " · " + refundNote;
             }
             restoreStock(order);
+            if (order.getCouponCode() != null) {
+                coupons.release(order.getCouponCode());
+            }
         }
 
         order.recordStatus(newStatus, note);
@@ -506,6 +521,8 @@ public class OrderService {
                 order.getPaid(),
                 includeContact ? order.getPaymentReference() : null,
                 order.getSubtotal(),
+                order.getCouponCode(),
+                order.getDiscount(),
                 order.getTotal(),
                 order.getCreatedAt(),
                 order.getUpdatedAt(),

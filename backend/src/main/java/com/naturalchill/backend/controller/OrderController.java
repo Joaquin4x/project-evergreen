@@ -5,7 +5,9 @@ import com.naturalchill.backend.dto.OrderResponseDTO;
 import com.naturalchill.backend.dto.UpdateOrderPaymentRequest;
 import com.naturalchill.backend.dto.UpdateOrderStatusRequest;
 import com.naturalchill.backend.entity.OrderStatus;
+import com.naturalchill.backend.security.RateLimiter;
 import com.naturalchill.backend.service.OrderService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,14 +20,21 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final RateLimiter limiter;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, RateLimiter limiter) {
         this.orderService = orderService;
+        this.limiter = limiter;
     }
 
     /** Checkout: público (el cliente puede comprar sin cuenta). */
     @PostMapping
-    public ResponseEntity<OrderResponseDTO> create(@Valid @RequestBody CreateOrderRequest request) {
+    public ResponseEntity<OrderResponseDTO> create(
+            @Valid @RequestBody CreateOrderRequest request,
+            HttpServletRequest http) {
+        if (request.getCouponCode() != null && !request.getCouponCode().isBlank()) {
+            CouponController.limit(limiter, http);
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
     }
 
