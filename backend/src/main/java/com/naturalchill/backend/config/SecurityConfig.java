@@ -105,7 +105,8 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/products/**",
                                                                 "/api/categories/**",
-                                                                "/api/images/**")
+                                                                "/api/images/**",
+                                                                "/api/shipping")
                                                 .permitAll()
 
                                                 // Escrituras de catálogo, fabricación y usuarios: solo admin
@@ -115,6 +116,7 @@ public class SecurityConfig {
                                                                 "/api/images/**",
                                                                 "/api/mixes/**",
                                                                 "/api/coupons/**",
+                                                                "/api/shipping",
                                                                 "/api/orders/**",
                                                                 "/api/users/**")
                                                 .hasRole("ADMIN")
