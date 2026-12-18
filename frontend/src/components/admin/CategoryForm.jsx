@@ -1,7 +1,6 @@
-import { useMemo, useState } from "react";
-import { ImageOff } from "lucide-react";
+import { useState } from "react";
 import { MAX_CATEGORIES_ON_HOME } from "../../services/categoryService";
-import { availableImages, getImageUrl } from "../../utils/imageUrl";
+import ImageField from "./ImageField";
 
 const inputClass =
   "w-full rounded-xl border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 text-[#F3EFE6] outline-none transition placeholder:text-[#6F6B62] focus:border-[#C7A15A]";
@@ -21,8 +20,7 @@ function CategoryForm({ category, homeFull, saving, serverError, onSave, onCance
     showOnHome: category?.showOnHome ?? false,
   });
   const [error, setError] = useState("");
-  const images = useMemo(() => availableImages(), []);
-  const previewUrl = getImageUrl(form.imageUrl);
+  const [uploading, setUploading] = useState(false);
   const homeBlocked = homeFull && !form.showOnHome;
 
   function set(field, value) {
@@ -105,40 +103,13 @@ function CategoryForm({ category, homeFull, saving, serverError, onSave, onCance
           <label htmlFor="category-image" className="mb-2 block text-sm font-semibold">
             Foto
           </label>
-          <div className="flex gap-4">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C7A15A]/15 bg-[#101511]">
-              {previewUrl ? (
-                <img src={previewUrl} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <ImageOff size={24} className="text-[#5C5A52]" aria-hidden="true" />
-              )}
-            </div>
-            <div className="min-w-0 flex-1 space-y-2">
-              <select
-                aria-label="Imagen del sitio"
-                className={inputClass}
-                value={images.some((image) => image.value === form.imageUrl) ? form.imageUrl : ""}
-                onChange={(e) => set("imageUrl", e.target.value)}
-              >
-                <option value="">La de uno de sus productos / URL propia</option>
-                {images.map((image) => (
-                  <option key={image.value} value={image.value}>
-                    {image.name}
-                  </option>
-                ))}
-              </select>
-              <input
-                id="category-image"
-                className={inputClass}
-                value={form.imageUrl}
-                onChange={(e) => set("imageUrl", e.target.value)}
-                placeholder="https://… o /images/archivo.avif"
-              />
-              {form.imageUrl && !previewUrl && (
-                <p className="text-xs text-amber-200">No encontramos esa imagen en el sitio.</p>
-              )}
-            </div>
-          </div>
+          <ImageField
+            id="category-image"
+            value={form.imageUrl}
+            emptyLabel="La de uno de sus productos / URL propia"
+            onChange={(imageUrl) => set("imageUrl", imageUrl)}
+            onUploadingChange={setUploading}
+          />
         </div>
       </fieldset>
 
@@ -158,7 +129,7 @@ function CategoryForm({ category, homeFull, saving, serverError, onSave, onCance
         </button>
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="rounded-xl bg-[#C7A15A] px-6 py-3 font-semibold text-[#101511] transition hover:bg-[#d6b36b] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? "Guardando…" : category ? "Guardar cambios" : "Crear categoría"}
