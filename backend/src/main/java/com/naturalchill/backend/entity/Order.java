@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(
@@ -81,12 +82,15 @@ public class Order {
     @Column(length = 30)
     private String couponCode;
 
-    /** Descuento del cupón. Null en pedidos sin cupón. */
+    /** Descuento del cupón, o la rebaja de una venta fuera de la web. Null si no hubo. */
     @Column(precision = 10, scale = 2)
     private BigDecimal discount;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal total;
+
+    /** Venta por WhatsApp o en persona cargada desde el panel. Null en los pedidos de la tienda. */
+    private Boolean offWeb;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -106,6 +110,13 @@ public class Order {
     public void addItem(OrderItem item) {
         item.setOrder(this);
         items.add(item);
+    }
+
+    /** Una venta fuera de la web nace finalizada: se puede anular para corregir un error de carga. */
+    public Set<OrderStatus> nextStatuses() {
+        return Boolean.TRUE.equals(offWeb) && status == OrderStatus.COMPLETED
+                ? Set.of(OrderStatus.CANCELLED)
+                : status.nextStatuses(shippingMethod);
     }
 
     public void recordStatus(OrderStatus newStatus, String note) {

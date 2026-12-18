@@ -1,0 +1,95 @@
+package com.naturalchill.backend.service;
+
+import com.naturalchill.backend.dto.CreateOrderRequest;
+import com.naturalchill.backend.dto.OrderItemRequest;
+import com.naturalchill.backend.dto.OrderResponseDTO;
+import com.naturalchill.backend.dto.RegisterSaleRequest;
+import com.naturalchill.backend.entity.*;
+import com.naturalchill.backend.notification.OrderCreatedEvent;
+import com.naturalchill.backend.payment.MercadoPagoClient;
+import com.naturalchill.backend.repository.OrderRepository;
+import com.naturalchill.backend.repository.ProductRepository;
+import com.naturalchill.backend.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+/** Una venta fuera de la web descuenta stock, queda finalizada, no manda mails y se puede anular. */
+class OffWebSaleTest {
+
+    private final OrderRepository orders = mock(OrderRepository.class);
+    private final ProductRepository products = mock(ProductRepository.class);
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+    private final OrderService service = new OrderService(orders, products, mock(UserRepository.class), events,
+            mock(MercadoPagoClient.class), mock(CouponService.class));
+    private final Product granola = new Product();
+
+    @BeforeEach
+    void setUp() {
+        granola.setId(1L);
+        granola.setName("Granola");
+        granola.setPrice(new BigDecimal("200"));
+        granola.setStock(10);
+        granola.setMinimumStock(0);
+        granola.setStockUnit("UNITS");
+        granola.setActive(true);
+        when(products.findAllByIdForUpdate(any())).thenReturn(List.of(granola));
+        when(orders.save(any())).thenAnswer(call -> call.getArgument(0));
+    }
+
+    private static List<OrderItemRequest> items() {
+        OrderItemRequest item = new OrderItemRequest();
+        item.setProductId(1L);
+        item.setQuantity(3);
+        return List.of(item);
+    }
+
+    private OrderResponseDTO sell(String discount) {
+        return service.registerSale(new RegisterSaleRequest(null, null, null, null, PaymentMethod.CASH, true,
+                discount == null ? null : new BigDecimal(discount), items()));
+    }
+
+    @Test
+    void discountsStockAndFinishesWithoutNotifyingANewOrder() {
+        OrderResponseDTO sale = sell("50");
+        assertEquals(7, granola.getStock());
+        assertEquals(OrderStatus.COMPLETED, sale.status());
+        assertEquals(0, sale.total().compareTo(new BigDecimal("550")));
+        assertTrue(sale.paid());
+        verify(events, never()).publishEvent(any(OrderCreatedEvent.class));
+    }
+
+    @Test
+    void canBeCancelledAndGivesTheStockBack() {
+        sell(null);
+        ArgumentCaptor<Order> saved = ArgumentCaptor.forClass(Order.class);
+        verify(orders).save(saved.capture());
+        when(orders.findById(5L)).thenReturn(Optional.of(saved.getValue()));
+        service.changeStatus(5L, OrderStatus.CANCELLED, null, false);
+        assertEquals(10, granola.getStock());
+    }
+
+    @Test
+    void rejectsADiscountBiggerThanTheSale() {
+        assertThrows(IllegalArgumentException.class, () -> sell("600.01"));
+    }
+
+    @Test
+    void customersCannotChooseCash() {
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setPaymentMethod(PaymentMethod.CASH);
+        request.setShippingMethod(ShippingMethod.PICKUP);
+        request.setItems(items());
+        assertThrows(IllegalArgumentException.class, () -> service.createOrder(request));
+        assertEquals(10, granola.getStock());
+    }
+}
