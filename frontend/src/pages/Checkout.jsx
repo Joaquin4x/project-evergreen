@@ -15,27 +15,8 @@ import {
   createMercadoPagoCheckout,
   createOrder,
 } from "../services/orderService";
-const images = import.meta.glob("../assets/*", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+import { getImageUrl } from "../utils/imageUrl";
 
-function getImageUrl(imageUrl) {
-  if (!imageUrl) return null;
-
-  if (imageUrl.startsWith("http")) {
-    return imageUrl;
-  }
-
-  const fileName = imageUrl.split("/").pop();
-
-  const imageKey = Object.keys(images).find(
-    (key) => key.split("/").pop() === fileName,
-  );
-
-  return imageKey ? images[imageKey] : null;
-}
 const shippingOptions = [
   {
     id: "montevideo",

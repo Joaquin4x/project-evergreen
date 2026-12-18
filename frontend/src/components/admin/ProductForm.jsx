@@ -1,8 +1,7 @@
 import { MIX_ROLES } from "../../utils/mixRules";
-import { useMemo, useState } from "react";
-import { ImageOff } from "lucide-react";
-import { availableImages, getImageUrl } from "../../utils/imageUrl";
+import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import ImageField from "./ImageField";
 import { GRAMS_PER_UNIT, packLabel } from "../../utils/productUnits";
 
 const inputClass =
@@ -83,11 +82,10 @@ function validate(form) {
 export default function ProductForm({ product, categories, saving, serverError, onSave, onCancel }) {
   const [form, setForm] = useState(() => toForm(product));
   const [errors, setErrors] = useState({});
-  const images = useMemo(() => availableImages(), []);
+  const [uploading, setUploading] = useState(false);
 
   const isGrams = form.stockUnit === "GRAMS";
   const unitChanged = product && product.stockUnit !== form.stockUnit;
-  const previewUrl = getImageUrl(form.imageUrl);
 
   function set(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -448,42 +446,15 @@ export default function ProductForm({ product, categories, saving, serverError, 
       <Field
         label="Imagen"
         htmlFor="product-image"
-        hint="Elegí una de las imágenes del sitio o pegá la URL de una imagen."
+        hint="Subí una foto, elegí una del sitio o pegá la URL de una imagen."
       >
-        <div className="flex gap-4">
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C7A15A]/15 bg-[#101511]">
-            {previewUrl ? (
-              <img src={previewUrl} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <ImageOff size={24} className="text-[#5C5A52]" aria-hidden="true" />
-            )}
-          </div>
-          <div className="min-w-0 flex-1 space-y-2">
-            <select
-              aria-label="Imagen del sitio"
-              className={inputClass}
-              value={images.some((image) => image.value === form.imageUrl) ? form.imageUrl : ""}
-              onChange={(e) => set("imageUrl", e.target.value)}
-            >
-              <option value="">Sin imagen / URL propia</option>
-              {images.map((image) => (
-                <option key={image.value} value={image.value}>
-                  {image.name}
-                </option>
-              ))}
-            </select>
-            <input
-              id="product-image"
-              className={inputClass}
-              value={form.imageUrl}
-              onChange={(e) => set("imageUrl", e.target.value)}
-              placeholder="https://… o /images/archivo.avif"
-            />
-            {form.imageUrl && !previewUrl && (
-              <p className="text-xs text-amber-200">No encontramos esa imagen en el sitio.</p>
-            )}
-          </div>
-        </div>
+        <ImageField
+          id="product-image"
+          value={form.imageUrl}
+          emptyLabel="Sin imagen / URL propia"
+          onChange={(imageUrl) => set("imageUrl", imageUrl)}
+          onUploadingChange={setUploading}
+        />
       </Field>
 
       {serverError && (
@@ -502,7 +473,7 @@ export default function ProductForm({ product, categories, saving, serverError, 
         </button>
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="rounded-xl bg-[#C7A15A] px-6 py-3 font-semibold text-[#101511] transition hover:bg-[#d6b36b] disabled:cursor-wait disabled:opacity-60"
         >
           {saving ? "Guardando…" : product ? "Guardar cambios" : "Crear producto"}
