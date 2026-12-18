@@ -1,3 +1,4 @@
+import { useStore } from "../../context/StoreContext";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -12,9 +13,6 @@ import {
   Store,
   X,
 } from "lucide-react";
-
-const WHATSAPP_URL = "https://wa.me/59895826290";
-const INSTAGRAM_URL = "https://www.instagram.com/naturalchilluy/";
 
 const LINKS = [
   { to: "/catalogo", label: "Productos", hint: "Todo el catálogo", Icon: Store },
@@ -50,6 +48,7 @@ function InstagramIcon({ size = 20 }) {
  * Se renderiza en <body>: el backdrop-blur del header limitaría un `fixed` a su alto.
  */
 export default function MobileMenu({ open, pathname, totalItems, onClose, onOpenCart }) {
+  const { store } = useStore();
   const closeButtonRef = useRef(null);
 
   useEffect(() => {
@@ -202,7 +201,7 @@ export default function MobileMenu({ open, pathname, totalItems, onClose, onOpen
         {/* Pie: contacto */}
         <div className="shrink-0 border-t border-[#C7A15A]/10 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <a
-            href={WHATSAPP_URL}
+            href={store.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             onClick={onClose}
@@ -212,14 +211,14 @@ export default function MobileMenu({ open, pathname, totalItems, onClose, onOpen
             Escribinos por WhatsApp
           </a>
           <a
-            href={INSTAGRAM_URL}
+            href={`https://www.instagram.com/${store.instagram}/`}
             target="_blank"
             rel="noopener noreferrer"
             onClick={onClose}
             className="mt-3 flex items-center justify-center gap-2 py-2 text-sm text-[#B8B3A7] transition hover:text-[#C7A15A]"
           >
             <InstagramIcon size={18} />
-            @naturalchilluy
+            @{store.instagram}
           </a>
         </div>
       </aside>

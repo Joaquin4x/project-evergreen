@@ -4,6 +4,7 @@ import com.naturalchill.backend.entity.Order;
 import com.naturalchill.backend.entity.OrderItem;
 import com.naturalchill.backend.entity.PaymentMethod;
 import com.naturalchill.backend.entity.ShippingMethod;
+import com.naturalchill.backend.entity.StoreInfo;
 
 import java.math.BigDecimal;
 
@@ -13,9 +14,6 @@ import static org.springframework.web.util.HtmlUtils.htmlEscape;
 final class OrderConfirmationEmail {
 
     static final String STORE = "Natural Chill";
-    static final String WHATSAPP_DISPLAY = "095 826 290";
-    static final String WHATSAPP_NUMBER = "59895826290";
-    static final String TRANSFER_ACCOUNT = "Banco Itaú, caja de ahorro en pesos N° 5156915";
 
     private static final String GOLD = "#C7A15A";
     private static final String DARK = "#101511";
@@ -24,10 +22,12 @@ final class OrderConfirmationEmail {
     private static final String MUTED = "#B8B3A7";
 
     private final Order order;
+    private final StoreInfo store;
     private final String trackingUrl;
 
-    OrderConfirmationEmail(Order order, String frontendUrl) {
+    OrderConfirmationEmail(Order order, StoreInfo store, String frontendUrl) {
         this.order = order;
+        this.store = store;
         this.trackingUrl = frontendUrl + "/pedido/" + order.getCode();
     }
 
@@ -57,7 +57,7 @@ final class OrderConfirmationEmail {
         if (order.getNotes() != null) {
             t.append("\nTus notas: ").append(order.getNotes()).append("\n");
         }
-        t.append("\n¿Dudas? Escribinos por WhatsApp al ").append(WHATSAPP_DISPLAY)
+        t.append("\n¿Dudas? Escribinos por WhatsApp al ").append(store.getWhatsapp())
                 .append(" con tu código de pedido.\n\n").append(STORE);
         return t.toString();
     }
@@ -101,8 +101,8 @@ final class OrderConfirmationEmail {
                 + notes
                 + "</td></tr>"
                 + "<tr><td style=\"padding:24px 8px;text-align:center;font-size:13px;line-height:20px;color:" + MUTED + ";\">"
-                + "¿Dudas? Escribinos por <a href=\"https://wa.me/" + WHATSAPP_NUMBER + "\" style=\"color:" + GOLD + ";\">WhatsApp al "
-                + WHATSAPP_DISPLAY + "</a> con tu código de pedido.</td></tr>"
+                + "¿Dudas? Escribinos por <a href=\"" + store.getWhatsappUrl() + "\" style=\"color:" + GOLD + ";\">WhatsApp al "
+                + store.getWhatsapp() + "</a> con tu código de pedido.</td></tr>"
                 + "</table></td></tr></table></body></html>";
     }
 
@@ -165,8 +165,8 @@ final class OrderConfirmationEmail {
             return "Pago recibido. ¡Gracias!";
         }
         if (order.getPaymentMethod() == PaymentMethod.BANK_TRANSFER) {
-            return "Transferencia bancaria: transferí " + money(order.getTotal()) + " a " + TRANSFER_ACCOUNT
-                    + " y mandanos el comprobante por WhatsApp al " + WHATSAPP_DISPLAY + " con tu código "
+            return "Transferencia bancaria: transferí " + money(order.getTotal()) + " a " + store.getTransferAccount()
+                    + " y mandanos el comprobante por WhatsApp al " + store.getWhatsapp() + " con tu código "
                     + order.getCode() + ". Preparamos tu pedido cuando se acredite el pago.";
         }
         return "Mercado Pago. Si todavía no completaste el pago, podés hacerlo desde la página de tu pedido.";

@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
 
@@ -48,6 +49,25 @@ public class ShippingRates {
     @Digits(integer = 6, fraction = 0, message = "El monto para el envío gratis tiene que ser en pesos enteros")
     @Column(nullable = false)
     private BigDecimal freeFrom = new BigDecimal("2500");
+
+    // Tiempos de entrega que lee el cliente. El default de la base completa la fila que ya estaba guardada.
+    @NotBlank(message = "Falta el tiempo de entrega a Montevideo")
+    @Size(max = 60, message = "El tiempo de entrega a Montevideo es demasiado largo")
+    @ColumnDefault("'De 1 a 2 días hábiles'")
+    @Column(nullable = false, length = 60)
+    private String montevideoTime = "De 1 a 2 días hábiles";
+
+    @NotBlank(message = "Falta el tiempo de entrega a Canelones")
+    @Size(max = 60, message = "El tiempo de entrega a Canelones es demasiado largo")
+    @ColumnDefault("'De 1 a 3 días hábiles'")
+    @Column(nullable = false, length = 60)
+    private String canelonesTime = "De 1 a 3 días hábiles";
+
+    @NotBlank(message = "Falta el tiempo de entrega al interior")
+    @Size(max = 60, message = "El tiempo de entrega al interior es demasiado largo")
+    @ColumnDefault("'De 2 a 5 días hábiles'")
+    @Column(nullable = false, length = 60)
+    private String interiorTime = "De 2 a 5 días hábiles";
 
     /** Costo para un pedido con ese subtotal. */
     public BigDecimal costFor(ShippingMethod method, BigDecimal subtotal) {

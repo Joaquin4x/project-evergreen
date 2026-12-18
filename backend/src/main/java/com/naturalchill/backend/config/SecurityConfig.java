@@ -106,7 +106,8 @@ public class SecurityConfig {
                                                                 "/api/products/**",
                                                                 "/api/categories/**",
                                                                 "/api/images/**",
-                                                                "/api/shipping")
+                                                                "/api/shipping",
+                                                                "/api/store")
                                                 .permitAll()
 
                                                 // Escrituras de catálogo, fabricación y usuarios: solo admin
@@ -117,6 +118,7 @@ public class SecurityConfig {
                                                                 "/api/mixes/**",
                                                                 "/api/coupons/**",
                                                                 "/api/shipping",
+                                                                "/api/store",
                                                                 "/api/orders/**",
                                                                 "/api/users/**")
                                                 .hasRole("ADMIN")
