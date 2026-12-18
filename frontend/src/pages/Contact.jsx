@@ -1,3 +1,4 @@
+import { useStore } from "../context/StoreContext";
 import { Mail, Clock } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
 import Container from "../components/layout/Container";
@@ -5,6 +6,7 @@ import Button from "../components/ui/Button";
 import ContactForm from "../components/contact/ContactForm";
 
 function Contact() {
+  const { store } = useStore();
   return (
     <main className="bg-[#101511] pt-28 text-[#F3EFE6]">
       <section className="pb-20">
@@ -63,10 +65,10 @@ function Contact() {
                   pedidos, envíos o lo que necesités.
                 </p>
 
-                <p className="mt-6 text-[#9EAD82]">+598 95 826 290</p>
+                <p className="mt-6 text-[#9EAD82]">{store.whatsapp}</p>
 
                 <Button
-                  href="https://wa.me/59895826290"
+                  href={store.whatsappUrl}
                   target="_blank"
                   className="mt-6 w-full"
                 >
@@ -76,24 +78,24 @@ function Contact() {
 
               <div className="grid grid-cols-2 border-x border-b border-[#C7A15A]/20">
                 <a
-                  href="https://www.instagram.com/naturalchilluy/"
+                  href={`https://www.instagram.com/${store.instagram}/`}
                   target="_blank"
                   rel="noreferrer"
                   className="border-r border-[#C7A15A]/20 p-6 transition hover:bg-[#182018]"
                 >
                   <FaInstagram className="text-[#C7A15A]" size={28} />
                   <p className="mt-4 font-bold">Instagram</p>
-                  <p className="text-sm text-[#B8B3A7]">@naturalchilluy</p>
+                  <p className="text-sm text-[#B8B3A7]">@{store.instagram}</p>
                 </a>
 
                 <a
-                  href="mailto:naturalchilluy@gmail.com"
+                  href={`mailto:${store.email}`}
                   className="p-6 transition hover:bg-[#182018]"
                 >
                   <Mail className="text-[#C7A15A]" />
                   <p className="mt-4 font-bold">Email</p>
                   <p className="text-sm text-[#B8B3A7]">
-                    naturalchilluy@gmail.com
+                    {store.email}
                   </p>
                 </a>
               </div>

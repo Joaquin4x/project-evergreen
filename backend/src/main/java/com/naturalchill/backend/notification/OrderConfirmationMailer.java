@@ -2,6 +2,7 @@ package com.naturalchill.backend.notification;
 
 import com.naturalchill.backend.entity.Order;
 import com.naturalchill.backend.repository.OrderRepository;
+import com.naturalchill.backend.repository.StoreInfoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,14 +24,17 @@ public class OrderConfirmationMailer {
     private static final Logger log = LoggerFactory.getLogger(OrderConfirmationMailer.class);
 
     private final OrderRepository orderRepository;
+    private final StoreInfoRepository storeInfo;
     private final StoreMailer mailer;
     private final String frontendUrl;
 
     public OrderConfirmationMailer(
             OrderRepository orderRepository,
+            StoreInfoRepository storeInfo,
             StoreMailer mailer,
             @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
         this.orderRepository = orderRepository;
+        this.storeInfo = storeInfo;
         this.mailer = mailer;
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
     }
@@ -50,7 +54,7 @@ public class OrderConfirmationMailer {
     }
 
     private void send(Order order) {
-        OrderConfirmationEmail email = new OrderConfirmationEmail(order, frontendUrl);
+        OrderConfirmationEmail email = new OrderConfirmationEmail(order, storeInfo.current(), frontendUrl);
         try {
             mailer.send(order.getCustomerEmail(), email.subject(), email.text(), email.html());
         } catch (Exception e) {

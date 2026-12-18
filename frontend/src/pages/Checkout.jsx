@@ -1,3 +1,4 @@
+import { useStore } from "../context/StoreContext";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CreditCard, Landmark, Nut, Truck, Store } from "lucide-react";
@@ -22,28 +23,24 @@ const shippingOptions = [
     id: "montevideo",
     method: "MONTEVIDEO",
     title: "Envío Estándar Montevideo",
-    time: "48 horas",
     icon: Truck,
   },
   {
     id: "canelones",
     method: "CANELONES",
     title: "Envío Estándar Canelones",
-    time: "48 horas",
     icon: Truck,
   },
   {
     id: "interior",
     method: "INTERIOR",
     title: "Envío al Interior",
-    time: "De 2 a 4 días hábiles",
     icon: Truck,
   },
   {
     id: "pickup",
     method: "PICKUP",
     title: "Pick Up",
-    time: "Retiro coordinado",
     icon: Store,
   },
 ];
@@ -54,10 +51,13 @@ function Checkout() {
   const { user } = useAuth();
   const { rates, failed: ratesFailed, refresh: refreshRates } = useShipping();
 
-  // La app puede llevar horas abierta: al entrar se piden los costos vigentes.
+  const { store, refresh: refreshStore } = useStore();
+
+  // La app puede llevar horas abierta: al entrar se piden los datos vigentes.
   useEffect(() => {
     refreshRates();
-  }, [refreshRates]);
+    refreshStore();
+  }, [refreshRates, refreshStore]);
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -340,7 +340,9 @@ function Checkout() {
                         <div>
                           <p className="font-semibold">{option.title}</p>
                           <p className="text-sm text-[#B8B3A7]">
-                            {option.time}
+                            {option.method === "PICKUP"
+                              ? "Retiro coordinado"
+                              : rates?.[`${option.method.toLowerCase()}Time`]}
                           </p>
                         </div>
                       </div>
@@ -405,11 +407,10 @@ function Checkout() {
                   <p className="font-bold text-[#F3EFE6]">
                     Transferencia bancaria
                   </p>
-                  <p className="mt-2">Banco Itaú</p>
-                  <p> N° de Cuenta Pesos 5156915 CAJA DE AHORRO</p>
+                  <p className="mt-2">{store.transferAccount ?? "Te mostramos la cuenta al confirmar el pedido."}</p>
                   <p>
                     Una vez realizada la transferencia, enviar comprobante a
-                    nuestro WhatsApp 095 826 290.
+                    nuestro WhatsApp {store.whatsapp}.
                   </p>
                   <p>
                     Incluí el código de tu pedido en el mensaje. Posteriormente

@@ -1,3 +1,4 @@
+import { useStore } from "../context/StoreContext";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CheckCircle, Circle, CreditCard, XCircle } from "lucide-react";
@@ -13,8 +14,6 @@ import {
   lifecycleSteps,
   trackOrder,
 } from "../services/orderService";
-
-const WHATSAPP_NUMBER = "59895826290";
 
 function formatDate(value) {
   if (!value) return "";
@@ -191,6 +190,13 @@ function Timeline({ order }) {
 }
 
 function OrderStatus() {
+  const { store, refresh: refreshStore } = useStore();
+
+  // La app puede llevar horas abierta: la cuenta para transferir tiene que ser la vigente.
+  useEffect(() => {
+    refreshStore();
+  }, [refreshStore]);
+
   const { code } = useParams();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -327,12 +333,13 @@ function OrderStatus() {
               {order.paymentMethod === "BANK_TRANSFER" ? (
                 <>
                   <p className="mt-2">
-                    Transferí a Banco Itaú, caja de ahorro en pesos N° 5156915, y envianos el
-                    comprobante por WhatsApp con tu código de pedido.
+                    {store.transferAccount
+                      ? `Transferí a ${store.transferAccount}, y envianos el comprobante por WhatsApp con tu código de pedido.`
+                      : "Escribinos por WhatsApp con tu código de pedido y te pasamos la cuenta para transferir."}
                   </p>
                   <Button
                     variant="whatsapp"
-                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`}
+                    href={`${store.whatsappUrl}?text=${whatsappText}`}
                     target="_blank"
                     className="mt-4"
                   >
@@ -347,7 +354,7 @@ function OrderStatus() {
                   </p>
                   <MercadoPagoButton code={order.code} initialError={paymentError} />
                   <a
-                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`}
+                    href={`${store.whatsappUrl}?text=${whatsappText}`}
                     target="_blank"
                     rel="noreferrer"
                     className="mt-4 block text-sm text-[#C7A15A] underline-offset-4 hover:underline"

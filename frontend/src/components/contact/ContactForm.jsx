@@ -1,9 +1,7 @@
+import { useStore } from "../../context/StoreContext";
 import { useState } from "react";
 import { CheckCircle, Mail } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
-
-const WHATSAPP_NUMBER = "59895826290";
-const CONTACT_EMAIL = "naturalchilluy@gmail.com";
 
 const REASONS = [
   "Consulta sobre productos",
@@ -62,6 +60,7 @@ function Field({ label, error, children }) {
  * en WhatsApp (o en el programa de correo), listo para enviar.
  */
 export default function ContactForm() {
+  const { store } = useStore();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [sentVia, setSentVia] = useState(null);
@@ -79,13 +78,13 @@ export default function ContactForm() {
     const text = buildMessage(form);
     if (channel === "whatsapp") {
       window.open(
-        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
+        `${store.whatsappUrl}?text=${encodeURIComponent(text)}`,
         "_blank",
         "noopener,noreferrer",
       );
     } else {
       const subject = `${form.reason} · ${form.name.trim()}`;
-      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+      window.location.href = `mailto:${store.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
     }
     setSentVia(channel);
   }

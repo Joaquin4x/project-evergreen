@@ -1,6 +1,6 @@
 import api from "./api";
 
-/** Costos de envío: { montevideo, canelones, interior, freeFrom }. */
+/** Costos de envío: { montevideo, canelones, interior, freeFrom } y los tiempos de entrega (montevideoTime…). */
 export const getShippingRates = async () => {
   const response = await api.get("/shipping");
   return response.data;

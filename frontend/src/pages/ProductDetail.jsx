@@ -1,3 +1,4 @@
+import { useStore } from "../context/StoreContext";
 import { availableUnits, packOptions, saleUnitLabel } from "../utils/productUnits";
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
@@ -12,6 +13,7 @@ import { getImageUrl } from "../utils/imageUrl";
 
 
 function ProductDetail() {
+  const { store } = useStore();
   const { id } = useParams();
 
   const [product, setProduct] = useState(null);
@@ -345,7 +347,7 @@ function ProductDetail() {
             <Button
               variant="secondary"
               className="mt-8 w-full"
-              href="https://wa.me/59895826290"
+              href={store.whatsappUrl}
               target="_blank"
             >
               ¿Tenés dudas? Escribinos al WhatsApp
