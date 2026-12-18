@@ -3,11 +3,11 @@
 // shortcut: se calcula en el navegador con todos los pedidos; si pasan de unos miles, hacerlo en el backend.
 
 /** "Mezcla personalizada (500 g)" cuenta como un solo producto: la mezcla. */
-function itemKey(item) {
+export function itemKey(item) {
   return item.productId ? `p${item.productId}` : item.name.replace(/\s*\(.*\)$/, "");
 }
 
-function itemName(item) {
+export function itemName(item) {
   return item.productId ? item.name : item.name.replace(/\s*\(.*\)$/, "");
 }
 

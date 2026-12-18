@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ImageOff, Package, Pencil, Plus, RefreshCw, Search, Star } from "lucide-react";
 import AdminModal from "../../components/admin/AdminModal";
 import ProductForm from "../../components/admin/ProductForm";
+import { isLowStock } from "../../utils/dashboard";
 import { getCategories } from "../../services/categoryService";
 import { apiErrorMessage } from "../../services/orderService";
 import {
@@ -42,7 +43,6 @@ function normalize(text) {
 }
 
 const isGrams = (product) => product.stockUnit === "GRAMS";
-const isLowStock = (product) => product.stock <= product.minimumStock;
 
 function formatStock(product) {
   if (!isGrams(product)) return `${product.stock.toLocaleString("es-UY")} u.`;

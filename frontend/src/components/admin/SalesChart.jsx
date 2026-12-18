@@ -1,17 +1,8 @@
-const salesData = [
-  { month: "Feb", value: 72000 },
-  { month: "Mar", value: 84000 },
-  { month: "Abr", value: 79000 },
-  { month: "May", value: 103000 },
-  { month: "Jun", value: 115000 },
-  { month: "Jul", value: 128500 },
-];
-
-function SalesChart() {
-  const maximum = Math.max(...salesData.map((item) => item.value));
+function SalesChart({ months, change }) {
+  const maximum = Math.max(...months.map((item) => item.total), 1);
 
   return (
-    <article className="rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-7 lg:col-span-2">
+    <article className="rounded-3xl border border-[#C7A15A]/10 bg-[#182018] p-7 xl:col-span-2">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#C7A15A]">
@@ -23,22 +14,25 @@ function SalesChart() {
           </h3>
         </div>
 
-        <div className="rounded-full bg-emerald-400/10 px-4 py-2 text-sm font-bold text-emerald-400">
-          +11,7% este mes
-        </div>
+        {change !== null && (
+          <div className={`rounded-full px-4 py-2 text-sm font-bold ${change < 0 ? "bg-red-400/10 text-red-400" : "bg-emerald-400/10 text-emerald-400"}`}>
+            {change > 0 ? "+" : ""}
+            {change}% este mes
+          </div>
+        )}
       </div>
 
       <div className="mt-10 flex h-64 items-end justify-between gap-3 border-b border-[#C7A15A]/10">
-        {salesData.map((item) => {
-          const height = (item.value / maximum) * 100;
+        {months.map((item) => {
+          const height = (item.total / maximum) * 100;
 
           return (
             <div
-              key={item.month}
+              key={item.key}
               className="group flex h-full flex-1 flex-col items-center justify-end"
             >
               <span className="mb-3 text-xs font-semibold text-[#B8B3A7] opacity-0 transition group-hover:opacity-100">
-                ${item.value.toLocaleString("es-UY")}
+                ${Math.round(item.total).toLocaleString("es-UY")}
               </span>
 
               <div
@@ -47,7 +41,7 @@ function SalesChart() {
               />
 
               <span className="mt-3 pb-3 text-xs text-[#B8B3A7]">
-                {item.month}
+                {item.label}
               </span>
             </div>
           );
