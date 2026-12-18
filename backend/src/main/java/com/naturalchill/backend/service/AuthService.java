@@ -32,6 +32,7 @@ public class AuthService {
     private final UserMapper userMapper;
     private final AddressMapper addressMapper;
     private final PasswordEncoder passwordEncoder;
+    private final CouponService coupons;
 
     public AuthService(
             AuthenticationManager authenticationManager,
@@ -40,7 +41,8 @@ public class AuthService {
             JwtService jwtService,
             UserMapper userMapper,
             AddressMapper addressMapper,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            CouponService coupons
     ) {
         this.authenticationManager = authenticationManager;
         this.userDetailsService = userDetailsService;
@@ -49,6 +51,7 @@ public class AuthService {
         this.userMapper = userMapper;
         this.addressMapper = addressMapper;
         this.passwordEncoder = passwordEncoder;
+        this.coupons = coupons;
     }
 
     public AuthResponseDTO login(LoginRequestDTO request) {
@@ -128,6 +131,7 @@ public class AuthService {
                 .build();
 
         User savedUser = userRepository.save(user);
+        coupons.sendWelcome(savedUser.getEmail(), savedUser.getFirstName());
 
         return userMapper.toResponseDTO(savedUser);
     }

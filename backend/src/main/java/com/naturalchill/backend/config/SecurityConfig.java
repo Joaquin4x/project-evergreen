@@ -93,6 +93,10 @@ public class SecurityConfig {
                                                                 "/api/payments/mercadopago/webhook")
                                                 .permitAll()
 
+                                                // Cupones: el checkout solo puede consultar un código
+                                                .requestMatchers(HttpMethod.POST, "/api/coupons/check")
+                                                .permitAll()
+
                                                 // Datos internos del negocio: solo admin
                                                 .requestMatchers(HttpMethod.GET, "/api/products/low-stock")
                                                 .hasRole("ADMIN")
@@ -110,6 +114,7 @@ public class SecurityConfig {
                                                                 "/api/categories/**",
                                                                 "/api/images/**",
                                                                 "/api/mixes/**",
+                                                                "/api/coupons/**",
                                                                 "/api/orders/**",
                                                                 "/api/users/**")
                                                 .hasRole("ADMIN")

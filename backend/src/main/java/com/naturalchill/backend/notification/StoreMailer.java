@@ -18,6 +18,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.springframework.web.util.HtmlUtils.htmlEscape;
+
 /**
  * Envía los emails de la tienda. Con BREVO_API_KEY usa la API HTTPS de Brevo (Railway bloquea la
  * salida por SMTP); si no, usa SMTP (MAIL_HOST). Sin remitente (MAIL_FROM) no envía nada.
@@ -105,6 +107,23 @@ public class StoreMailer {
         helper.setSubject(subject);
         helper.setText(text, html);
         sender.send(message);
+    }
+
+    /** Diseño común de los emails de cuenta. bodyHtml va tal cual: quien llama escapa los datos. */
+    static String page(String subject, String eyebrow, String title, String bodyHtml) {
+        return "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\">"
+                + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + htmlEscape(subject) + "</title></head>"
+                + "<body style=\"margin:0;padding:0;background:#101511;font-family:Arial,Helvetica,sans-serif;\">"
+                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#101511;\">"
+                + "<tr><td align=\"center\" style=\"padding:32px 16px;\">"
+                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;\">"
+                + "<tr><td style=\"padding-bottom:24px;text-align:center;font-size:22px;font-weight:bold;color:#F3EFE6;\">"
+                + OrderConfirmationEmail.STORE + "</td></tr>"
+                + "<tr><td style=\"background:#182018;border-radius:16px;padding:32px;\">"
+                + "<p style=\"margin:0 0 8px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#C7A15A;\">" + htmlEscape(eyebrow) + "</p>"
+                + "<h1 style=\"margin:0 0 16px;font-size:24px;color:#F3EFE6;\">" + htmlEscape(title) + "</h1>"
+                + bodyHtml
+                + "</td></tr></table></td></tr></table></body></html>";
     }
 
     private static Map<String, String> contact(InternetAddress address) {

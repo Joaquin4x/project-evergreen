@@ -43,23 +43,12 @@ public class PasswordResetMailer {
                 + link + "\n\n"
                 + "Si no fuiste vos, ignorá este email: tu contraseña no cambia.\n\n"
                 + OrderConfirmationEmail.STORE;
-        String html = "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\">"
-                + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + htmlEscape(subject) + "</title></head>"
-                + "<body style=\"margin:0;padding:0;background:#101511;font-family:Arial,Helvetica,sans-serif;\">"
-                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#101511;\">"
-                + "<tr><td align=\"center\" style=\"padding:32px 16px;\">"
-                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;\">"
-                + "<tr><td style=\"padding-bottom:24px;text-align:center;font-size:22px;font-weight:bold;color:#F3EFE6;\">"
-                + OrderConfirmationEmail.STORE + "</td></tr>"
-                + "<tr><td style=\"background:#182018;border-radius:16px;padding:32px;\">"
-                + "<p style=\"margin:0 0 8px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#C7A15A;\">Tu cuenta</p>"
-                + "<h1 style=\"margin:0 0 16px;font-size:24px;color:#F3EFE6;\">Hola, " + htmlEscape(firstName) + "</h1>"
-                + "<p style=\"margin:0 0 24px;font-size:15px;line-height:22px;color:#B8B3A7;\">Pediste cambiar tu contraseña. "
-                + "Tocá el botón para elegir una nueva. El link vale por " + validMinutes + " minutos y se puede usar una sola vez.</p>"
-                + "<p style=\"margin:0 0 24px;\"><a href=\"" + htmlEscape(link) + "\" style=\"display:inline-block;background:#C7A15A;"
-                + "color:#101511;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:10px;\">Elegir contraseña nueva</a></p>"
-                + "<p style=\"margin:0;font-size:13px;line-height:20px;color:#777F72;\">Si no fuiste vos, ignorá este email: tu contraseña no cambia.</p>"
-                + "</td></tr></table></td></tr></table></body></html>";
+        String html = StoreMailer.page(subject, "Tu cuenta", "Hola, " + firstName,
+                        "<p style=\"margin:0 0 24px;font-size:15px;line-height:22px;color:#B8B3A7;\">Pediste cambiar tu contraseña. "
+                        + "Tocá el botón para elegir una nueva. El link vale por " + validMinutes + " minutos y se puede usar una sola vez.</p>"
+                        + "<p style=\"margin:0 0 24px;\"><a href=\"" + htmlEscape(link) + "\" style=\"display:inline-block;background:#C7A15A;"
+                        + "color:#101511;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:10px;\">Elegir contraseña nueva</a></p>"
+                        + "<p style=\"margin:0;font-size:13px;line-height:20px;color:#777F72;\">Si no fuiste vos, ignorá este email: tu contraseña no cambia.</p>");
         try {
             mailer.send(to, subject, text, html);
         } catch (Exception e) {

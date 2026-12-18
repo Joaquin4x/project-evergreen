@@ -137,8 +137,14 @@ public class MercadoPagoService {
 
     private Map<String, Object> preferenceFor(Order order) {
         List<Map<String, Object>> items = new ArrayList<>();
-        for (OrderItem item : order.getItems()) {
-            items.add(item(item.getName(), item.getQuantity(), item.getUnitPrice()));
+        if (order.getCouponCode() != null) {
+            // Mercado Pago no resta descuentos: se cobra una sola línea con los productos ya rebajados.
+            items.add(item("Pedido " + order.getCode() + " (cupón " + order.getCouponCode() + ")", 1,
+                    order.getTotal().subtract(order.getShippingCost())));
+        } else {
+            for (OrderItem item : order.getItems()) {
+                items.add(item(item.getName(), item.getQuantity(), item.getUnitPrice()));
+            }
         }
         if (order.getShippingCost().signum() > 0) {
             items.add(item("Envío", 1, order.getShippingCost()));
