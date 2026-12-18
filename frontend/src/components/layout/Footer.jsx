@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Container from "./Container";
 import { getCategories } from "../../services/categoryService";
-import { SHIPPING_COSTS, FREE_SHIPPING_FROM } from "../../services/orderService";
+import { useShipping } from "../../context/ShippingContext";
 import { getActiveProducts } from "../../services/productService";
 import { categoriesWithProducts, catalogUrl } from "../../utils/categories";
 
@@ -15,6 +15,7 @@ const INFO_LINKS = [
 ];
 
 function Footer() {
+  const { rates } = useShipping();
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
@@ -89,13 +90,15 @@ function Footer() {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-[#9EAD82]">Envíos</h4>
             <ul className="mt-6 space-y-3">
-              <li>Montevideo · ${SHIPPING_COSTS.MONTEVIDEO}</li>
-              <li>Canelones · ${SHIPPING_COSTS.CANELONES}</li>
-              <li>Interior · ${SHIPPING_COSTS.INTERIOR}</li>
+              <li>Montevideo{rates && ` · $${rates.montevideo}`}</li>
+              <li>Canelones{rates && ` · $${rates.canelones}`}</li>
+              <li>Interior{rates && ` · $${rates.interior}`}</li>
               <li>Retiro en local · gratis</li>
-              <li className="font-semibold text-[#C7A15A]">
-                Envío gratis desde ${FREE_SHIPPING_FROM.toLocaleString("es-UY")}
-              </li>
+              {rates && (
+                <li className="font-semibold text-[#C7A15A]">
+                  Envío gratis desde ${rates.freeFrom.toLocaleString("es-UY")}
+                </li>
+              )}
             </ul>
           </div>
         </div>

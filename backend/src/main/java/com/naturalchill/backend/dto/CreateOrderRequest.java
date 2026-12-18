@@ -7,6 +7,7 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Getter
@@ -38,6 +39,9 @@ public class CreateOrderRequest {
 
     @NotNull(message = "Elegí un método de envío")
     private ShippingMethod shippingMethod;
+
+    /** El envío que vio el cliente: no fija el precio, solo evita cobrarle otro si cambió mientras compraba. */
+    private BigDecimal shippingCost;
 
     @NotNull(message = "Elegí un método de pago")
     private PaymentMethod paymentMethod;

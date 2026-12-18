@@ -9,6 +9,7 @@ import com.naturalchill.backend.notification.OrderCreatedEvent;
 import com.naturalchill.backend.payment.MercadoPagoClient;
 import com.naturalchill.backend.repository.OrderRepository;
 import com.naturalchill.backend.repository.ProductRepository;
+import com.naturalchill.backend.repository.ShippingRatesRepository;
 import com.naturalchill.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,8 +30,9 @@ class OffWebSaleTest {
     private final OrderRepository orders = mock(OrderRepository.class);
     private final ProductRepository products = mock(ProductRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+    private final ShippingRatesRepository shippingRates = mock(ShippingRatesRepository.class);
     private final OrderService service = new OrderService(orders, products, mock(UserRepository.class), events,
-            mock(MercadoPagoClient.class), mock(CouponService.class));
+            mock(MercadoPagoClient.class), mock(CouponService.class), shippingRates);
     private final Product granola = new Product();
 
     @BeforeEach
