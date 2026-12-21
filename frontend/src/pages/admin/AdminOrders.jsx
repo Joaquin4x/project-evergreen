@@ -15,10 +15,16 @@ import {
   updateOrderStatus,
 } from "../../services/orderService";
 
+const UNPAID = "UNPAID";
+
 const FILTERS = [
   { value: "", label: "Todos" },
+  { value: UNPAID, label: "Falta cobrar" },
   ...Object.entries(ORDER_STATUS).map(([value, { label }]) => ({ value, label })),
 ];
+
+/** Sin cobrar, también si ya se entregó. Lo cancelado no se debe. */
+const isUnpaid = (order) => !order.paid && order.status !== "CANCELLED";
 
 function money(value) {
   return `$${Number(value).toLocaleString("es-UY")}`;
@@ -77,6 +83,15 @@ function OrderDetail({ order, onChanged }) {
         window.confirm(
           `¿Devolver también ${money(order.total)} al cliente por Mercado Pago?\n\nAceptar: devolver el dinero y cancelar.\nCancelar: solo cancelar el pedido (la devolución la hacés vos).`,
         );
+    }
+    if (
+      status === "COMPLETED" &&
+      !order.paid &&
+      !window.confirm(
+        `Falta cobrar ${money(order.total)} del pedido ${order.code}. ¿Finalizarlo igual?\n\nSi ya lo cobraste, tocá Cancelar y marcalo como pagado primero.`,
+      )
+    ) {
+      return;
     }
     run(() => updateOrderStatus(order.id, status, note, refund));
   }
@@ -245,13 +260,14 @@ function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Cada cambio de filtro o "Actualizar" suma 1 y vuelve a pedir la lista.
+  // Cada cambio de filtro o "Actualizar" suma 1 y vuelve a pedir la lista. Se piden todos
+  // y se filtra acá: así el total sin cobrar no depende del filtro.
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
-    getOrders(filter)
+    getOrders()
       .then((data) => {
         if (!cancelled) {
           setOrders(data);
@@ -270,14 +286,18 @@ function AdminOrders() {
     return () => {
       cancelled = true;
     };
-  }, [filter, reloadKey]);
+  }, [reloadKey]);
 
   const visible = useMemo(() => {
     const search = normalize(query.trim());
-    return orders.filter((o) =>
-      normalize(`${o.code} ${o.customerName} ${o.customerEmail} ${o.customerPhone}`).includes(search),
+    return orders.filter(
+      (o) =>
+        (!filter || (filter === UNPAID ? isUnpaid(o) : o.status === filter)) &&
+        normalize(`${o.code} ${o.customerName} ${o.customerEmail} ${o.customerPhone}`).includes(search),
     );
-  }, [orders, query]);
+  }, [orders, filter, query]);
+
+  const unpaid = orders.filter(isUnpaid);
 
   function reload(nextFilter = filter) {
     setLoading(true);
@@ -294,12 +314,7 @@ function AdminOrders() {
   }
 
   function handleChanged(updated) {
-    setOrders((current) =>
-      current
-        .map((order) => (order.id === updated.id ? updated : order))
-        // Si cambió de estado y hay filtro activo, deja de corresponder a la lista.
-        .filter((order) => !filter || order.status === filter),
-    );
+    setOrders((current) => current.map((order) => (order.id === updated.id ? updated : order)));
   }
 
   return (
@@ -365,6 +380,14 @@ function AdminOrders() {
           ))}
         </div>
 
+        {unpaid.length > 0 && (
+          <p className="mb-6 text-sm text-amber-300">
+            Falta cobrar{" "}
+            <strong>{money(unpaid.reduce((sum, order) => sum + Number(order.total), 0))}</strong> en {unpaid.length}{" "}
+            {unpaid.length === 1 ? "pedido" : "pedidos"}.
+          </p>
+        )}
+
         {error && (
           <p role="alert" className="mb-6 text-red-300">
             {error}
@@ -378,7 +401,9 @@ function AdminOrders() {
             <p className="p-8 text-center text-[#B8B3A7]">
               {query.trim()
                 ? "Ningún pedido coincide con la búsqueda."
-                : `No hay pedidos${filter ? " en este estado" : ""}.`}
+                : filter === UNPAID
+                  ? "No hay pedidos sin cobrar."
+                  : `No hay pedidos${filter ? " en este estado" : ""}.`}
             </p>
           ) : (
             <ul>
@@ -406,7 +431,7 @@ function AdminOrders() {
                       </span>
                       <span className="hidden font-semibold md:block">
                         {money(order.total)}
-                        {!order.paid && order.status !== "CANCELLED" && (
+                        {isUnpaid(order) && (
                           <span className="block text-xs font-normal text-amber-300">Pago pendiente</span>
                         )}
                       </span>
@@ -419,7 +444,7 @@ function AdminOrders() {
                         <span>{order.customerName}</span>
                         {order.offWeb && <span className="text-[#8F8A7F]">Fuera de la web</span>}
                         <span className="font-semibold text-[#F3EFE6]">{money(order.total)}</span>
-                        {!order.paid && order.status !== "CANCELLED" && (
+                        {isUnpaid(order) && (
                           <span className="text-amber-300">Pago pendiente</span>
                         )}
                       </span>
