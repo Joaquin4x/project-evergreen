@@ -2,11 +2,13 @@ import {
   DollarSign,
   ShoppingBag,
   Receipt,
+  TrendingUp,
   TriangleAlert,
 } from "lucide-react";
 
 const icons = {
   "Ventas del mes": DollarSign,
+  "Ganancia del mes": TrendingUp,
   "Pedidos del mes": ShoppingBag,
   "Ticket promedio": Receipt,
   "Stock bajo": TriangleAlert,

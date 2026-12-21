@@ -15,6 +15,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -78,6 +80,29 @@ class OffWebSaleTest {
         when(orders.findById(5L)).thenReturn(Optional.of(saved.getValue()));
         service.changeStatus(5L, OrderStatus.CANCELLED, null, false);
         assertEquals(10, granola.getStock());
+    }
+
+    @Test
+    void keepsTheCostOfTheMomentAndShowsItOnlyToTheAdmin() {
+        granola.setCost(new BigDecimal("120"));
+        assertNull(sell(null).items().getFirst().unitCost());
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("admin", null, "ROLE_ADMIN"));
+        try {
+            assertEquals(new BigDecimal("120"), sell(null).items().getFirst().unitCost());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void bulkCostIsPer100Grams() {
+        granola.setStockUnit("GRAMS");
+        granola.setCost(new BigDecimal("45.50"));
+        assertEquals(new BigDecimal("113.75"), granola.costOf(250));
+        granola.setCost(null);
+        assertNull(granola.costOf(250));
     }
 
     @Test

@@ -9,6 +9,7 @@ import lombok.*;
 import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,6 +63,10 @@ public class Product {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    /** Lo que le cuesta al negocio, en la misma unidad que `price`. Null = sin cargar. Solo lo ve el admin. */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal cost;
+
     /**
      * Paquetes de un producto a granel (por ejemplo 250 g, 500 g y 1 kg), cada uno
      * con su precio. Si un producto a granel no tiene paquetes, se vende de a 100 g
@@ -102,6 +107,16 @@ public class Product {
                 .map(ProductPack::getPrice)
                 .findFirst()
                 .orElse(null);
+    }
+
+    /** Costo de esa cantidad de stock (gramos o unidades), o null si no se cargó el costo. */
+    public BigDecimal costOf(int stockAmount) {
+        if (cost == null) {
+            return null;
+        }
+        BigDecimal total = cost.multiply(BigDecimal.valueOf(stockAmount));
+        // A granel el costo es cada 100 g.
+        return "GRAMS".equals(stockUnit) ? total.divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP) : total;
     }
 
     /** Se vende en paquetes (y no de a 100 g). */
