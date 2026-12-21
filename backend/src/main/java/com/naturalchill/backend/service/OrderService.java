@@ -16,6 +16,7 @@ import com.naturalchill.backend.repository.OrderRepository;
 import com.naturalchill.backend.repository.ProductRepository;
 import com.naturalchill.backend.repository.ShippingRatesRepository;
 import com.naturalchill.backend.repository.UserRepository;
+import com.naturalchill.backend.security.CurrentUser;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -241,6 +242,7 @@ public class OrderService {
                         .quantity(quantity)
                         .packGrams(packGrams)
                         .unitPrice(unitPrice)
+                        .unitCost(product.costOf(stockPerUnit))
                         .subtotal(unitPrice.multiply(BigDecimal.valueOf(quantity)))
                         .build());
             } else {
@@ -257,6 +259,7 @@ public class OrderService {
                         .name("Mezcla personalizada (" + mix.getTotalGrams() + " g)")
                         .quantity(quantity)
                         .unitPrice(mix.getTotalPrice())
+                        .unitCost(mixCost(mix))
                         .subtotal(mix.getTotalPrice().multiply(BigDecimal.valueOf(quantity)))
                         .build());
             }
@@ -472,6 +475,19 @@ public class OrderService {
         return mix;
     }
 
+    /** Null si a algún ingrediente le falta el costo. */
+    private static BigDecimal mixCost(CustomMix mix) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (CustomMixComponent component : mix.getComponents()) {
+            BigDecimal cost = component.getProduct().costOf(component.getGrams());
+            if (cost == null) {
+                return null;
+            }
+            total = total.add(cost);
+        }
+        return total;
+    }
+
     /** Devuelve al stock lo que el pedido había descontado. */
     private void restoreStock(Order order) {
         Map<Long, Integer> toRestore = new HashMap<>();
@@ -538,12 +554,15 @@ public class OrderService {
     }
 
     private OrderResponseDTO toDto(Order order, boolean includeContact) {
+        // includeContact no alcanza: también es true para quien acaba de comprar.
+        boolean admin = CurrentUser.isAdmin();
         List<OrderResponseDTO.Item> items = order.getItems().stream()
                 .map(item -> new OrderResponseDTO.Item(
                         item.getProduct() != null ? item.getProduct().getId() : null,
                         item.getName(),
                         item.getQuantity(),
                         item.getUnitPrice(),
+                        admin ? item.getUnitCost() : null,
                         item.getSubtotal(),
                         item.getCustomMix() == null
                                 ? List.of()

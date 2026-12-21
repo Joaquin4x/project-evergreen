@@ -80,6 +80,16 @@ function AdminDashboard() {
       ...changeStat(current.total, previous.total),
     },
     {
+      title: "Ganancia del mes",
+      value: current.costedCount ? money(current.profit) : "—",
+      description: current.costedCount
+        ? `De ${current.costedCount} de ${current.count} pedidos, los que tienen costos. Sin envíos ni comisiones de Mercado Pago.`
+        : "Cargá el costo en Productos: se cuenta en las ventas nuevas.",
+      change:
+        current.costedRevenue > 0 ? `Margen ${Math.round((current.profit / current.costedRevenue) * 100)}%` : "Sin costos",
+      type: !current.costedCount ? "neutral" : current.profit < 0 ? "warning" : "positive",
+    },
+    {
       title: "Pedidos del mes",
       value: current.count.toLocaleString("es-UY"),
       description: `Contra ${previous.count} el mes anterior.`,
@@ -122,7 +132,7 @@ function AdminDashboard() {
 
       {error && <p className="mt-6 text-sm text-red-400">{error}</p>}
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         {stats.map((stat) => (
           <StatCard key={stat.title} stat={stat} />
         ))}
@@ -171,7 +181,9 @@ function AdminDashboard() {
                 <li key={product.name} className="flex items-center justify-between gap-3 text-sm">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold" title={product.name}>{product.name}</span>
-                    <span className="text-[#8d927f]">{product.quantity} vendidos</span>
+                    <span className="text-[#8d927f]">{product.quantity} vendidos
+                      {product.profit !== null && ` · ganancia ${money(product.profit)}`}
+                    </span>
                   </span>
                   <span className="shrink-0 font-semibold text-[#C7A15A]">{money(product.revenue)}</span>
                 </li>

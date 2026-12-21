@@ -2,7 +2,7 @@ import { MIX_ROLES } from "../../utils/mixRules";
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import ImageField from "./ImageField";
-import { GRAMS_PER_UNIT, packLabel } from "../../utils/productUnits";
+import { GRAMS_PER_UNIT, packLabel, unitProfits } from "../../utils/productUnits";
 
 const inputClass =
   "w-full rounded-xl border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 text-[#F3EFE6] outline-none transition placeholder:text-[#6F6B62] focus:border-[#C7A15A]";
@@ -29,6 +29,7 @@ function toForm(product) {
     description: product?.description ?? "",
     categoryId: product?.categoryId ? String(product.categoryId) : "",
     price: product?.price != null ? String(product.price) : "",
+    cost: product?.cost != null ? String(product.cost) : "",
     // Paquetes como filas editables: { grams, price } en texto.
     packs: (product?.packs ?? []).map((pack) => ({
       grams: String(pack.grams),
@@ -45,7 +46,7 @@ function toForm(product) {
   };
 }
 
-function validate(form) {
+function validate(form, product) {
   const errors = {};
   const price = Number(form.price);
   const stock = Number(form.stock);
@@ -54,6 +55,9 @@ function validate(form) {
   if (!form.name.trim()) errors.name = "El nombre es obligatorio.";
   if (!form.categoryId) errors.categoryId = "Elegí una categoría.";
   if (form.price === "" || !(price > 0)) errors.price = "El precio debe ser mayor a 0.";
+  if (form.cost !== "" && !(Number(form.cost) > 0)) errors.cost = "El costo debe ser mayor a 0.";
+  // El backend conserva el costo si llega vacío: avisar en vez de ignorar el borrado.
+  if (form.cost === "" && product?.cost != null) errors.cost = "Este producto ya tiene costo: escribí el nuevo.";
   if (form.stock === "" || !Number.isInteger(stock) || stock < 0) {
     errors.stock = "Ingresá un número entero, 0 o más.";
   }
@@ -85,6 +89,7 @@ export default function ProductForm({ product, categories, saving, serverError, 
   const [uploading, setUploading] = useState(false);
 
   const isGrams = form.stockUnit === "GRAMS";
+  const profits = unitProfits(form);
   const unitChanged = product && product.stockUnit !== form.stockUnit;
 
   function set(field, value) {
@@ -111,7 +116,7 @@ export default function ProductForm({ product, categories, saving, serverError, 
 
   function handleSubmit(event) {
     event.preventDefault();
-    const found = validate(form);
+    const found = validate(form, product);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
@@ -120,6 +125,7 @@ export default function ProductForm({ product, categories, saving, serverError, 
       description: form.description.trim() || null,
       categoryId: Number(form.categoryId),
       price: Number(form.price),
+      cost: form.cost === "" ? null : Number(form.cost),
       // Los paquetes solo existen para productos a granel.
       packs: isGrams
         ? form.packs
@@ -202,6 +208,36 @@ export default function ProductForm({ product, categories, saving, serverError, 
               className={`${inputClass} pl-8`}
               value={form.price}
               onChange={(e) => set("price", e.target.value)}
+            />
+          </div>
+        </Field>
+
+        <Field
+          label={isGrams ? "Costo por 100 g" : "Costo por unidad"}
+          htmlFor="product-cost"
+          error={errors.cost}
+          hint={
+            profits.length > 0
+              ? `Ganancia: ${profits
+                  .map((p) => `${p.label && `${p.label} `}$${p.profit.toLocaleString("es-UY", { maximumFractionDigits: 2 })} (${p.percent}%)`)
+                  .join(" · ")}`
+              : `Lo que te cuesta a vos; los clientes no lo ven.${isGrams ? " Si pagás por kilo, dividilo por 10." : ""}`
+          }
+        >
+          <div className="relative">
+            <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#8F8A7F]">
+              $
+            </span>
+            <input
+              id="product-cost"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              className={`${inputClass} pl-8`}
+              value={form.cost}
+              onChange={(e) => set("cost", e.target.value)}
+              placeholder="Opcional"
             />
           </div>
         </Field>
@@ -323,7 +359,7 @@ export default function ProductForm({ product, categories, saving, serverError, 
         )}
         {unitChanged && (
           <p className="mt-2 rounded-lg bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
-            Cambiaste cómo se vende: revisá que el stock esté en {isGrams ? "gramos" : "unidades"}.
+            Cambiaste cómo se vende: revisá que el precio y el costo sean por {isGrams ? "100 g" : "unidad"}, y que el stock esté en {isGrams ? "gramos" : "unidades"}.
           </p>
         )}
       </fieldset>

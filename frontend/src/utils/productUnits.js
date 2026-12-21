@@ -32,6 +32,25 @@ export function availableUnits(product, packGrams = null) {
   return isBulk(product) ? Math.floor(stock / GRAMS_PER_UNIT) : stock;
 }
 
+/**
+ * Ganancia de cada forma de venta según el costo: [{ label, profit, percent }], con el
+ * porcentaje sobre el precio. Vacío si el producto no tiene costo cargado.
+ */
+export function unitProfits(product) {
+  if (!(Number(product.cost) > 0)) return [];
+  const packs = packOptions(product);
+  const options = packs.length > 0
+    ? packs.map((pack) => ({ ...pack, cost: (Number(product.cost) * pack.grams) / GRAMS_PER_UNIT }))
+    : [{ label: saleUnitLabel(product), price: Number(product.price), cost: Number(product.cost) }];
+  return options
+    .filter((option) => option.price > 0)
+    .map(({ label, price, cost }) => ({
+      label,
+      profit: price - cost,
+      percent: Math.round(((price - cost) / price) * 100),
+    }));
+}
+
 /** Texto de la unidad de venta sin paquetes, p. ej. "100 g", o "" si se vende por unidad. */
 export function saleUnitLabel(product) {
   return isBulk(product) && packOptions(product).length === 0 ? `${GRAMS_PER_UNIT} g` : "";

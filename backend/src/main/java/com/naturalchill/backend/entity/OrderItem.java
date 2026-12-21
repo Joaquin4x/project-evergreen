@@ -47,6 +47,10 @@ public class OrderItem {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
+    /** Costo por unidad al momento de la venta; null si algún producto no lo tenía cargado. */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal unitCost;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
 }
