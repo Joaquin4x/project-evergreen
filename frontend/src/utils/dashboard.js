@@ -23,6 +23,10 @@ export function summarizeSales(orders, now = new Date()) {
       label: date.toLocaleDateString("es-UY", { month: "short" }).replace(".", ""),
       total: 0,
       count: 0,
+      // Solo de los pedidos con todos sus costos: productos menos descuentos, sin envío.
+      profit: 0,
+      costedRevenue: 0,
+      costedCount: 0,
     });
   }
   const byKey = new Map(months.map((m) => [m.key, m]));
@@ -35,12 +39,23 @@ export function summarizeSales(orders, now = new Date()) {
     if (!month) continue;
     month.total += Number(order.total);
     month.count += 1;
+    if (order.items.every((item) => item.unitCost != null)) {
+      const revenue = Number(order.subtotal) - Number(order.discount ?? 0);
+      month.costedRevenue += revenue;
+      month.profit += revenue - order.items.reduce((sum, item) => sum + item.unitCost * item.quantity, 0);
+      month.costedCount += 1;
+    }
     if (month !== current) continue;
     for (const item of order.items) {
       const key = itemKey(item);
-      const entry = products.get(key) ?? { name: itemName(item), quantity: 0, revenue: 0 };
+      const entry = products.get(key) ?? { name: itemName(item), quantity: 0, revenue: 0, profit: 0 };
       entry.quantity += item.quantity;
       entry.revenue += Number(item.subtotal);
+      // Con una sola venta sin costo, la ganancia del producto no se conoce.
+      entry.profit =
+        entry.profit === null || item.unitCost == null
+          ? null
+          : entry.profit + Number(item.subtotal) - item.unitCost * item.quantity;
       products.set(key, entry);
     }
   }

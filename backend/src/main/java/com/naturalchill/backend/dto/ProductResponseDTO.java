@@ -31,6 +31,9 @@ public class ProductResponseDTO {
 
     private BigDecimal price;
 
+    /** Solo para el admin; null para el resto. */
+    private BigDecimal cost;
+
     /** Paquetes a la venta, del más liviano al más pesado (vacío si no se vende por paquete). */
     private List<ProductPackDTO> packs;
 

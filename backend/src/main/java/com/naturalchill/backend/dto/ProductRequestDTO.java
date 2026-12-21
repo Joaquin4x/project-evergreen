@@ -2,6 +2,7 @@ package com.naturalchill.backend.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -37,6 +38,11 @@ public class ProductRequestDTO {
     @NotNull(message = "El precio es obligatorio")
     @DecimalMin(value = "0.01", message = "El precio debe ser mayor a 0")
     private BigDecimal price;
+
+    /** Costo por unidad (o cada 100 g a granel). Opcional: si no viene, se conserva. */
+    @DecimalMin(value = "0.01", message = "El costo debe ser mayor a 0")
+    @Digits(integer = 8, fraction = 2, message = "El costo no es válido")
+    private BigDecimal cost;
 
     /** Paquetes (solo productos a granel). Vacío o ausente = se vende de a 100 g. */
     @Size(max = 8, message = "Un producto puede tener como máximo 8 paquetes")
