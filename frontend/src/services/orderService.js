@@ -73,8 +73,8 @@ export const trackOrder = async (code) => {
 
 // ----- Admin -----
 
-export const getOrders = async (status) => {
-  const response = await api.get("/orders", { params: status ? { status } : {} });
+export const getOrders = async () => {
+  const response = await api.get("/orders");
   return response.data;
 };
 
