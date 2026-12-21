@@ -46,6 +46,8 @@ public record OrderResponseDTO(
             String name,
             Integer quantity,
             BigDecimal unitPrice,
+            /** Solo para el admin; null también si no se conocía al vender. */
+            BigDecimal unitCost,
             BigDecimal subtotal,
             List<Component> components) {
     }

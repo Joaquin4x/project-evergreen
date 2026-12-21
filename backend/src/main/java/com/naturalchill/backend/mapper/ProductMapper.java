@@ -9,6 +9,7 @@ import com.naturalchill.backend.dto.ProductRequestDTO;
 import com.naturalchill.backend.dto.ProductResponseDTO;
 import com.naturalchill.backend.entity.Category;
 import com.naturalchill.backend.entity.Product;
+import com.naturalchill.backend.security.CurrentUser;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -25,6 +26,7 @@ public class ProductMapper {
                 .stock(request.getStock())
                 .minimumStock(request.getMinimumStock())
                 .price(request.getPrice())
+                .cost(request.getCost())
                 .mixIngredient(Boolean.TRUE.equals(request.getMixIngredient()))
                 .mixRole(request.getMixRole())
                 .saltChoice(Boolean.TRUE.equals(request.getSaltChoice()))
@@ -48,6 +50,7 @@ public class ProductMapper {
                 .active(product.getActive())
                 .featured(Boolean.TRUE.equals(product.getFeatured()))
                 .price(product.getPrice())
+                .cost(CurrentUser.isAdmin() ? product.getCost() : null)
                 .packs(product.getPacks().stream()
                         .map(pack -> new ProductPackDTO(pack.getGrams(), pack.getPrice()))
                         .toList())
@@ -72,6 +75,9 @@ public class ProductMapper {
         product.setStock(request.getStock());
         product.setMinimumStock(request.getMinimumStock());
         product.setPrice(request.getPrice());
+        if (request.getCost() != null) {
+            product.setCost(request.getCost());
+        }
         if (request.getMixIngredient() != null) {
             product.setMixIngredient(request.getMixIngredient());
         }

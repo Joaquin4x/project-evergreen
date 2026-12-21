@@ -18,12 +18,13 @@ import {
   updateProductStock,
 } from "../../services/productService";
 import { getImageUrl } from "../../utils/imageUrl";
-import { GRAMS_PER_UNIT, packOptions } from "../../utils/productUnits";
+import { GRAMS_PER_UNIT, packOptions, unitProfits } from "../../utils/productUnits";
 
 const STATUS_FILTERS = [
   { value: "all", label: "Todos" },
   { value: "active", label: "Activos" },
   { value: "low", label: "Stock bajo" },
+  { value: "nocost", label: "Sin costo" },
   { value: "featured", label: "Destacados" },
   { value: "inactive", label: "Inactivos" },
 ];
@@ -163,6 +164,18 @@ function StockAdjuster({ product, saving, serverError, onSave, onCancel }) {
   );
 }
 
+/** Porcentaje de ganancia al lado del precio; nada si el producto no tiene costo. */
+function Margin({ profits }) {
+  if (profits.length === 0) return null;
+  const { profit, percent } = profits[0];
+  return (
+    <span className={`text-xs ${profit < 0 ? "text-red-300" : "text-emerald-300"}`} title={`Ganancia: ${money(profit)}`}>
+      {" "}
+      {percent}%
+    </span>
+  );
+}
+
 function ActiveToggle({ product, busy, onToggle }) {
   return (
     <button
@@ -295,6 +308,7 @@ function AdminProducts() {
         if (statusFilter === "active") return p.active;
         if (statusFilter === "inactive") return !p.active;
         if (statusFilter === "low") return p.active && isLowStock(p);
+        if (statusFilter === "nocost") return p.active && p.cost == null;
         if (statusFilter === "featured") return p.featured;
         return true;
       })
@@ -432,8 +446,8 @@ function AdminProducts() {
         </div>
 
         {/* Filtros */}
-        <div className="mb-6 flex flex-col gap-3 md:flex-row">
-          <label className="relative flex-1">
+        <div className="mb-6 flex flex-col gap-3 md:flex-row md:flex-wrap">
+          <label className="relative flex-1 md:min-w-60">
             <span className="sr-only">Buscar producto</span>
             <Search size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#8F8A7F]" />
             <input
@@ -565,6 +579,7 @@ function AdminProducts() {
                             <span key={pack.grams} className="block">
                               <span className="font-semibold">{money(pack.price)}</span>
                               <span className="text-[#8F8A7F]"> / {pack.label}</span>
+                              <Margin profits={unitProfits(product).filter((p) => p.label === pack.label)} />
                             </span>
                           ))}
                         </p>
@@ -572,6 +587,7 @@ function AdminProducts() {
                         <p className="text-sm md:text-base">
                           <span className="font-semibold">{money(product.price)}</span>
                           <span className="text-[#8F8A7F]"> / {isGrams(product) ? "100 g" : "u."}</span>
+                          <Margin profits={unitProfits(product)} />
                         </p>
                       )}
 
