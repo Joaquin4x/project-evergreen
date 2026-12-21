@@ -10,10 +10,13 @@ import RelatedProducts from "../components/product/RelatedProducts";
 import { useCart } from "./useCart";
 import { getProductById } from "../services/productService";
 import { getImageUrl } from "../utils/imageUrl";
+import usePageMeta from "../hooks/usePageMeta";
+import { useShipping } from "../context/ShippingContext";
 
 
 function ProductDetail() {
   const { store } = useStore();
+  const { rates } = useShipping();
   const { id } = useParams();
 
   const [product, setProduct] = useState(null);
@@ -46,6 +49,11 @@ function ProductDetail() {
 
     loadProduct();
   }, [id]);
+
+  usePageMeta(
+    product?.active ? product.name : null,
+    `${product?.description ? `${product.description} ` : ""}Comprá online con envío a todo Uruguay.`,
+  );
 
   // -------------------------
   // CARGANDO
@@ -136,8 +144,29 @@ function ProductDetail() {
     navigate("/checkout");
   };
 
+  // Para que Google muestre el precio y si hay stock.
+  const prices = packs.length > 0 ? packs.map((pack) => pack.price) : [Number(product.price)];
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || undefined,
+    image: image ? new URL(image, window.location.origin).href : undefined,
+    brand: { "@type": "Brand", name: "Natural Chill" },
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "UYU",
+      lowPrice: Math.min(...prices),
+      highPrice: Math.max(...prices),
+      offerCount: prices.length,
+      availability: `https://schema.org/${available > 0 ? "InStock" : "OutOfStock"}`,
+    },
+  };
+
   return (
     <main className="min-h-screen bg-[#101511] pt-28 pb-20 text-[#F3EFE6]">
+      {/* "<" escapado: el texto del producto no puede cerrar el script. */}
+      <script type="application/ld+json">{JSON.stringify(structuredData).replace(/</g, "\\u003c")}</script>
       <Container>
 
         <Link
@@ -337,7 +366,12 @@ function ProductDetail() {
               </h2>
 
               <ul className="mt-4 space-y-2 text-[#9EAD82]">
-                <li>Envíos a todo Uruguay: Montevideo $170, Canelones $220, Interior $235. Gratis en compras desde $2.500.</li>
+                <li>
+                  Envíos a todo Uruguay
+                  {rates &&
+                    `: Montevideo $${rates.montevideo}, Canelones $${rates.canelones}, Interior $${rates.interior}. Gratis en compras desde $${rates.freeFrom.toLocaleString("es-UY")}`}
+                  .
+                </li>
                 <li>Retiro coordinado sin costo.</li>
                 <li>Pagás con Mercado Pago o transferencia bancaria.</li>
               </ul>

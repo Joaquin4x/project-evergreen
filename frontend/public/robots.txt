@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /admin
+Disallow: /checkout
+Disallow: /pedido
+Disallow: /mi-cuenta
+Disallow: /ingresar
+Disallow: /recuperar
+Disallow: /restablecer
+
+# Al cambiar de dominio, actualizar acá y en index.html
+Sitemap: https://natural-chill.vercel.app/sitemap.xml

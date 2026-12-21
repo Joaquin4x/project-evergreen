@@ -5,6 +5,7 @@ import ProductCard from "../components/product/ProductCard";
 import { getCategories } from "../services/categoryService";
 import { getActiveProducts } from "../services/productService";
 import { categoriesWithProducts } from "../utils/categories";
+import usePageMeta from "../hooks/usePageMeta";
 
 function Catalog() {
   const [data, setData] = useState({ products: [], categories: [], loading: true, error: false });
@@ -35,6 +36,11 @@ function Catalog() {
     [data.categories, data.products],
   );
   const activeCategory = categories.find((category) => category.slug === activeSlug);
+
+  usePageMeta(
+    data.loading ? null : activeCategory ? `${activeCategory.name} en Uruguay` : "Catálogo",
+    `${activeCategory?.description ? `${activeCategory.description} ` : ""}Comprá frutos secos, semillas, granola y mixes con envío a todo Uruguay.`,
+  );
 
   const filteredProducts = activeCategory
     ? data.products.filter((product) => product.categoryId === activeCategory.id)
