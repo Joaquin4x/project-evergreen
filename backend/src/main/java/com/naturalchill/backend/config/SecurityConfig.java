@@ -120,7 +120,8 @@ public class SecurityConfig {
                                                                 "/api/shipping",
                                                                 "/api/store",
                                                                 "/api/orders/**",
-                                                                "/api/users/**")
+                                                                "/api/users/**",
+                                                                "/api/stock-movements")
                                                 .hasRole("ADMIN")
 
                                                 .anyRequest().authenticated())

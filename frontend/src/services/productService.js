@@ -50,6 +50,12 @@ export const updateProduct = async (id, product) => {
   return response.data;
 };
 
+/** Últimos cambios de stock del producto, del más nuevo al más viejo. */
+export const getStockMovements = async (productId) => {
+  const response = await api.get("/stock-movements", { params: { productId } });
+  return response.data;
+};
+
 export const updateProductStock = async (id, stock) => {
   const response = await api.patch(`/products/${id}/stock`, { stock });
   return response.data;
