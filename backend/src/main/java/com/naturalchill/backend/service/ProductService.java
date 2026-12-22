@@ -8,6 +8,7 @@ import com.naturalchill.backend.entity.Product;
 import com.naturalchill.backend.repository.CategoryRepository;
 import com.naturalchill.backend.repository.ProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.naturalchill.backend.exception.CategoryNotFoundException;
 import com.naturalchill.backend.exception.InvalidProductException;
 import com.naturalchill.backend.exception.ProductNotFoundException;
@@ -21,11 +22,14 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
+    private final StockHistory stockHistory;
 
     public ProductService(
             ProductRepository productRepository,
             CategoryRepository categoryRepository,
-            ProductMapper productMapper) {
+            ProductMapper productMapper,
+            StockHistory stockHistory) {
+        this.stockHistory = stockHistory;
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.productMapper = productMapper;
@@ -61,10 +65,12 @@ public class ProductService {
         validatePacks(product);
 
         Product savedProduct = productRepository.save(product);
+        stockHistory.record(savedProduct, 0, "Stock inicial");
 
         return toResponseDTO(savedProduct);
     }
 
+    @Transactional
     public ProductResponseDTO updateStock(Long id, Integer stock) {
         if (stock == null || stock < 0) {
             throw new InvalidProductException("El stock no puede ser nulo o negativo");
@@ -73,9 +79,11 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
 
+        int before = product.getStock();
         product.setStock(stock);
 
         Product updatedProduct = productRepository.save(product);
+        stockHistory.record(updatedProduct, before, "Ajuste manual");
 
         return toResponseDTO(updatedProduct);
     }
@@ -104,6 +112,7 @@ public class ProductService {
         return productMapper.toResponseDTO(product);
     }
 
+    @Transactional
     public ProductResponseDTO update(
             Long id,
             ProductRequestDTO request) {
@@ -115,10 +124,12 @@ public class ProductService {
                 .orElseThrow(() -> new CategoryNotFoundException(request.getCategoryId()));
 
         rejectDuplicatePacks(request);
+        int before = product.getStock();
         productMapper.updateEntity(product, request, category);
         validatePacks(product);
 
         Product updatedProduct = productRepository.save(product);
+        stockHistory.record(updatedProduct, before, "Editado desde el producto");
 
         return productMapper.toResponseDTO(updatedProduct);
     }

@@ -10,6 +10,7 @@ import com.naturalchill.backend.payment.MercadoPagoClient;
 import com.naturalchill.backend.repository.OrderRepository;
 import com.naturalchill.backend.repository.ProductRepository;
 import com.naturalchill.backend.repository.ShippingRatesRepository;
+import com.naturalchill.backend.repository.StockMovementRepository;
 import com.naturalchill.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,8 +34,9 @@ class OffWebSaleTest {
     private final ProductRepository products = mock(ProductRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final ShippingRatesRepository shippingRates = mock(ShippingRatesRepository.class);
+    private final StockMovementRepository movements = mock(StockMovementRepository.class);
     private final OrderService service = new OrderService(orders, products, mock(UserRepository.class), events,
-            mock(MercadoPagoClient.class), mock(CouponService.class), shippingRates);
+            mock(MercadoPagoClient.class), mock(CouponService.class), shippingRates, new StockHistory(movements));
     private final Product granola = new Product();
 
     @BeforeEach
@@ -78,8 +80,24 @@ class OffWebSaleTest {
         ArgumentCaptor<Order> saved = ArgumentCaptor.forClass(Order.class);
         verify(orders).save(saved.capture());
         when(orders.findById(5L)).thenReturn(Optional.of(saved.getValue()));
-        service.changeStatus(5L, OrderStatus.CANCELLED, null, false);
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("admin@naturalchill.test", null, "ROLE_ADMIN"));
+        try {
+            service.changeStatus(5L, OrderStatus.CANCELLED, null, false);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
         assertEquals(10, granola.getStock());
+
+        // Queda anotada la venta y la devolución, con quién la hizo.
+        String code = saved.getValue().getCode();
+        ArgumentCaptor<StockMovement> logged = ArgumentCaptor.forClass(StockMovement.class);
+        verify(movements, times(2)).save(logged.capture());
+        StockMovement sale = logged.getAllValues().get(0), back = logged.getAllValues().get(1);
+        assertEquals(List.of(-3, 7, "Venta fuera de la web " + code, "Tienda online"),
+                List.of(sale.getChange(), sale.getStockAfter(), sale.getReason(), sale.getActor()));
+        assertEquals(List.of(3, 10, "Pedido " + code + " cancelado", "admin@naturalchill.test"),
+                List.of(back.getChange(), back.getStockAfter(), back.getReason(), back.getActor()));
     }
 
     @Test
