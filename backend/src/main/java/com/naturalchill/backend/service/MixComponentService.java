@@ -17,10 +17,13 @@ public class MixComponentService {
 
     private final MixComponentRepository mixComponentRepository;
     private final ProductRepository productRepository;
+    private final StockHistory stockHistory;
 
     public MixComponentService(
             MixComponentRepository mixComponentRepository,
-            ProductRepository productRepository) {
+            ProductRepository productRepository,
+            StockHistory stockHistory) {
+        this.stockHistory = stockHistory;
 
         this.mixComponentRepository = mixComponentRepository;
         this.productRepository = productRepository;
@@ -136,15 +139,18 @@ public class MixComponentService {
 
             int requiredGrams = component.getGrams() * quantity;
 
-            ingredient.setStock(
-                    ingredient.getStock() - requiredGrams);
+            int before = ingredient.getStock();
+            ingredient.setStock(before - requiredGrams);
 
             productRepository.save(ingredient);
+            stockHistory.record(ingredient, before, "Usado para fabricar " + quantity + " × " + mix.getName());
         }
 
         // Aumentar stock del mix
-        mix.setStock(mix.getStock() + quantity);
+        int before = mix.getStock();
+        mix.setStock(before + quantity);
 
         productRepository.save(mix);
+        stockHistory.record(mix, before, "Fabricación del mix");
     }
 }

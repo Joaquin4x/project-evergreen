@@ -53,6 +53,7 @@ public class OrderService {
     private final MercadoPagoClient mercadoPago;
     private final CouponService coupons;
     private final ShippingRatesRepository shippingRates;
+    private final StockHistory stockHistory;
     private final SecureRandom random = new SecureRandom();
 
     public OrderService(
@@ -62,7 +63,9 @@ public class OrderService {
             ApplicationEventPublisher events,
             MercadoPagoClient mercadoPago,
             CouponService coupons,
-            ShippingRatesRepository shippingRates) {
+            ShippingRatesRepository shippingRates,
+            StockHistory stockHistory) {
+        this.stockHistory = stockHistory;
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
@@ -282,6 +285,8 @@ public class OrderService {
             Product product = products.get(productId);
             int before = product.getStock();
             product.setStock(before - amount);
+            stockHistory.record(product, before,
+                    (Boolean.TRUE.equals(order.getOffWeb()) ? "Venta fuera de la web " : "Pedido ") + order.getCode());
             LowStockEvent.Item item = LowStockEvent.crossed(product, before);
             if (item != null) {
                 lowStock.add(item);
@@ -516,7 +521,9 @@ public class OrderService {
         }
 
         for (Product product : productRepository.findAllByIdForUpdate(toRestore.keySet())) {
-            product.setStock(product.getStock() + toRestore.get(product.getId()));
+            int before = product.getStock();
+            product.setStock(before + toRestore.get(product.getId()));
+            stockHistory.record(product, before, "Pedido " + order.getCode() + " cancelado");
         }
     }
 
