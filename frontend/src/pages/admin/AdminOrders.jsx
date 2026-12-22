@@ -165,6 +165,12 @@ function OrderDetail({ order, onChanged }) {
               <span>-{money(order.discount)}</span>
             </div>
           )}
+          {order.paymentDiscount > 0 && (
+            <div className="flex justify-between text-[#9EAD82]">
+              <span>Descuento por transferencia</span>
+              <span>-{money(order.paymentDiscount)}</span>
+            </div>
+          )}
           <div className="flex justify-between">
             <span>Envío</span>
             <span>{money(order.shippingCost)}</span>
