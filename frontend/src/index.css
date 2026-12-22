@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* En iPhone, un campo con letra de menos de 16 px agranda la página al tocarlo. */
+@media (max-width: 767px) {
+  :is(input, select, textarea):is(.text-xs, .text-sm) {
+    font-size: 16px;
+  }
+}
+
 /* Granos del frasco de "Armá tu mix" (dibujos o emojis): caen y rebotan al aparecer. */
 .mix-grain {
   transform: translate(-50%, -50%) rotate(var(--grain-rotate, 0deg));

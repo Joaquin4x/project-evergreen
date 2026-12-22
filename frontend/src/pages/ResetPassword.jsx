@@ -7,7 +7,7 @@ import { resetPassword } from "../services/authService";
 import { apiErrorMessage } from "../services/orderService";
 
 const inputClass =
-  "w-full rounded-lg border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 outline-none focus:border-[#C7A15A]";
+  "w-full rounded-lg border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 text-base outline-none focus:border-[#C7A15A]";
 
 /** Elegir contraseña nueva desde el link del email (/restablecer?token=...). */
 function ResetPassword() {

@@ -131,7 +131,7 @@ function AdminCustomers() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="rounded-lg border border-[#C7A15A]/20 bg-[#182018] px-3 py-2 text-[#F3EFE6] outline-none focus:border-[#C7A15A]"
+              className="rounded-lg border border-[#C7A15A]/20 bg-[#182018] px-3 py-2 text-base text-[#F3EFE6] outline-none focus:border-[#C7A15A]"
             >
               {Object.entries(CUSTOMER_SORTS).map(([value, { label }]) => (
                 <option key={value} value={value}>

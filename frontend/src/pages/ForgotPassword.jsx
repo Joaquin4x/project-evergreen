@@ -6,7 +6,7 @@ import { forgotPassword } from "../services/authService";
 import { apiErrorMessage } from "../services/orderService";
 
 const inputClass =
-  "w-full rounded-lg border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 outline-none focus:border-[#C7A15A]";
+  "w-full rounded-lg border border-[#C7A15A]/20 bg-[#101511] px-4 py-3 text-base outline-none focus:border-[#C7A15A]";
 
 /** Pide el link para elegir una contraseña nueva. No dice si el email tiene cuenta. */
 function ForgotPassword() {
