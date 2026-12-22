@@ -86,7 +86,7 @@ function CartDrawer() {
                         {/* IMAGEN */}
 
                         {image ? (
-                          <img
+                          <img loading="lazy"
                             src={image}
                             alt={item.name}
                             className="h-20 w-20 rounded-xl object-cover"

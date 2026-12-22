@@ -14,3 +14,6 @@ export function whatsappUrl(phone, message) {
   else if (digits.length === 8) digits = `598${digits}`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
+
+/** "/images/MixPower.png" → "MixPower" */
+export const baseName = (path) => path.split("/").pop().replace(/\.[^.]+$/, "");

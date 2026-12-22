@@ -2,7 +2,7 @@ import { useStore } from "../../context/StoreContext";
 import Button from "../ui/Button";
 import Container from "./Container";
 import heroImage from "../../assets/IMAGE.avif";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { CreditCard, Star, Truck } from "lucide-react";
 
 function Hero() {

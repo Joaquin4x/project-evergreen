@@ -31,7 +31,7 @@ function Benefits() {
       <Container>
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div className="overflow-hidden rounded-3xl">
-            <img
+            <img loading="lazy"
               src={essenceImage}
               alt="Frutos secos seleccionados"
               className="h-[420px] w-full object-cover"

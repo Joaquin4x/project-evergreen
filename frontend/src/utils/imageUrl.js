@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../services/api";
+import { baseName } from "./text";
 
 // Resuelve el image_url guardado en la BD (p. ej. "/images/MixPremium.jpg")
 // al archivo correspondiente de src/assets. Las subidas desde el panel ("/api/images/5")
@@ -15,10 +16,10 @@ export function getImageUrl(imageUrl) {
 
   if (imageUrl.startsWith("/api/images/")) return API_BASE_URL + imageUrl.slice("/api".length);
 
-  const fileName = imageUrl.split("/").pop();
-  const imageKey = Object.keys(images).find(
-    (key) => key.split("/").pop() === fileName,
-  );
+  // Se compara sin la extensión: una foto pasada a otro formato (MixPower.png → .webp)
+  // sigue apareciendo en los productos que la tienen guardada con el nombre viejo.
+  const name = baseName(imageUrl);
+  const imageKey = Object.keys(images).find((key) => baseName(key) === name);
 
   return imageKey ? images[imageKey] : null;
 }

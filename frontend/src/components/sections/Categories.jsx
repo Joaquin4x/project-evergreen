@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Container from "../layout/Container";
 import Section from "../ui/Section";
 
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCategories } from "../../services/categoryService";
@@ -59,7 +59,7 @@ function Categories() {
                 className="group relative block h-[420px] overflow-hidden rounded-2xl bg-[#182018] md:h-[520px]"
               >
                 {getImageUrl(category.imageUrl) && (
-                  <img
+                  <img loading="lazy"
                     src={getImageUrl(category.imageUrl)}
                     alt=""
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
