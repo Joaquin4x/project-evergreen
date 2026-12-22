@@ -22,6 +22,17 @@ const FIELDS = [
     hint: "Se descuenta de los productos (no del envío) en los pedidos de la tienda pagados por transferencia. 0 para no dar descuento.",
   },
   {
+    name: "mercadoPagoFeePercent",
+    label: "Comisión de Mercado Pago (%)",
+    type: "number",
+    inputMode: "decimal",
+    min: 0,
+    max: 30,
+    step: 0.01,
+    wide: true,
+    hint: "Lo que te descuenta Mercado Pago por cada cobro (miralo en tu cuenta). No cambia lo que paga el cliente: solo se resta de la ganancia del Dashboard.",
+  },
+  {
     name: "whatsapp",
     label: "WhatsApp",
     type: "tel",

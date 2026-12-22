@@ -9,6 +9,7 @@ import SalesChart from "../../components/admin/SalesChart";
 import { getOrders, ORDER_STATUS, ORDER_STATUS_STYLES } from "../../services/orderService";
 import { getAllProductsAdmin } from "../../services/productService";
 import { isLowStock, percentChange, summarizeSales } from "../../utils/dashboard";
+import { useStore } from "../../context/StoreContext";
 
 const money = (value) => `$${Math.round(value).toLocaleString("es-UY")}`;
 
@@ -57,7 +58,9 @@ function AdminDashboard() {
     };
   }, [reloadKey]);
 
-  const sales = useMemo(() => (orders ? summarizeSales(orders) : null), [orders]);
+  const { store } = useStore();
+  const feePercent = Number(store.mercadoPagoFeePercent ?? 0);
+  const sales = useMemo(() => (orders ? summarizeSales(orders, new Date(), feePercent) : null), [orders, feePercent]);
   const lowStock = useMemo(() => products.filter((p) => p.active && isLowStock(p)), [products]);
 
   if (!sales) {
@@ -83,7 +86,7 @@ function AdminDashboard() {
       title: "Ganancia del mes",
       value: current.costedCount ? money(current.profit) : "—",
       description: current.costedCount
-        ? `De ${current.costedCount} de ${current.count} pedidos, los que tienen costos. Sin envíos ni comisiones de Mercado Pago.`
+        ? `De ${current.costedCount} de ${current.count} pedidos, los que tienen costos. Ya resta la comisión de Mercado Pago (${feePercent}%). Sin envíos.`
         : "Cargá el costo en Productos: se cuenta en las ventas nuevas.",
       change:
         current.costedRevenue > 0 ? `Margen ${Math.round((current.profit / current.costedRevenue) * 100)}%` : "Sin costos",
