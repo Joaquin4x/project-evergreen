@@ -31,4 +31,8 @@ public class ProductPack {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
+
+    /** Bolsa, etiqueta o frasco de este paquete; se suma al costo de cada venta. Null si no se cargó. */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal packagingCost;
 }

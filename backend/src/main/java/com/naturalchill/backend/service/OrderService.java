@@ -257,7 +257,7 @@ public class OrderService {
                         .quantity(quantity)
                         .packGrams(packGrams)
                         .unitPrice(unitPrice)
-                        .unitCost(product.costOf(stockPerUnit))
+                        .unitCost(packGrams != null ? product.packCost(packGrams) : product.costOf(stockPerUnit))
                         .subtotal(unitPrice.multiply(BigDecimal.valueOf(quantity)))
                         .build());
             } else {
