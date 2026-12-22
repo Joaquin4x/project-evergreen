@@ -1,6 +1,7 @@
 package com.naturalchill.backend.dto;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -11,7 +12,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/** Un paquete de un producto a granel: peso en gramos y precio. */
+/** Un paquete de un producto a granel: peso en gramos, precio y costo del envase. */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,4 +27,9 @@ public class ProductPackDTO {
     @NotNull(message = "Indicá el precio del paquete")
     @DecimalMin(value = "0.01", message = "El precio del paquete debe ser mayor a 0")
     private BigDecimal price;
+
+    /** Solo lo ve el admin. Si no viene, se conserva el que tenía el paquete. */
+    @DecimalMin(value = "0", message = "El costo del envase no puede ser negativo")
+    @Digits(integer = 8, fraction = 2, message = "El costo del envase no es válido")
+    private BigDecimal packagingCost;
 }
