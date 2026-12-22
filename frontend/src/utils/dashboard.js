@@ -14,7 +14,8 @@ export function percentChange(current, previous) {
   return previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
 }
 
-export function summarizeSales(orders, now = new Date()) {
+/** `mercadoPagoFeePercent`: se resta de la ganancia de los pedidos pagados con Mercado Pago. */
+export function summarizeSales(orders, now = new Date(), mercadoPagoFeePercent = 0) {
   const months = [];
   for (let i = 5; i >= 0; i--) {
     const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -23,7 +24,7 @@ export function summarizeSales(orders, now = new Date()) {
       label: date.toLocaleDateString("es-UY", { month: "short" }).replace(".", ""),
       total: 0,
       count: 0,
-      // Solo de los pedidos con todos sus costos: productos menos descuentos, sin envío.
+      // Solo de los pedidos con todos sus costos: productos menos descuentos y comisión, sin envío.
       profit: 0,
       costedRevenue: 0,
       costedCount: 0,
@@ -42,7 +43,9 @@ export function summarizeSales(orders, now = new Date()) {
     if (order.items.every((item) => item.unitCost != null)) {
       const revenue = Number(order.subtotal) - Number(order.discount ?? 0) - Number(order.paymentDiscount ?? 0);
       month.costedRevenue += revenue;
-      month.profit += revenue - order.items.reduce((sum, item) => sum + item.unitCost * item.quantity, 0);
+      // Mercado Pago cobra sobre todo lo que paga el cliente, envío incluido.
+      const fee = order.paymentMethod === "MERCADO_PAGO" ? (Number(order.total) * mercadoPagoFeePercent) / 100 : 0;
+      month.profit += revenue - fee - order.items.reduce((sum, item) => sum + item.unitCost * item.quantity, 0);
       month.costedCount += 1;
     }
     if (month !== current) continue;
