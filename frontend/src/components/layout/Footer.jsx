@@ -60,7 +60,8 @@ function Footer() {
                 href={`https://instagram.com/${store.instagram}`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[#B8B3A7] transition hover:text-[#C7A15A]"
+                aria-label="Instagram"
+                className="-m-2 p-2 text-[#B8B3A7] transition hover:text-[#C7A15A]"
               >
                 <FaInstagram size={22} />
               </a>
@@ -69,7 +70,8 @@ function Footer() {
                 href={store.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[#B8B3A7] transition hover:text-[#C7A15A]"
+                aria-label="WhatsApp"
+                className="-m-2 p-2 text-[#B8B3A7] transition hover:text-[#C7A15A]"
               >
                 <FaWhatsapp size={22} />
               </a>
@@ -78,7 +80,8 @@ function Footer() {
                 href="https://facebook.com/NaturalChilluy"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[#B8B3A7] transition hover:text-[#C7A15A]"
+                aria-label="Facebook"
+                className="-m-2 p-2 text-[#B8B3A7] transition hover:text-[#C7A15A]"
               >
                 <FaFacebookF size={20} />
               </a>

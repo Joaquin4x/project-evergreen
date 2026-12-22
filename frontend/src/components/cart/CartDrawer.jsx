@@ -52,7 +52,7 @@ function CartDrawer() {
 
             <button
               onClick={closeCart}
-              className="text-[#B8B3A7] transition hover:text-[#C7A15A]"
+              className="-m-2 p-2 text-[#B8B3A7] transition hover:text-[#C7A15A]"
               aria-label="Cerrar carrito"
             >
               <X size={24} />
@@ -162,7 +162,7 @@ function CartDrawer() {
                           onClick={() =>
                             removeFromCart(item.cartItemId)
                           }
-                          className="inline-flex items-center gap-2 text-sm text-red-400 transition hover:text-red-300"
+                          className="-my-2 inline-flex items-center gap-2 py-2 text-sm text-red-400 transition hover:text-red-300"
                         >
                           <Trash2 size={16} />
                           Eliminar

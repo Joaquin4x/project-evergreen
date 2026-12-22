@@ -88,7 +88,7 @@ function Navbar() {
               to={user ? "/mi-cuenta" : "/ingresar"}
               aria-label={user ? "Mi cuenta" : "Ingresar o crear cuenta"}
               title={user ? "Mi cuenta" : "Ingresar"}
-              className="text-[#F3EFE6] transition hover:text-[#C7A15A]"
+              className="-m-2 p-2 text-[#F3EFE6] transition hover:text-[#C7A15A]"
             >
               <UserRound size={22} />
             </Link>
@@ -100,6 +100,7 @@ function Navbar() {
               aria-label="Abrir carrito"
               className={`
                 relative
+                -m-2 p-2
                 text-[#F3EFE6]
                 transition-all
                 duration-300
