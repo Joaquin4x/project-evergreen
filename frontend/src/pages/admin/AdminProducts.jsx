@@ -8,6 +8,7 @@ import { normalize } from "../../utils/text";
 import { getCategories } from "../../services/categoryService";
 import { apiErrorMessage } from "../../services/orderService";
 import {
+  getStockMovements,
   activateProduct,
   createProduct,
   deactivateProduct,
@@ -40,11 +41,57 @@ function money(value) {
 
 const isGrams = (product) => product.stockUnit === "GRAMS";
 
-function formatStock(product) {
-  if (!isGrams(product)) return `${product.stock.toLocaleString("es-UY")} u.`;
-  return product.stock >= 1000
-    ? `${(product.stock / 1000).toLocaleString("es-UY")} kg`
-    : `${product.stock} g`;
+function formatAmount(product, amount) {
+  if (!isGrams(product)) return `${amount.toLocaleString("es-UY")} u.`;
+  return Math.abs(amount) >= 1000 ? `${(amount / 1000).toLocaleString("es-UY")} kg` : `${amount} g`;
+}
+
+const formatStock = (product) => formatAmount(product, product.stock);
+
+/** Quién cambió el stock, cuánto, por qué y cuándo. */
+function StockMovements({ product }) {
+  const [state, setState] = useState({ movements: null, error: false });
+
+  useEffect(() => {
+    getStockMovements(product.id)
+      .then((movements) => setState({ movements, error: false }))
+      .catch(() => setState({ movements: null, error: true }));
+  }, [product.id]);
+
+  const { movements, error } = state;
+  return (
+    <section className="mt-8 border-t border-[#C7A15A]/10 pt-6 text-left">
+      <h3 className="font-bold text-[#C7A15A]">Últimos movimientos</h3>
+      {error && <p className="mt-3 text-sm text-red-300">No pudimos cargar el historial.</p>}
+      {!error && !movements && <p className="mt-3 text-sm text-[#B8B3A7]">Cargando…</p>}
+      {movements?.length === 0 && (
+        <p className="mt-3 text-sm text-[#B8B3A7]">Todavía no hay movimientos registrados.</p>
+      )}
+      {movements?.length > 0 && (
+        <ul className="mt-3 divide-y divide-[#C7A15A]/10">
+          {movements.map((movement, index) => (
+            <li key={index} className="flex items-start justify-between gap-4 py-3 text-sm">
+              <div className="min-w-0">
+                <p className="font-semibold">{movement.reason}</p>
+                <p className="truncate text-[#B8B3A7]">
+                  {new Date(movement.createdAt).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short" })}
+                  {" · "}
+                  {movement.actor}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className={`font-bold ${movement.change > 0 ? "text-emerald-300" : "text-amber-300"}`}>
+                  {movement.change > 0 ? "+" : "−"}
+                  {formatAmount(product, Math.abs(movement.change))}
+                </p>
+                <p className="text-[#B8B3A7]">quedó {formatAmount(product, movement.stockAfter)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
 function StatCard({ label, value, tone = "gold", onClick, active }) {
@@ -674,6 +721,7 @@ function AdminProducts() {
             onCancel={() => setModal(null)}
           />
         )}
+        {modal?.type === "stock" && <StockMovements key={`movements-${modal.product.id}`} product={modal.product} />}
       </AdminModal>
     </div>
   );

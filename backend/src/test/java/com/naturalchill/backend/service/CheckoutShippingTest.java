@@ -26,7 +26,8 @@ class CheckoutShippingTest {
     private final ProductRepository products = mock(ProductRepository.class);
     private final ShippingRatesRepository shippingRates = mock(ShippingRatesRepository.class);
     private final OrderService service = new OrderService(orders, products, mock(UserRepository.class),
-            mock(ApplicationEventPublisher.class), mock(MercadoPagoClient.class), mock(CouponService.class), shippingRates);
+            mock(ApplicationEventPublisher.class), mock(MercadoPagoClient.class), mock(CouponService.class), shippingRates,
+            mock(StockHistory.class));
 
     @BeforeEach
     void setUp() {
