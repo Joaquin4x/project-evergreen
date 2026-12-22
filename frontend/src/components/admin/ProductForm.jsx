@@ -30,10 +30,11 @@ function toForm(product) {
     categoryId: product?.categoryId ? String(product.categoryId) : "",
     price: product?.price != null ? String(product.price) : "",
     cost: product?.cost != null ? String(product.cost) : "",
-    // Paquetes como filas editables: { grams, price } en texto.
+    // Paquetes como filas editables: { grams, price, packagingCost } en texto.
     packs: (product?.packs ?? []).map((pack) => ({
       grams: String(pack.grams),
       price: String(pack.price),
+      packagingCost: pack.packagingCost != null ? String(pack.packagingCost) : "",
     })),
     mixIngredient: Boolean(product?.mixIngredient),
     mixRole: product?.mixRole ?? "BASE",
@@ -67,10 +68,14 @@ function validate(form, product) {
   if (form.stockUnit === "GRAMS" && form.packs.length > 0) {
     const weights = form.packs.map((pack) => Number(pack.grams));
     const badRow = form.packs.some(
-      (pack) => !Number.isInteger(Number(pack.grams)) || Number(pack.grams) < 10 || !(Number(pack.price) > 0),
+      (pack) =>
+        !Number.isInteger(Number(pack.grams)) ||
+        Number(pack.grams) < 10 ||
+        !(Number(pack.price) > 0) ||
+        Number(pack.packagingCost) < 0,
     );
     if (badRow) {
-      errors.packs = "Cada paquete necesita un peso en gramos (10 o más) y un precio mayor a 0.";
+      errors.packs = "Cada paquete necesita un peso en gramos (10 o más), un precio mayor a 0 y un envase que no sea negativo.";
     } else if (new Set(weights).size !== weights.length) {
       errors.packs = "Hay dos paquetes con el mismo peso.";
     }
@@ -106,7 +111,7 @@ export default function ProductForm({ product, categories, saving, serverError, 
   }
 
   function addPack() {
-    setForm((current) => ({ ...current, packs: [...current.packs, { grams: "", price: "" }] }));
+    setForm((current) => ({ ...current, packs: [...current.packs, { grams: "", price: "", packagingCost: "" }] }));
   }
 
   function dropPack(index) {
@@ -129,7 +134,11 @@ export default function ProductForm({ product, categories, saving, serverError, 
       // Los paquetes solo existen para productos a granel.
       packs: isGrams
         ? form.packs
-            .map((pack) => ({ grams: Number(pack.grams), price: Number(pack.price) }))
+            .map((pack) => ({
+              grams: Number(pack.grams),
+              price: Number(pack.price),
+              packagingCost: pack.packagingCost === "" ? null : Number(pack.packagingCost),
+            }))
             .sort((a, b) => a.grams - b.grams)
         : [],
       mixIngredient: isGrams && form.productType !== "MIX" && form.mixIngredient,
@@ -286,7 +295,8 @@ export default function ProductForm({ product, categories, saving, serverError, 
           <div className="mt-4 rounded-xl border border-[#C7A15A]/15 p-4">
             <p className="text-sm font-semibold text-[#F3EFE6]">Paquetes</p>
             <p className="mt-1 text-xs text-[#8F8A7F]">
-              Cada paquete descuenta su peso del stock. Sin paquetes, se vende de a {GRAMS_PER_UNIT} g.
+              Cada paquete descuenta su peso del stock. Sin paquetes, se vende de a {GRAMS_PER_UNIT} g. Envase: lo
+              que cuesta la bolsa, etiqueta o frasco de ese paquete; se suma al costo.
             </p>
             <div className="mt-3 space-y-2">
               {form.packs.map((pack, index) => (
@@ -321,6 +331,23 @@ export default function ProductForm({ product, categories, saving, serverError, 
                       value={pack.price}
                       onChange={(e) => setPack(index, "price", e.target.value)}
                       placeholder="Precio"
+                    />
+                  </div>
+                  <div className="relative flex-1">
+                    <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#8F8A7F]">
+                      $
+                    </span>
+                    <input
+                      aria-label={`Costo del envase del paquete ${index + 1}`}
+                      title="Bolsa, etiqueta o frasco de este paquete"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      className={`${inputClass} pl-8`}
+                      value={pack.packagingCost}
+                      onChange={(e) => setPack(index, "packagingCost", e.target.value)}
+                      placeholder="Envase"
                     />
                   </div>
                   <button

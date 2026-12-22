@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "products")
@@ -117,6 +118,18 @@ public class Product {
         BigDecimal total = cost.multiply(BigDecimal.valueOf(stockAmount));
         // A granel el costo es cada 100 g.
         return "GRAMS".equals(stockUnit) ? total.divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP) : total;
+    }
+
+    /** Costo de un paquete: su peso más el envase. Null si el producto no tiene costo. */
+    public BigDecimal packCost(int grams) {
+        BigDecimal content = costOf(grams);
+        BigDecimal packaging = packs.stream()
+                .filter(pack -> pack.getGrams() == grams)
+                .map(ProductPack::getPackagingCost)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(BigDecimal.ZERO);
+        return content == null ? null : content.add(packaging);
     }
 
     /** Se vende en paquetes (y no de a 100 g). */

@@ -19,7 +19,12 @@ export function packOptions(product) {
   if (!isBulk(product) || !Array.isArray(product.packs)) return [];
   return [...product.packs]
     .sort((a, b) => a.grams - b.grams)
-    .map((pack) => ({ grams: pack.grams, price: Number(pack.price), label: packLabel(pack.grams) }));
+    .map((pack) => ({
+      grams: pack.grams,
+      price: Number(pack.price),
+      packagingCost: Number(pack.packagingCost ?? 0),
+      label: packLabel(pack.grams),
+    }));
 }
 
 /**
@@ -40,7 +45,7 @@ export function unitProfits(product) {
   if (!(Number(product.cost) > 0)) return [];
   const packs = packOptions(product);
   const options = packs.length > 0
-    ? packs.map((pack) => ({ ...pack, cost: (Number(product.cost) * pack.grams) / GRAMS_PER_UNIT }))
+    ? packs.map((pack) => ({ ...pack, cost: (Number(product.cost) * pack.grams) / GRAMS_PER_UNIT + pack.packagingCost }))
     : [{ label: saleUnitLabel(product), price: Number(product.price), cost: Number(product.cost) }];
   return options
     .filter((option) => option.price > 0)

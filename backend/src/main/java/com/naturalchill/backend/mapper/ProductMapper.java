@@ -52,7 +52,8 @@ public class ProductMapper {
                 .price(product.getPrice())
                 .cost(CurrentUser.isAdmin() ? product.getCost() : null)
                 .packs(product.getPacks().stream()
-                        .map(pack -> new ProductPackDTO(pack.getGrams(), pack.getPrice()))
+                        .map(pack -> new ProductPackDTO(pack.getGrams(), pack.getPrice(),
+                                CurrentUser.isAdmin() ? pack.getPackagingCost() : null))
                         .toList())
                 .mixIngredient(Boolean.TRUE.equals(product.getMixIngredient()))
                 .mixRole(product.mixRoleOrDefault())
@@ -114,11 +115,17 @@ public class ProductMapper {
                     .filter(pack -> pack.getGrams().equals(w.getGrams()))
                     .findFirst()
                     .ifPresentOrElse(
-                            pack -> pack.setPrice(w.getPrice()),
+                            pack -> {
+                                pack.setPrice(w.getPrice());
+                                if (w.getPackagingCost() != null) {
+                                    pack.setPackagingCost(w.getPackagingCost());
+                                }
+                            },
                             () -> product.getPacks().add(ProductPack.builder()
                                     .product(product)
                                     .grams(w.getGrams())
                                     .price(w.getPrice())
+                                    .packagingCost(w.getPackagingCost())
                                     .build()));
         }
 
