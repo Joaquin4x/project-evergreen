@@ -15,6 +15,7 @@ import com.naturalchill.backend.payment.MercadoPagoClient;
 import com.naturalchill.backend.repository.OrderRepository;
 import com.naturalchill.backend.repository.ProductRepository;
 import com.naturalchill.backend.repository.ShippingRatesRepository;
+import com.naturalchill.backend.repository.StoreInfoRepository;
 import com.naturalchill.backend.repository.UserRepository;
 import com.naturalchill.backend.security.CurrentUser;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -54,6 +55,7 @@ public class OrderService {
     private final CouponService coupons;
     private final ShippingRatesRepository shippingRates;
     private final StockHistory stockHistory;
+    private final StoreInfoRepository storeInfo;
     private final SecureRandom random = new SecureRandom();
 
     public OrderService(
@@ -64,8 +66,10 @@ public class OrderService {
             MercadoPagoClient mercadoPago,
             CouponService coupons,
             ShippingRatesRepository shippingRates,
-            StockHistory stockHistory) {
+            StockHistory stockHistory,
+            StoreInfoRepository storeInfo) {
         this.stockHistory = stockHistory;
+        this.storeInfo = storeInfo;
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
@@ -117,6 +121,14 @@ public class OrderService {
             order.setCouponCode(coupon.code());
             order.setDiscount(coupon.discount());
             total = total.subtract(coupon.discount());
+        }
+        if (request.getPaymentMethod() == PaymentMethod.BANK_TRANSFER) {
+            BigDecimal transferDiscount = transferDiscount(
+                    subtotal.subtract(Objects.requireNonNullElse(order.getDiscount(), BigDecimal.ZERO)));
+            if (transferDiscount.signum() > 0) {
+                order.setPaymentDiscount(transferDiscount);
+                total = total.subtract(transferDiscount);
+            }
         }
         order.setTotal(total);
         order.recordStatus(OrderStatus.CONFIRMED, "Pedido confirmado: precios y stock validados.");
@@ -402,6 +414,13 @@ public class OrderService {
                         "No existe un pedido con ID " + id + "."));
     }
 
+    /** El porcentaje de "Datos del negocio" sobre los productos (sin envío), en pesos enteros. */
+    BigDecimal transferDiscount(BigDecimal products) {
+        int percent = storeInfo.current().getTransferDiscountPercent();
+        return products.multiply(BigDecimal.valueOf(percent))
+                .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
+    }
+
     private void validateShippingData(CreateOrderRequest request) {
         if (request.getShippingMethod() == ShippingMethod.PICKUP) {
             return;
@@ -608,6 +627,7 @@ public class OrderService {
                 order.getSubtotal(),
                 order.getCouponCode(),
                 order.getDiscount(),
+                order.getPaymentDiscount(),
                 order.getTotal(),
                 Boolean.TRUE.equals(order.getOffWeb()),
                 order.getCreatedAt(),

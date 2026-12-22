@@ -95,6 +95,9 @@ public class NewOrderNotifier {
         if (hasCoupon) {
             text.append("\nCupón ").append(order.getCouponCode()).append(": -").append(money(order.getDiscount()));
         }
+        if (order.getPaymentDiscount() != null) {
+            text.append("\nDescuento por transferencia: -").append(money(order.getPaymentDiscount()));
+        }
         text.append("\nEnvío: ").append(money(order.getShippingCost()))
                 .append("\nTotal: ").append(money(order.getTotal()))
                 .append("\n\nVer en el panel: ").append(panel);
@@ -111,6 +114,10 @@ public class NewOrderNotifier {
         if (hasCoupon) {
             items += "<tr><td style=\"padding:6px 0;color:#8d927f\">Cupón " + order.getCouponCode()
                     + "</td><td style=\"padding:6px 0;text-align:right\">-" + money(order.getDiscount()) + "</td></tr>";
+        }
+        if (order.getPaymentDiscount() != null) {
+            items += "<tr><td style=\"padding:6px 0;color:#8d927f\">Descuento por transferencia"
+                    + "</td><td style=\"padding:6px 0;text-align:right\">-" + money(order.getPaymentDiscount()) + "</td></tr>";
         }
         String html = """
                 <div style="background:#12160f;padding:32px 16px;font-family:Arial,sans-serif;color:#e8e4d8">

@@ -86,6 +86,10 @@ public class Order {
     @Column(precision = 10, scale = 2)
     private BigDecimal discount;
 
+    /** Descuento por pagar por transferencia. Null si no hubo. */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal paymentDiscount;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal total;
 

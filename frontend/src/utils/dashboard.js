@@ -40,7 +40,7 @@ export function summarizeSales(orders, now = new Date()) {
     month.total += Number(order.total);
     month.count += 1;
     if (order.items.every((item) => item.unitCost != null)) {
-      const revenue = Number(order.subtotal) - Number(order.discount ?? 0);
+      const revenue = Number(order.subtotal) - Number(order.discount ?? 0) - Number(order.paymentDiscount ?? 0);
       month.costedRevenue += revenue;
       month.profit += revenue - order.items.reduce((sum, item) => sum + item.unitCost * item.quantity, 0);
       month.costedCount += 1;

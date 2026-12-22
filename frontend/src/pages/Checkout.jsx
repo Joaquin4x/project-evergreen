@@ -152,7 +152,11 @@ function Checkout() {
   // null mientras no cargaron los costos: sin ellos no se puede confirmar.
   const shippingPrice = rates && shippingCostFor(rates, shipping.method, totalPrice);
   const freeShipping = rates && totalPrice >= rates.freeFrom;
-  const finalTotal = totalPrice - (coupon?.discount ?? 0) + (shippingPrice ?? 0);
+  const transferPercent = store.transferDiscountPercent ?? 0;
+  // Igual que el backend: sobre los productos ya con el cupón, sin el envío, en pesos enteros.
+  const transferDiscount =
+    paymentMethod === "manual" ? Math.round(((totalPrice - (coupon?.discount ?? 0)) * transferPercent) / 100) : 0;
+  const finalTotal = totalPrice - (coupon?.discount ?? 0) - transferDiscount + (shippingPrice ?? 0);
   const priceLabel = (price) => (price === null ? "…" : price === 0 ? "Gratis" : `$${price}`);
 
   const inputClass =
@@ -388,6 +392,11 @@ function Checkout() {
                 >
                   <Landmark className="text-[#C7A15A]" />
                   Transferencia bancaria
+                  {transferPercent > 0 && (
+                    <span className="ml-auto rounded-full bg-[#9EAD82]/15 px-3 py-1 text-sm font-semibold text-[#9EAD82]">
+                      {transferPercent}% de descuento
+                    </span>
+                  )}
                 </button>
               </div>
               {paymentMethod === "mercadopago" && (
@@ -478,6 +487,13 @@ function Checkout() {
                 <div className="flex justify-between text-[#9EAD82]">
                   <span>Descuento</span>
                   <span>-${coupon.discount}</span>
+                </div>
+              )}
+
+              {transferDiscount > 0 && (
+                <div className="flex justify-between text-[#9EAD82]">
+                  <span>Descuento por transferencia ({transferPercent}%)</span>
+                  <span>-${transferDiscount}</span>
                 </div>
               )}
 
