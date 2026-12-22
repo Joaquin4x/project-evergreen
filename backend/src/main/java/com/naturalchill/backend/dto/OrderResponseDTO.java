@@ -33,6 +33,8 @@ public record OrderResponseDTO(
         String couponCode,
         /** Descuento del cupón o de una venta fuera de la web; null si no hubo. */
         BigDecimal discount,
+        /** Descuento por pagar por transferencia; null si no hubo. */
+        BigDecimal paymentDiscount,
         BigDecimal total,
         /** Cargada desde el panel (WhatsApp, en persona). */
         boolean offWeb,

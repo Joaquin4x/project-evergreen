@@ -46,6 +46,13 @@ public class StoreInfo {
     @Column(nullable = false, length = 250)
     private String transferAccount = "Banco Itaú, caja de ahorro en pesos N° 5156915";
 
+    /** Rebaja en los pedidos de la tienda pagados por transferencia. 0 = sin descuento. */
+    @NotNull(message = "Falta el descuento por transferencia")
+    @Min(value = 0, message = "El descuento no puede ser negativo")
+    @Max(value = 50, message = "El descuento no puede pasar del 50%")
+    @Column(nullable = false, columnDefinition = "integer default 10")
+    private Integer transferDiscountPercent = 10;
+
     public String getWhatsappUrl() {
         return "https://wa.me/598" + whatsapp.replace(" ", "").substring(1);
     }

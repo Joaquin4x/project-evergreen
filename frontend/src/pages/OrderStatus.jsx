@@ -400,6 +400,12 @@ function OrderStatus() {
                 <span>-{money(order.discount)}</span>
               </div>
             )}
+            {order.paymentDiscount > 0 && (
+              <div className="flex justify-between text-[#9EAD82]">
+                <span>Descuento por transferencia</span>
+                <span>-{money(order.paymentDiscount)}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span>{SHIPPING_LABELS[order.shippingMethod]}</span>
               <span>

@@ -50,6 +50,7 @@ final class OrderConfirmationEmail {
         }
         t.append("\nSubtotal: ").append(money(order.getSubtotal())).append("\n")
                 .append(order.getCouponCode() == null ? "" : couponLabel() + ": " + discountText() + "\n")
+                .append(order.getPaymentDiscount() == null ? "" : TRANSFER_LABEL + ": " + transferDiscountText() + "\n")
                 .append("Envío: ").append(shippingCostText()).append("\n")
                 .append("Total: ").append(money(order.getTotal())).append("\n\n")
                 .append("ENTREGA\n").append(deliveryText()).append("\n\n")
@@ -93,6 +94,7 @@ final class OrderConfirmationEmail {
                 + rows
                 + totalRow("Subtotal", money(order.getSubtotal()), false)
                 + (order.getCouponCode() == null ? "" : totalRow(couponLabel(), discountText(), false))
+                + (order.getPaymentDiscount() == null ? "" : totalRow(TRANSFER_LABEL, transferDiscountText(), false))
                 + totalRow("Envío", shippingCostText(), false)
                 + totalRow("Total", money(order.getTotal()), true)
                 + "</table>"
@@ -134,6 +136,12 @@ final class OrderConfirmationEmail {
 
     private String discountText() {
         return "-" + money(order.getDiscount());
+    }
+
+    private static final String TRANSFER_LABEL = "Descuento por transferencia";
+
+    private String transferDiscountText() {
+        return "-" + money(order.getPaymentDiscount());
     }
 
     private String shippingCostText() {

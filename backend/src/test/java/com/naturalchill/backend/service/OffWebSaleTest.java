@@ -36,7 +36,8 @@ class OffWebSaleTest {
     private final ShippingRatesRepository shippingRates = mock(ShippingRatesRepository.class);
     private final StockMovementRepository movements = mock(StockMovementRepository.class);
     private final OrderService service = new OrderService(orders, products, mock(UserRepository.class), events,
-            mock(MercadoPagoClient.class), mock(CouponService.class), shippingRates, new StockHistory(movements));
+            mock(MercadoPagoClient.class), mock(CouponService.class), shippingRates, new StockHistory(movements),
+            mock(com.naturalchill.backend.repository.StoreInfoRepository.class));
     private final Product granola = new Product();
 
     @BeforeEach

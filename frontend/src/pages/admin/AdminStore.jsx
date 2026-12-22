@@ -11,6 +11,17 @@ const FIELDS = [
     hint: "Banco, tipo y número de cuenta, y el titular si querés. El cliente lo lee tal cual en el checkout, en su pedido y en el mail: revisalo bien.",
   },
   {
+    name: "transferDiscountPercent",
+    label: "Descuento por transferencia (%)",
+    type: "number",
+    inputMode: "numeric",
+    min: 0,
+    max: 50,
+    step: 1,
+    wide: true,
+    hint: "Se descuenta de los productos (no del envío) en los pedidos de la tienda pagados por transferencia. 0 para no dar descuento.",
+  },
+  {
     name: "whatsapp",
     label: "WhatsApp",
     type: "tel",
@@ -39,7 +50,7 @@ function AdminStore() {
   return (
     <SettingsForm
       title="Datos del negocio"
-      intro="Cómo te contactan y dónde te transfieren. Cambian en toda la tienda al guardar."
+      intro="Cómo te contactan, dónde te transfieren y cuánto descontás por transferencia. Cambian en toda la tienda al guardar."
       fields={FIELDS}
       load={getStoreInfo}
       save={saveStoreInfo}
