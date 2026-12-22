@@ -433,7 +433,7 @@ function Checkout() {
                 return (
                   <div key={item.cartItemId} className="flex gap-4">
                     {image ? (
-                      <img
+                      <img loading="lazy"
                         src={image}
                         alt={item.name}
                         className="h-16 w-16 rounded-xl object-cover"

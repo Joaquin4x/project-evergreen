@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { ArrowRight, Scale, ShoppingBag, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -38,7 +38,7 @@ function MixPromo() {
           className="grid items-center gap-12 overflow-hidden rounded-3xl border border-[#C7A15A]/15 bg-[#182018] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:p-14"
         >
           <div className="relative">
-            <img
+            <img loading="lazy"
               src={mixImage}
               alt="Mix de frutos secos Natural Chill"
               loading="lazy"

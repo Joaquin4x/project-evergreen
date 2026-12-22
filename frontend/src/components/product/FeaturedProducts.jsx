@@ -1,7 +1,7 @@
 import Container from "../layout/Container";
 import Section from "../ui/Section";
 import ProductCard from "./ProductCard";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getFeaturedProducts } from "../../services/productService";

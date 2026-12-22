@@ -156,7 +156,7 @@ function IngredientCard({ product, grams, max, color, onChange }) {
           className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl disabled:cursor-not-allowed disabled:opacity-40"
         >
           {image ? (
-            <img
+            <img loading="lazy"
               src={image}
               alt=""
               className={`h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 ${

@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { LazyMotion, domAnimation } from "framer-motion";
 import { CartProvider } from "./pages/CartContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { StoreProvider } from "./context/StoreContext.jsx";
@@ -15,7 +16,10 @@ createRoot(document.getElementById("root")).render(
         <CartProvider>
           <StoreProvider>
             <ShippingProvider>
-              <App />
+              {/* Solo las animaciones que usa la tienda (aparecer al hacer scroll), no todo framer-motion. */}
+              <LazyMotion features={domAnimation}>
+                <App />
+              </LazyMotion>
             </ShippingProvider>
           </StoreProvider>
         </CartProvider>
