@@ -23,4 +23,4 @@ for file in (ROOT / "src" / "assets").iterdir():
     flat = Image.new("RGB", photo.size, "white")
     flat.paste(photo, mask=photo.getchannel("A"))
     flat.thumbnail((1000, 1000))
-    flat.save(OUT / f"{slug(file.name)}.jpg", quality=80, optimize=True)
+    flat.save(OUT / f"{slug(file.stem)}.jpg", quality=80, optimize=True)

@@ -38,7 +38,7 @@ function ProductCard({ product }) {
       >
         <div className="h-48 overflow-hidden">
           {image ? (
-            <img
+            <img loading="lazy"
               src={image}
               alt={name}
               className="
