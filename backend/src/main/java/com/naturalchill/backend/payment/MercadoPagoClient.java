@@ -4,12 +4,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.math.BigDecimal;
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.Map;
 
 /**
@@ -28,10 +31,16 @@ public class MercadoPagoClient {
 
     public MercadoPagoClient(
             @Value("${mercadopago.access-token:}") String accessToken,
-            @Value("${mercadopago.api-url:https://api.mercadopago.com}") String apiUrl) {
+            @Value("${mercadopago.api-url:https://api.mercadopago.com}") String apiUrl,
+            @Value("${mercadopago.read-timeout:10s}") Duration readTimeout) {
         this.configured = accessToken != null && !accessToken.isBlank();
+        // Quien llama tiene una conexión a la base tomada: sin tope, un cuelgue de Mercado Pago frena toda la tienda.
+        JdkClientHttpRequestFactory timeouts = new JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
+        timeouts.setReadTimeout(readTimeout);
         this.restClient = RestClient.builder()
                 .baseUrl(apiUrl)
+                .requestFactory(timeouts)
                 .defaultHeader("Authorization", "Bearer " + (configured ? accessToken.trim() : ""))
                 .build();
     }
