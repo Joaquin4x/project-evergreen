@@ -73,7 +73,9 @@ public class ProductMapper {
         product.setName(request.getName());
         product.setDescription(request.getDescription());
         product.setImageUrl(request.getImageUrl());
-        product.setStock(request.getStock());
+        if (request.getStock() != null) {
+            product.setStock(request.getStock());
+        }
         product.setMinimumStock(request.getMinimumStock());
         product.setPrice(request.getPrice());
         if (request.getCost() != null) {

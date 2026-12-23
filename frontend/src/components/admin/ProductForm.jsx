@@ -92,6 +92,7 @@ export default function ProductForm({ product, categories, saving, serverError, 
   const [form, setForm] = useState(() => toForm(product));
   const [errors, setErrors] = useState({});
   const [uploading, setUploading] = useState(false);
+  const [initialStock] = useState(form.stock);
 
   const isGrams = form.stockUnit === "GRAMS";
   const profits = unitProfits(form);
@@ -146,7 +147,10 @@ export default function ProductForm({ product, categories, saving, serverError, 
       saltChoice: form.saltChoice,
       stockUnit: form.stockUnit,
       productType: form.productType,
-      stock: Number(form.stock),
+      // Sin tocar no se envía: mientras se edita puede entrar un pedido.
+      ...(product && form.stock === initialStock
+        ? {}
+        : { stock: Number(form.stock), expectedStock: product?.stock }),
       minimumStock: Number(form.minimumStock),
       imageUrl: form.imageUrl.trim() || null,
     });

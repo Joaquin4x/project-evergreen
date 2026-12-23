@@ -85,6 +85,13 @@ public class OrderService {
 
     @Transactional
     public OrderResponseDTO createOrder(CreateOrderRequest request) {
+        String requestId = trimToNull(request.getRequestId());
+        if (requestId != null) {
+            Optional<Order> existing = orderRepository.findByRequestId(requestId);
+            if (existing.isPresent()) {
+                return toDto(existing.get(), true);
+            }
+        }
 
         validateShippingData(request);
         if (request.getPaymentMethod() == PaymentMethod.CASH) {
@@ -94,6 +101,7 @@ public class OrderService {
         User user = currentUser().orElse(null);
         Order order = Order.builder()
                 .code(generateUniqueCode())
+                .requestId(requestId)
                 .user(user)
                 .customerName(request.getCustomerName().trim())
                 .customerPhone(request.getCustomerPhone().trim())
@@ -129,6 +137,13 @@ public class OrderService {
                 order.setPaymentDiscount(transferDiscount);
                 total = total.subtract(transferDiscount);
             }
+        }
+        // Se tolera $1: el navegador puede redondear los centavos distinto.
+        if (request.getExpectedTotal() != null
+                && request.getExpectedTotal().subtract(total).abs().compareTo(BigDecimal.ONE) > 0) {
+            throw new IllegalArgumentException("Algún precio o descuento cambió y el total ahora es $"
+                    + total.stripTrailingZeros().toPlainString() + ". Revisá el pedido"
+                    + (order.getCouponCode() == null ? "" : ", aplicá el cupón de nuevo") + " y volvé a confirmar.");
         }
         order.setTotal(total);
         order.recordStatus(OrderStatus.CONFIRMED, "Pedido confirmado: precios y stock validados.");
@@ -355,7 +370,7 @@ public class OrderService {
 
     @Transactional
     public OrderResponseDTO changeStatus(Long id, OrderStatus newStatus, String note, boolean refund) {
-        Order order = getOrder(id);
+        Order order = getOrderForUpdate(id);
 
         Set<OrderStatus> allowed = order.nextStatuses();
         if (!allowed.contains(newStatus)) {
@@ -386,7 +401,7 @@ public class OrderService {
 
     @Transactional
     public OrderResponseDTO setPaid(Long id, boolean paid) {
-        Order order = getOrder(id);
+        Order order = getOrderForUpdate(id);
         if (order.getStatus() == OrderStatus.CANCELLED) {
             throw new IllegalArgumentException("El pedido está cancelado.");
         }
@@ -406,6 +421,12 @@ public class OrderService {
                     "Este pedido no tiene un pago de Mercado Pago para devolver.");
         }
         return mercadoPago.refund(order.getPaymentReference(), "refund-" + order.getCode());
+    }
+
+    private Order getOrderForUpdate(Long id) {
+        return orderRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new OrderNotFoundException(
+                        "No existe un pedido con ID " + id + "."));
     }
 
     private Order getOrder(Long id) {
@@ -514,8 +535,21 @@ public class OrderService {
 
     /** Devuelve al stock lo que el pedido había descontado. */
     private void restoreStock(Order order) {
-        Map<Long, Integer> toRestore = new HashMap<>();
+        // Se bloquean antes de leerlos: si no, se sumaría sobre un stock viejo y se pisaría una venta simultánea.
+        Set<Long> productIds = new HashSet<>();
+        for (OrderItem item : order.getItems()) {
+            if (item.getProduct() != null) {
+                productIds.add(item.getProduct().getId());
+            } else if (item.getCustomMix() != null) {
+                item.getCustomMix().getComponents().forEach(c -> productIds.add(c.getProduct().getId()));
+            }
+        }
+        if (productIds.isEmpty()) {
+            return;
+        }
+        List<Product> products = productRepository.findAllByIdForUpdate(productIds);
 
+        Map<Long, Integer> toRestore = new HashMap<>();
         for (OrderItem item : order.getItems()) {
             if (item.getProduct() != null) {
                 int perUnit = item.getPackGrams() != null
@@ -535,11 +569,7 @@ public class OrderService {
             }
         }
 
-        if (toRestore.isEmpty()) {
-            return;
-        }
-
-        for (Product product : productRepository.findAllByIdForUpdate(toRestore.keySet())) {
+        for (Product product : products) {
             int before = product.getStock();
             product.setStock(before + toRestore.get(product.getId()));
             stockHistory.record(product, before, "Pedido " + order.getCode() + " cancelado");
@@ -624,6 +654,7 @@ public class OrderService {
                 order.getPaymentMethod(),
                 order.getPaid(),
                 includeContact ? order.getPaymentReference() : null,
+                admin ? order.getPaymentAlert() : null,
                 order.getSubtotal(),
                 order.getCouponCode(),
                 order.getDiscount(),

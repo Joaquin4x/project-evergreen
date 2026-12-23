@@ -92,6 +92,31 @@ class CheckoutShippingTest {
     }
 
     @Test
+    void rejectsTheOrderWhenTheCustomerSawAnotherTotal() {
+        CreateOrderRequest request = request("190");
+        request.setExpectedTotal(new BigDecimal("340")); // vio la granola a $150
+        var error = assertThrows(IllegalArgumentException.class, () -> service.createOrder(request));
+        assertTrue(error.getMessage().contains("$390"), error.getMessage());
+        verify(orders, never()).save(any());
+
+        request.setExpectedTotal(new BigDecimal("390.4"));
+        assertNotNull(service.createOrder(request));
+    }
+
+    @Test
+    void retryingTheSamePurchaseReturnsTheFirstOrder() {
+        CreateOrderRequest request = request("190");
+        request.setRequestId("intento-1");
+        String code = service.createOrder(request).code();
+        var saved = org.mockito.ArgumentCaptor.forClass(Order.class);
+        verify(orders).save(saved.capture());
+        when(orders.findByRequestId("intento-1")).thenReturn(java.util.Optional.of(saved.getValue()));
+
+        assertEquals(code, service.createOrder(request).code());
+        verify(orders, times(1)).save(any());
+    }
+
+    @Test
     void rejectsTheOrderWhenTheCustomerSawAnotherCost() {
         assertThrows(IllegalArgumentException.class, () -> service.createOrder(request("170")));
         verify(orders, never()).save(any());
