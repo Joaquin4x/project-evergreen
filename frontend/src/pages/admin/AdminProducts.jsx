@@ -380,6 +380,17 @@ function AdminProducts() {
       setNotice({ text: successMessage, error: false });
     } catch (err) {
       setModalError(apiErrorMessage(err, "No pudimos guardar los cambios."));
+      // Si lo que cambió fue el stock, se muestra el actual para volver a guardar.
+      getAllProductsAdmin()
+        .then((fresh) => {
+          setProducts(fresh);
+          setModal((current) =>
+            current?.product
+              ? { ...current, product: fresh.find((p) => p.id === current.product.id) ?? current.product }
+              : current,
+          );
+        })
+        .catch(() => {});
     } finally {
       setSaving(false);
     }
@@ -400,7 +411,7 @@ function AdminProducts() {
   function saveStock(stock) {
     const { product } = modal;
     runModalAction(async () => {
-      replaceProduct(await updateProductStock(product.id, stock));
+      replaceProduct(await updateProductStock(product.id, stock, product.stock));
     }, `Stock de ${product.name} actualizado.`);
   }
 
@@ -713,7 +724,7 @@ function AdminProducts() {
       >
         {modal?.type === "stock" && (
           <StockAdjuster
-            key={modal.product.id}
+            key={`${modal.product.id}-${modal.product.stock}`}
             product={modal.product}
             saving={saving}
             serverError={modalError}

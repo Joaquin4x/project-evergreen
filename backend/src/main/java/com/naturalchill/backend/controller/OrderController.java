@@ -11,6 +11,9 @@ import com.naturalchill.backend.security.RateLimiter;
 import com.naturalchill.backend.service.OrderService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +24,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderController.class);
 
     private final OrderService orderService;
     private final RateLimiter limiter;
@@ -41,7 +46,15 @@ public class OrderController {
         if (request.getCouponCode() != null && !request.getCouponCode().isBlank()) {
             CouponController.limit(limiter, http);
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
+        } catch (DataIntegrityViolationException e) {
+            // Dos envíos de la misma compra a la vez: el otro ya la guardó y el próximo intento la devuelve.
+            if (request.getRequestId() == null) throw e;
+            log.warn("No se guardó el pedido del intento {}", request.getRequestId(), e);
+            throw new IllegalArgumentException(
+                    "Tu pedido ya se está registrando. Esperá unos segundos y volvé a confirmar.");
+        }
     }
 
     /** Seguimiento público por código. */

@@ -29,6 +29,8 @@ public record OrderResponseDTO(
         Boolean paid,
         /** Número del pago en Mercado Pago (solo para el admin). */
         String paymentReference,
+        /** Cobros para resolver a mano (solo para el admin). */
+        String paymentAlert,
         BigDecimal subtotal,
         String couponCode,
         /** Descuento del cupón o de una venta fuera de la web; null si no hubo. */

@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { availableUnits, packLabel, saleUnitLabel } from "../utils/productUnits";
+import { getActiveProducts } from "../services/productService";
+import { mixPrice, withCurrentPrices } from "../utils/cartPrices";
 import { CartContext } from "./useCart";
 
 export function CartProvider({ children }) {
@@ -36,6 +38,16 @@ export function CartProvider({ children }) {
   function clearCart() {
     setCartItems([]);
   }
+
+  // El carrito guarda el precio de cuando se agregó: antes de pagar se pone al día.
+  // Si falla no pasa nada: el backend rechaza un total distinto del que se ve.
+  const refreshPrices = useCallback(
+    () =>
+      getActiveProducts()
+        .then((products) => setCartItems((items) => withCurrentPrices(items, products)))
+        .catch(() => {}),
+    [],
+  );
 
   // ==========================================
   // AGREGAR PRODUCTO
@@ -117,10 +129,7 @@ export function CartProvider({ children }) {
       .join("-")}`;
 
     const totalGrams = sorted.reduce((sum, c) => sum + c.grams, 0);
-    const price =
-      Math.round(
-        sorted.reduce((sum, c) => sum + (c.price * c.grams) / 100, 0) * 100,
-      ) / 100;
+    const price = mixPrice(sorted);
 
     setCartItems((currentItems) => {
       const existingItem = currentItems.find(
@@ -244,6 +253,7 @@ export function CartProvider({ children }) {
         closeCart,
 
         clearCart,
+        refreshPrices,
 
         increaseQuantity,
         decreaseQuantity,

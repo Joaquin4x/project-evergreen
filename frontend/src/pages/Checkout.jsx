@@ -1,5 +1,5 @@
 import { useStore } from "../context/StoreContext";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CreditCard, Landmark, Nut, Truck, Store } from "lucide-react";
 import Container from "../components/layout/Container";
@@ -47,7 +47,7 @@ const shippingOptions = [
 
 function Checkout() {
   const navigate = useNavigate();
-  const { cartItems, totalPrice, clearCart } = useCart();
+  const { cartItems, totalPrice, clearCart, refreshPrices } = useCart();
   const { user } = useAuth();
   const { rates, failed: ratesFailed, refresh: refreshRates } = useShipping();
 
@@ -57,7 +57,11 @@ function Checkout() {
   useEffect(() => {
     refreshRates();
     refreshStore();
-  }, [refreshRates, refreshStore]);
+    refreshPrices();
+  }, [refreshRates, refreshStore, refreshPrices]);
+
+  // Reintentar la misma compra manda el mismo id, para que no se cree dos veces.
+  const attempt = useRef({ payload: null, id: null });
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -170,7 +174,7 @@ function Checkout() {
     setSubmitError("");
 
     try {
-      const order = await createOrder({
+      const payload = {
         customerName: customer.name,
         customerPhone: customer.phone,
         customerEmail: customer.email,
@@ -182,7 +186,13 @@ function Checkout() {
           paymentMethod === "mercadopago" ? "MERCADO_PAGO" : "BANK_TRANSFER",
         couponCode: coupon?.code ?? null,
         items: cartToOrderItems(cartItems),
-      });
+        expectedTotal: finalTotal,
+      };
+      const key = JSON.stringify(payload);
+      if (attempt.current.payload !== key) {
+        attempt.current = { payload: key, id: crypto.randomUUID?.() ?? null };
+      }
+      const order = await createOrder({ ...payload, requestId: attempt.current.id });
 
       if (paymentMethod === "mercadopago") {
         // El pedido ya existe: se vacía el carrito y se va a pagar a Mercado Pago.
@@ -212,8 +222,10 @@ function Checkout() {
       });
       clearCart();
     } catch (error) {
-      // Si lo que cambió fue el envío, el total queda al día para volver a confirmar.
+      // Si lo que cambió fue un precio, el envío o un descuento, el total queda al día para volver a confirmar.
       refreshRates();
+      refreshStore();
+      refreshPrices();
       setSubmitError(
         apiErrorMessage(
           error,
