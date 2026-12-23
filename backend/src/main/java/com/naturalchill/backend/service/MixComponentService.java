@@ -8,7 +8,9 @@ import com.naturalchill.backend.repository.ProductRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class MixComponentService {
@@ -88,7 +90,15 @@ public class MixComponentService {
                     "La cantidad debe ser al menos 1.");
         }
 
-        Product mix = productRepository.findById(mixProductId)
+        List<MixComponent> components = mixComponentRepository.findByMixProductIdOrderByIdAsc(mixProductId);
+
+        // Se bloquean antes de leer su stock: si no, se pisaría una venta simultánea.
+        Set<Long> productIds = new HashSet<>(Set.of(mixProductId));
+        components.forEach(component -> productIds.add(component.getProduct().getId()));
+
+        Product mix = productRepository.findAllByIdForUpdate(productIds).stream()
+                .filter(product -> product.getId().equals(mixProductId))
+                .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró el mix con ID: " + mixProductId));
 
@@ -96,8 +106,6 @@ public class MixComponentService {
             throw new IllegalArgumentException(
                     "El producto indicado no es un mix.");
         }
-
-        List<MixComponent> components = mixComponentRepository.findByMixProductIdOrderByIdAsc(mixProductId);
 
         if (components.isEmpty()) {
             throw new IllegalArgumentException(
@@ -148,7 +156,9 @@ public class MixComponentService {
 
         // Aumentar stock del mix
         int before = mix.getStock();
-        mix.setStock(before + quantity);
+        // A granel el stock del mix se lleva en gramos, no en bolsas.
+        int produced = "GRAMS".equals(mix.getStockUnit()) ? quantity * calculateTotalWeight(components) : quantity;
+        mix.setStock(before + produced);
 
         productRepository.save(mix);
         stockHistory.record(mix, before, "Fabricación del mix");

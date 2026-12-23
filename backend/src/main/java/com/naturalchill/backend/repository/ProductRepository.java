@@ -32,8 +32,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             """)
     List<Product> findLowStockProducts();
 
-    /** Bloquea las filas para que dos pedidos simultáneos no vendan el mismo stock. */
+    /** Bloquea las filas, siempre en el mismo orden, para que dos operaciones simultáneas no usen el mismo stock. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT p FROM Product p WHERE p.id IN :ids")
+    @Query("SELECT p FROM Product p WHERE p.id IN :ids ORDER BY p.id")
     List<Product> findAllByIdForUpdate(@Param("ids") Collection<Long> ids);
 }

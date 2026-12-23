@@ -1,5 +1,7 @@
 package com.naturalchill.backend.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -14,6 +16,8 @@ import java.time.LocalDateTime;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+        private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
         @ExceptionHandler(ProductNotFoundException.class)
         public ResponseEntity<ApiError> handleProductNotFound(
@@ -118,18 +122,10 @@ public class GlobalExceptionHandler {
 
         @ExceptionHandler(Exception.class)
         public ResponseEntity<ApiError> handleUnexpectedException(Exception ex) {
-
-                ex.printStackTrace(); // MUY IMPORTANTE
-
-                ApiError error = new ApiError(
-                                LocalDateTime.now(),
-                                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
-                                ex.getMessage());
-
-                return ResponseEntity
-                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                .body(error);
+                // El detalle queda solo en el log: puede incluir SQL o datos internos.
+                log.error("Error inesperado", ex);
+                return build(HttpStatus.INTERNAL_SERVER_ERROR,
+                                "Ocurrió un error inesperado. Probá de nuevo en unos minutos.");
         }
 
         @ExceptionHandler(UserNotFoundException.class)
