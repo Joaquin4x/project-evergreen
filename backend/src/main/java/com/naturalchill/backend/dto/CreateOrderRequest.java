@@ -43,6 +43,13 @@ public class CreateOrderRequest {
     /** El envío que vio el cliente: no fija el precio, solo evita cobrarle otro si cambió mientras compraba. */
     private BigDecimal shippingCost;
 
+    /** El total que vio el cliente: si ya no coincide, no se crea el pedido. */
+    private BigDecimal expectedTotal;
+
+    /** Igual en cada reintento de la misma compra. */
+    @Size(max = 36, message = "La solicitud no es válida")
+    private String requestId;
+
     @NotNull(message = "Elegí un método de pago")
     private PaymentMethod paymentMethod;
 

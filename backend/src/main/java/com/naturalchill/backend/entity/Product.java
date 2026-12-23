@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -16,6 +17,8 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "products")
+// Activar o destacar un producto no pisa el stock que un pedido descuente al mismo tiempo.
+@DynamicUpdate
 @Getter
 @Setter
 @NoArgsConstructor

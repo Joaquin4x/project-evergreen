@@ -80,7 +80,7 @@ class OffWebSaleTest {
         sell(null);
         ArgumentCaptor<Order> saved = ArgumentCaptor.forClass(Order.class);
         verify(orders).save(saved.capture());
-        when(orders.findById(5L)).thenReturn(Optional.of(saved.getValue()));
+        when(orders.findByIdForUpdate(5L)).thenReturn(Optional.of(saved.getValue()));
         SecurityContextHolder.getContext().setAuthentication(
                 new TestingAuthenticationToken("admin@naturalchill.test", null, "ROLE_ADMIN"));
         try {

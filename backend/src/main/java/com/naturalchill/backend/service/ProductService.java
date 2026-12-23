@@ -60,6 +60,10 @@ public class ProductService {
                 .findById(request.getCategoryId())
                 .orElseThrow(() -> new CategoryNotFoundException(request.getCategoryId()));
 
+        if (request.getStock() == null) {
+            throw new InvalidProductException("El stock es obligatorio");
+        }
+
         rejectDuplicatePacks(request);
         Product product = productMapper.toEntity(request, category);
         validatePacks(product);
@@ -71,13 +75,13 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductResponseDTO updateStock(Long id, Integer stock) {
+    public ProductResponseDTO updateStock(Long id, Integer stock, Integer expectedStock) {
         if (stock == null || stock < 0) {
             throw new InvalidProductException("El stock no puede ser nulo o negativo");
         }
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+        Product product = findForUpdate(id);
+        rejectStaleStock(product, stock, expectedStock);
 
         int before = product.getStock();
         product.setStock(stock);
@@ -86,6 +90,19 @@ public class ProductService {
         stockHistory.record(updatedProduct, before, "Ajuste manual");
 
         return toResponseDTO(updatedProduct);
+    }
+
+    /** Bloquea el producto, igual que los pedidos, para no pisar una venta simultánea. */
+    private Product findForUpdate(Long id) {
+        return productRepository.findAllByIdForUpdate(List.of(id)).stream().findFirst()
+                .orElseThrow(() -> new ProductNotFoundException(id));
+    }
+
+    private static void rejectStaleStock(Product product, Integer stock, Integer expectedStock) {
+        if (stock != null && expectedStock != null && !expectedStock.equals(product.getStock())) {
+            throw new InvalidProductException("El stock cambió mientras editabas: ahora hay " + product.getStock()
+                    + ("GRAMS".equals(product.getStockUnit()) ? " g" : "") + ". Revisá el número y volvé a guardar.");
+        }
     }
 
     /** Paquetes: solo para productos con stock en gramos, y sin repetir el mismo peso. */
@@ -116,8 +133,8 @@ public class ProductService {
     public ProductResponseDTO update(
             Long id,
             ProductRequestDTO request) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+        Product product = findForUpdate(id);
+        rejectStaleStock(product, request.getStock(), request.getExpectedStock());
 
         Category category = categoryRepository
                 .findById(request.getCategoryId())
