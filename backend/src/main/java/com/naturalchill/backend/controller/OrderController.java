@@ -6,6 +6,7 @@ import com.naturalchill.backend.dto.RegisterSaleRequest;
 import com.naturalchill.backend.dto.UpdateOrderPaymentRequest;
 import com.naturalchill.backend.dto.UpdateOrderStatusRequest;
 import com.naturalchill.backend.entity.OrderStatus;
+import com.naturalchill.backend.exception.TooManyRequestsException;
 import com.naturalchill.backend.security.RateLimiter;
 import com.naturalchill.backend.service.OrderService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.util.List;
 
 @RestController
@@ -28,11 +30,14 @@ public class OrderController {
         this.limiter = limiter;
     }
 
-    /** Checkout: público (el cliente puede comprar sin cuenta). */
+    /** Checkout: público (el cliente puede comprar sin cuenta), con tope por IP porque cada pedido reserva stock. */
     @PostMapping
     public ResponseEntity<OrderResponseDTO> create(
             @Valid @RequestBody CreateOrderRequest request,
             HttpServletRequest http) {
+        if (!limiter.tryAcquire("order:ip:" + RateLimiter.clientIp(http), 10, Duration.ofMinutes(15))) {
+            throw new TooManyRequestsException();
+        }
         if (request.getCouponCode() != null && !request.getCouponCode().isBlank()) {
             CouponController.limit(limiter, http);
         }
