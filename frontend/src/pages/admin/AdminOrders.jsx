@@ -134,6 +134,11 @@ function OrderDetail({ order, onChanged }) {
             <span className="text-[#8F8A7F]"> · Pago MP n.º {order.paymentReference}</span>
           )}
         </p>
+        {order.paymentAlert && (
+          <p role="alert" className="mt-2 rounded-lg bg-red-400/10 px-3 py-2 whitespace-pre-line text-red-200">
+            {order.paymentAlert}
+          </p>
+        )}
         {order.notes && <p className="pt-2 italic">“{order.notes}”</p>}
       </div>
 
@@ -440,6 +445,9 @@ function AdminOrders() {
                         {isUnpaid(order) && (
                           <span className="block text-xs font-normal text-amber-300">Pago pendiente</span>
                         )}
+                        {order.paymentAlert && (
+                          <span className="block text-xs font-normal text-red-300">Revisar cobro</span>
+                        )}
                       </span>
                       <span className="hidden md:block">
                         <StatusBadge status={order.status} />
@@ -453,6 +461,7 @@ function AdminOrders() {
                         {isUnpaid(order) && (
                           <span className="text-amber-300">Pago pendiente</span>
                         )}
+                        {order.paymentAlert && <span className="text-red-300">Revisar cobro</span>}
                       </span>
                     </button>
 

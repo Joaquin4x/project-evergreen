@@ -178,5 +178,10 @@ public class MercadoPagoClient {
         public boolean isApproved() {
             return "approved".equals(status);
         }
+
+        /** La plata volvió al cliente. */
+        public boolean isReversed() {
+            return "refunded".equals(status) || "charged_back".equals(status);
+        }
     }
 }

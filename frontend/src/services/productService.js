@@ -56,8 +56,9 @@ export const getStockMovements = async (productId) => {
   return response.data;
 };
 
-export const updateProductStock = async (id, stock) => {
-  const response = await api.patch(`/products/${id}/stock`, { stock });
+/** `expectedStock`: el que se veía al editar; si ya no es ese, el backend no lo pisa. */
+export const updateProductStock = async (id, stock, expectedStock) => {
+  const response = await api.patch(`/products/${id}/stock`, { stock, expectedStock });
   return response.data;
 };
 

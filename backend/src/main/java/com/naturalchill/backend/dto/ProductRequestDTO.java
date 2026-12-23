@@ -27,9 +27,12 @@ public class ProductRequestDTO {
 
     private String imageUrl;
 
-    @NotNull(message = "El stock es obligatorio")
+    /** Obligatorio al crear. Al editar, si no viene se conserva. */
     @Min(value = 0, message = "El stock no puede ser negativo")
     private Integer stock;
+
+    /** El stock que vio el admin al editar: si mientras tanto hubo una venta, no se pisa. */
+    private Integer expectedStock;
 
     @NotNull(message = "El stock mínimo es obligatorio")
     @Min(value = 0, message = "El stock mínimo no puede ser negativo")

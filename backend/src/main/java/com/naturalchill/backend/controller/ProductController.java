@@ -43,7 +43,7 @@ public class ProductController {
     public ProductResponseDTO updateStock(
             @PathVariable Long id,
             @RequestBody StockUpdateRequest request) {
-        return productService.updateStock(id, request.stock());
+        return productService.updateStock(id, request.stock(), request.expectedStock());
     }
 
     @PutMapping("/{id}")
@@ -98,7 +98,7 @@ public class ProductController {
         return productService.findLowStockProducts();
     }
 
-    public record StockUpdateRequest(Integer stock) {
+    public record StockUpdateRequest(Integer stock, Integer expectedStock) {
     }
 
     public record FeaturedUpdateRequest(Boolean featured) {

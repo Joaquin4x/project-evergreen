@@ -12,7 +12,10 @@ import java.util.Set;
 @Entity
 @Table(
         name = "orders",
-        uniqueConstraints = @UniqueConstraint(name = "uk_orders_code", columnNames = "code")
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_orders_code", columnNames = "code"),
+                @UniqueConstraint(name = "uk_orders_request_id", columnNames = "request_id")
+        }
 )
 @Getter
 @Setter
@@ -74,6 +77,14 @@ public class Order {
     /** Número del pago en Mercado Pago, si se pagó por ahí. */
     @Column(length = 50)
     private String paymentReference;
+
+    /** Cobros que el admin tiene que resolver a mano (duplicados, contracargos...), uno por línea. */
+    @Column(length = 1000)
+    private String paymentAlert;
+
+    /** Identifica el intento de compra: si el checkout lo reenvía, se devuelve este mismo pedido. */
+    @Column(name = "request_id", length = 36)
+    private String requestId;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
