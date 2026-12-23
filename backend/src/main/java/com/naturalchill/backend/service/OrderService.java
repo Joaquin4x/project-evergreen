@@ -530,7 +530,18 @@ public class OrderService {
             }
             total = total.add(cost);
         }
-        return total;
+        return total.add(mixPackaging(mix));
+    }
+
+    /** La mezcla usa la bolsa más chica de sus ingredientes en la que entra; si difieren, la más cara. */
+    private static BigDecimal mixPackaging(CustomMix mix) {
+        return mix.getComponents().stream()
+                .flatMap(component -> component.getProduct().getPacks().stream())
+                .filter(pack -> pack.getPackagingCost() != null && pack.getGrams() >= mix.getTotalGrams())
+                .min(Comparator.comparing(ProductPack::getGrams)
+                        .thenComparing(ProductPack::getPackagingCost, Comparator.reverseOrder()))
+                .map(ProductPack::getPackagingCost)
+                .orElse(BigDecimal.ZERO);
     }
 
     /** Devuelve al stock lo que el pedido había descontado. */
