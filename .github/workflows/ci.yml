@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Tests del backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # Un test levanta la aplicación completa, que necesita una base.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: natural_chill
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valores solo para esta base descartable: no se usan en ningún otro lado.
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/natural_chill
+      DB_USERNAME: ci
+      DB_PASSWORD: ci
+      JWT_SECRET: clave-de-prueba-solo-para-ci-sin-ningun-uso-real
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: sh ./mvnw -B test
+
+  frontend:
+    name: Lint y build del frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
